@@ -10,3 +10,11 @@
 -dontwarn com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
 -dontwarn com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions$Builder
 -dontwarn com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions
+
+# Preserve Flutter plugin registrant, path_provider, and secure storage classes
+# under AGP 9 / R8 full-mode shrinking in release builds.
+-keep class io.flutter.plugins.GeneratedPluginRegistrant { *; }
+-keep class io.flutter.plugins.pathprovider.** { *; }
+-keep class io.flutter.util.PathUtils { *; }
+-keep class com.it_nomads.fluttersecurestorage.** { *; }
+-keep class com.bootscreen.cloudfiles.** { *; }

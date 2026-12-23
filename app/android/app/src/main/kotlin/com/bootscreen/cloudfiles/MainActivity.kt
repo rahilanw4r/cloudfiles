@@ -60,6 +60,11 @@ class MainActivity : FlutterActivity() {
         val cached = cache.get(ENGINE_ID)
         if (cached != null) return cached
         val engine = FlutterEngine(context.applicationContext)
+        try {
+            io.flutter.plugins.GeneratedPluginRegistrant.registerWith(engine)
+        } catch (e: Exception) {
+            android.util.Log.e("CloudFiles", "Plugin registration failed", e)
+        }
         engine.dartExecutor.executeDartEntrypoint(
             DartExecutor.DartEntrypoint.createDefault(),
         )
@@ -207,6 +212,14 @@ class MainActivity : FlutterActivity() {
                     result.success(false)
                 } else {
                     result.success(openAllowlistedUrl(url))
+                }
+            } else if (call.method == "getSupportDirectory") {
+                try {
+                    val dir = applicationContext.filesDir
+                    if (!dir.exists()) dir.mkdirs()
+                    result.success(dir.absolutePath)
+                } catch (e: Exception) {
+                    result.error("STORAGE_ERROR", e.message, null)
                 }
             } else {
                 result.notImplemented()

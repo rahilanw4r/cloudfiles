@@ -463,12 +463,29 @@ Future<void> revealFolder(WidgetRef ref, String folderId) async {
   ref.read(libraryPathProvider.notifier).state = crumbs;
 }
 
+Future<Directory> _loadAppSupportDirectory() async {
+  try {
+    return await getApplicationSupportDirectory();
+  } on Object {
+    if (Platform.isAndroid) {
+      final path = await const MethodChannel('cloudfiles/share_inbox')
+          .invokeMethod<String>('getSupportDirectory');
+      if (path != null && path.isNotEmpty) {
+        final dir = Directory(path);
+        if (!await dir.exists()) await dir.create(recursive: true);
+        return dir;
+      }
+    }
+    rethrow;
+  }
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(
     CloudFilesRoot(
       secretStore: SecureStorageSecretStore(),
-      supportDirectoryLoader: getApplicationSupportDirectory,
+      supportDirectoryLoader: _loadAppSupportDirectory,
       telegramCredentialStore: TelegramCredentialStore(),
     ),
   );
@@ -542,15 +559,19 @@ class _CloudFilesRootState extends State<CloudFilesRoot> {
       ),
       home: _error == null
           ? const _BootstrapLoadingScreen()
-          : _SupportFailureScreen(onRetry: _loadSupportDirectory),
+          : _SupportFailureScreen(
+              onRetry: _loadSupportDirectory,
+              errorDetail: _error?.toString(),
+            ),
     );
   }
 }
 
 class _SupportFailureScreen extends StatelessWidget {
-  const _SupportFailureScreen({required this.onRetry});
+  const _SupportFailureScreen({required this.onRetry, this.errorDetail});
 
   final VoidCallback onRetry;
+  final String? errorDetail;
 
   @override
   Widget build(BuildContext context) {
@@ -578,6 +599,18 @@ class _SupportFailureScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyLarge,
                 ),
+                if (errorDetail != null && errorDetail!.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    errorDetail!,
+                    textAlign: TextAlign.center,
+                    maxLines: 4,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 24),
                 FilledButton(
                   key: const ValueKey('support-retry'),
