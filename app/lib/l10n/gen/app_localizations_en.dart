@@ -1,0 +1,2585 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get actionRetry => 'Retry';
+
+  @override
+  String get actionCancel => 'Cancel';
+
+  @override
+  String get actionBack => 'Back';
+
+  @override
+  String get actionDelete => 'Delete';
+
+  @override
+  String get actionRestore => 'Restore';
+
+  @override
+  String get actionView => 'View';
+
+  @override
+  String get actionUndo => 'Undo';
+
+  @override
+  String get actionCreate => 'Create';
+
+  @override
+  String get actionRename => 'Rename';
+
+  @override
+  String get actionDetails => 'Details';
+
+  @override
+  String get actionUpdate => 'Update';
+
+  @override
+  String get actionTryAgain => 'Try again';
+
+  @override
+  String get actionOk => 'OK';
+
+  @override
+  String get actionStartOver => 'Start over';
+
+  @override
+  String get actionClose => 'Close';
+
+  @override
+  String get commonFolder => 'Folder';
+
+  @override
+  String get commonFile => 'File';
+
+  @override
+  String itemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String foldersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count folders',
+      one: '1 folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bootstrapOpeningSemantics => 'Opening your vault';
+
+  @override
+  String get bootstrapUnlocking => 'Unlocking your vault';
+
+  @override
+  String get storageOpenFailureTitle => 'CloudFiles could not open app storage';
+
+  @override
+  String get storageOpenFailureBody =>
+      'Free up a little space or restart the app, then try again.';
+
+  @override
+  String get shareAddFailed => 'Could not add that file.';
+
+  @override
+  String get addedToTransfers => 'Added to Transfers';
+
+  @override
+  String get bootstrapFailureTitle => 'CloudFiles could not open your vault';
+
+  @override
+  String get bootstrapRetrySemantics => 'Retry opening the vault';
+
+  @override
+  String get bootstrapStartOverSemantics =>
+      'Start over and remove local access';
+
+  @override
+  String get bootstrapStartOverRemoveSemantics =>
+      'Remove local access and start over';
+
+  @override
+  String get startOverTitle => 'Start over?';
+
+  @override
+  String get startOverDetailNoSession =>
+      'This removes the saved key and Telegram session data on this device. Vault files stay until you restore a phrase or clear app storage.';
+
+  @override
+  String get startOverDetailWithSession =>
+      'This deletes this vault’s local data, the saved key, and Telegram session data on this device. You can restore it later with your recovery phrase.';
+
+  @override
+  String get bootstrapFailureKeyRead =>
+      'The saved vault key could not be read.';
+
+  @override
+  String get bootstrapFailureVaultRead =>
+      'The vault files could not be read. Try again.';
+
+  @override
+  String get bootstrapFailureTelegramNotReady =>
+      'Telegram is not ready. Try again.';
+
+  @override
+  String get bootstrapFailureGeneric =>
+      'Something went wrong while opening the vault.';
+
+  @override
+  String get bootstrapFailureVaultFolderMissing =>
+      'The local vault folder could not be found.';
+
+  @override
+  String get bootstrapFailureResetFailed =>
+      'The local vault could not be reset.';
+
+  @override
+  String get bootstrapFailureVaultNotFoundTelegram =>
+      'No backup was found for this phrase in your Telegram channels. Check the phrase and the Telegram account, then tap Retry. Start over creates a new vault.';
+
+  @override
+  String get bootstrapFailureVaultNotFoundLocal =>
+      'No vault data was found on this device for this phrase. If this vault was backed up to Telegram, choose Start over, connect Telegram first, then restore.';
+
+  @override
+  String get tabLibrary => 'Library';
+
+  @override
+  String get tabRecent => 'Recent';
+
+  @override
+  String get tabSettings => 'Settings';
+
+  @override
+  String updateBannerTitle(String version) {
+    return 'CloudFiles $version is available';
+  }
+
+  @override
+  String get updateBannerDismissTooltip => 'Dismiss update';
+
+  @override
+  String get transfersPillHint => 'Opens Transfers';
+
+  @override
+  String transfersPillLabel(int count, int percent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return 'Uploading $_temp0 · $percent%';
+  }
+
+  @override
+  String get settingsAppearanceSection => 'Appearance';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeFollowingPhone =>
+      'Following this phone. Choose Light or Dark to override.';
+
+  @override
+  String get themeDarkOn => 'Dark colors are on for CloudFiles.';
+
+  @override
+  String get themeLightOn => 'Light colors are on for CloudFiles.';
+
+  @override
+  String get themeSaveFailed => 'Could not save the appearance.';
+
+  @override
+  String get settingsDynamicColorTitle => 'Dynamic color';
+
+  @override
+  String get settingsDynamicColorSubtitle =>
+      'Match your wallpaper colors on Android 12 and newer.';
+
+  @override
+  String get settingsDynamicColorSemantics => 'Dynamic color from wallpaper';
+
+  @override
+  String get settingsLanguageSection => 'Language';
+
+  @override
+  String get languageSystem => 'System';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get languageHindi => 'हिन्दी';
+
+  @override
+  String get languageSaveFailed => 'Could not save the language.';
+
+  @override
+  String get settingsSecuritySection => 'Security';
+
+  @override
+  String get recoveryPhraseTitle => 'Recovery phrase';
+
+  @override
+  String get settingsRecoveryPhraseSubtitle =>
+      'Show or copy the 24 words that restore this vault.';
+
+  @override
+  String get settingsLocalIndexTitle => 'Local index';
+
+  @override
+  String get settingsLocalIndexSubtitle =>
+      'Names, sizes, and folders sit in an encrypted SQLCipher database on this phone. File contents stay sealed.';
+
+  @override
+  String get settingsBackupSection => 'Backup';
+
+  @override
+  String get settingsBackupWifiTitle => 'Wi-Fi only';
+
+  @override
+  String get settingsBackupWifiSubtitle =>
+      'Upload only while connected to Wi-Fi.';
+
+  @override
+  String get settingsBackupWifiSemantics => 'Wi-Fi only uploads';
+
+  @override
+  String get settingsBackupChargingTitle => 'Charging only';
+
+  @override
+  String get settingsBackupChargingSubtitle => 'Upload only while charging.';
+
+  @override
+  String get settingsBackupChargingSemantics => 'Charging only uploads';
+
+  @override
+  String get settingsBackupCameraTitle => 'Camera folder';
+
+  @override
+  String get settingsBackupCameraNotSet => 'Not set';
+
+  @override
+  String get settingsBackupCameraRemove => 'Remove';
+
+  @override
+  String get settingsTelegramBackupTitle => 'Back up to Telegram';
+
+  @override
+  String get settingsTelegramBackupSubtitle =>
+      'Store encrypted files in your own private channel. Same recovery phrase.';
+
+  @override
+  String get settingsTelegramConnectedTitle => 'Telegram backup connected';
+
+  @override
+  String get settingsTelegramConnectedSubtitle =>
+      'Encrypted files are stored in your own private Telegram channel.';
+
+  @override
+  String get settingsTelegramConfirmTitle => 'Back up to Telegram?';
+
+  @override
+  String get settingsTelegramConfirmBody =>
+      'You will sign in with your phone. CloudFiles will create a private channel, upload your encrypted files, and keep the same recovery phrase.';
+
+  @override
+  String get settingsTelegramConfirmAction => 'Continue';
+
+  @override
+  String get settingsTelegramProgressTitle => 'Backing up to Telegram';
+
+  @override
+  String get settingsTelegramProgressBody =>
+      'Keep the app open while encrypted files upload.';
+
+  @override
+  String get settingsTelegramProgressPreparing => 'Preparing your backup...';
+
+  @override
+  String settingsTelegramProgressCount(int done, int total) {
+    return '$done of $total encrypted parts';
+  }
+
+  @override
+  String get settingsTelegramMigrateFailed =>
+      'Could not back up to Telegram. Your vault is still local on this phone. Check your connection and try again.';
+
+  @override
+  String get settingsDataSection => 'Data';
+
+  @override
+  String get settingsTrashTitle => 'Trash';
+
+  @override
+  String get settingsTrashSubtitle =>
+      'Restore items or delete them permanently.';
+
+  @override
+  String get transfersTitle => 'Transfers';
+
+  @override
+  String get settingsTransfersSubtitle =>
+      'See uploads, pause or cancel them, and check completed files.';
+
+  @override
+  String get settingsExportTitle => 'Export decrypted';
+
+  @override
+  String get settingsExportSubtitleProgress =>
+      'Writing files to the folder you chose...';
+
+  @override
+  String get settingsExportSubtitle =>
+      'Write every file as plaintext into a folder you pick.';
+
+  @override
+  String get settingsVaultSection => 'Vault';
+
+  @override
+  String get settingsHealthTitle => 'Health';
+
+  @override
+  String get settingsHealthSubtitle =>
+      'Verify that stored parts still decrypt.';
+
+  @override
+  String get settingsAboutSection => 'About';
+
+  @override
+  String get settingsUpdatesTitle => 'App updates';
+
+  @override
+  String get settingsWhereFilesTitle => 'Where files live';
+
+  @override
+  String get settingsWhereFilesSubtitle =>
+      'Local vaults stay on this phone. Connect Telegram during setup or in Settings to store encrypted files in your own channel.';
+
+  @override
+  String get settingsDesignGalleryTitle => 'Design gallery';
+
+  @override
+  String get settingsDesignGallerySubtitle =>
+      'Colour, type, buttons, chips, tiles, and states.';
+
+  @override
+  String get settingsSourceCodeTitle => 'Source code';
+
+  @override
+  String get settingsMitTitle => 'MIT license';
+
+  @override
+  String get settingsMitSubtitle =>
+      'CloudFiles is released under the MIT license. The full text ships in the source repository.';
+
+  @override
+  String get settingsTelegramApiTitle => 'Telegram API';
+
+  @override
+  String get settingsTelegramApiSubtitle =>
+      'Telegram sign-in uses the Telegram API. CloudFiles is not affiliated with or endorsed by Telegram.';
+
+  @override
+  String get settingsSourceCopied => 'Source link copied.';
+
+  @override
+  String get folderPickerFailed => 'Could not open the folder picker.';
+
+  @override
+  String exportFailedCount(int exported, String path) {
+    return 'Exported $exported files to $path.';
+  }
+
+  @override
+  String exportFailedPartial(int exported, int failed) {
+    return 'Exported $exported files. $failed could not be written.';
+  }
+
+  @override
+  String get exportVaultFailed => 'Could not export the vault.';
+
+  @override
+  String get cameraFolderSaveFailed => 'Could not save the camera folder.';
+
+  @override
+  String get updateStatusCheck => 'Check for updates';
+
+  @override
+  String get updateStatusChecking => 'Checking...';
+
+  @override
+  String get updateStatusUpToDate => 'You\'re on the latest version';
+
+  @override
+  String get updateStatusAvailableGeneric => 'Update available';
+
+  @override
+  String updateStatusAvailableVersion(String version) {
+    return 'Update to $version available';
+  }
+
+  @override
+  String get updateStatusDownloading => 'Downloading update...';
+
+  @override
+  String get updateStatusDownloaded => 'Update downloaded';
+
+  @override
+  String get updateStatusAwaitingPermission => 'Allow app installs to continue';
+
+  @override
+  String get updateStatusInstalling => 'Opening installer...';
+
+  @override
+  String get updateStatusError => 'Couldn\'t check for updates. Tap to retry.';
+
+  @override
+  String get updateSheetTitle => 'Update CloudFiles';
+
+  @override
+  String get updateWhatsNew => 'What\'s new';
+
+  @override
+  String get updateHighlightsFallback =>
+      'Bug fixes and performance improvements.';
+
+  @override
+  String updateVersionOnly(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String updateVersionFrom(String current, String version) {
+    return 'Version $current → $version';
+  }
+
+  @override
+  String get updateChecking => 'Checking for updates...';
+
+  @override
+  String get updateUpToDate => 'You\'re on the latest version.';
+
+  @override
+  String get updateCheckFailed => 'Couldn\'t check for updates.';
+
+  @override
+  String get updateCheckPrompt => 'Check for the latest CloudFiles release.';
+
+  @override
+  String get updateReadyToInstall => 'The update is ready to install.';
+
+  @override
+  String get updateInstall => 'Install';
+
+  @override
+  String get updatePermissionMessage =>
+      'Allow CloudFiles to install apps in the next screen, then return here. Installation continues automatically.';
+
+  @override
+  String get updatePermissionSettings => 'Open permission settings';
+
+  @override
+  String get updateInstalling => 'Opening the system installer...';
+
+  @override
+  String get updateErrorFallback => 'Couldn\'t update CloudFiles.';
+
+  @override
+  String updateDownloading(String received) {
+    return 'Downloading... $received';
+  }
+
+  @override
+  String updateDownloadProgress(int percent, String received, String total) {
+    return '$percent% · $received of $total';
+  }
+
+  @override
+  String get recoveryNoKey => 'No vault key is stored on this device.';
+
+  @override
+  String get recoveryReadFailed => 'Could not read the vault key. Try again.';
+
+  @override
+  String get recoveryReading => 'Reading...';
+
+  @override
+  String get recoveryShowButton => 'Show recovery phrase';
+
+  @override
+  String get recoveryNeedWords =>
+      'You need these words to open the vault on another phone. CloudFiles cannot reset them for you.';
+
+  @override
+  String get recoveryCopied => 'Copied recovery phrase';
+
+  @override
+  String get recoveryCopy => 'Copy recovery phrase';
+
+  @override
+  String get recoveryHide => 'Hide recovery phrase';
+
+  @override
+  String get recoveryWarning =>
+      'Anyone with these 24 words can read your vault. Keep them private and never share them.';
+
+  @override
+  String get onboardingCreateFailed => 'Could not create the vault. Try again.';
+
+  @override
+  String get onboardingPhraseReadFailed =>
+      'That phrase could not be read. Try again.';
+
+  @override
+  String get onboardingSaveKeyFailed =>
+      'Could not save the vault key. Try again.';
+
+  @override
+  String get restoreErrorWrongWordCount =>
+      'A recovery phrase has 24 words. Check the count and try again.';
+
+  @override
+  String get restoreErrorUnknownWord =>
+      'One of those words is not in the recovery word list.';
+
+  @override
+  String get restoreErrorBadChecksum =>
+      'Those words do not form a valid recovery phrase.';
+
+  @override
+  String get welcomeTagline =>
+      'Save your files privately in your own Telegram account. Everything stays encrypted.';
+
+  @override
+  String get welcomeNoAccount => 'No CloudFiles account. No CloudFiles server.';
+
+  @override
+  String get welcomeCreateVault => 'Create vault';
+
+  @override
+  String get welcomeCreatingVault => 'Creating vault...';
+
+  @override
+  String get welcomeRestoreVault => 'Restore vault';
+
+  @override
+  String get welcomeTelegramSignIn => 'Sign in with Telegram';
+
+  @override
+  String get restoreBackTooltip => 'Back to welcome';
+
+  @override
+  String get restoreTitle => 'Restore a vault';
+
+  @override
+  String get restoreSubtitle =>
+      'Enter the 24 word recovery phrase you saved when you created this vault.';
+
+  @override
+  String get restorePhraseHelper => '24 words, separated by spaces.';
+
+  @override
+  String get restoringVault => 'Restoring vault...';
+
+  @override
+  String get restoreTelegramConnectedDetail =>
+      'Telegram account connected. Restore to open your vault.';
+
+  @override
+  String get restoreTelegramConnectDetail =>
+      'Saved in a Telegram channel? Connect the same account first, then enter your phrase.';
+
+  @override
+  String get restoreTelegramConnected => 'Telegram connected';
+
+  @override
+  String get restoreTelegramConnect => 'Connect Telegram account';
+
+  @override
+  String get telegramConfirmTitle => 'You\'re connected';
+
+  @override
+  String get telegramCreateVault => 'Create new vault';
+
+  @override
+  String get telegramCreatingVault => 'Creating vault...';
+
+  @override
+  String get telegramCreateVaultHelper => 'Start fresh.';
+
+  @override
+  String get telegramRestoreExisting => 'Restore existing vault';
+
+  @override
+  String get telegramRestoreExistingHelper =>
+      'Use your 24-word recovery phrase.';
+
+  @override
+  String get telegramFilledFromClipboard => 'Filled from clipboard.';
+
+  @override
+  String get telegramBrowserFailed =>
+      'Could not open a browser. Visit my.telegram.org/apps';
+
+  @override
+  String get telegramCouldNotContinue =>
+      'Could not connect to Telegram. Try again.';
+
+  @override
+  String get telegramEnterApiId => 'Enter a valid API ID.';
+
+  @override
+  String get telegramEnterApiHash => 'Enter your API hash.';
+
+  @override
+  String get telegramMissingCredentials =>
+      'Sign-in could not start. Try again.';
+
+  @override
+  String get telegramSaveCredentialsFailed =>
+      'Could not save your Telegram sign-in. Try again.';
+
+  @override
+  String get telegramEnterPhone => 'Enter your phone number.';
+
+  @override
+  String get telegramEnterCode => 'Enter the code Telegram sent.';
+
+  @override
+  String get telegramCodeResent => 'Code sent again. Check Telegram.';
+
+  @override
+  String get telegramEnterPassword => 'Enter your password.';
+
+  @override
+  String get telegramOtherDeviceTitle => 'Sign in another way';
+
+  @override
+  String get telegramOtherDeviceMessage =>
+      'QR sign-in is not supported yet. Go back and sign in with a phone code.';
+
+  @override
+  String get telegramRegistrationTitle => 'Registration needed';
+
+  @override
+  String get telegramRegistrationMessage =>
+      'Telegram asked you to register this number. This version cannot finish registration. Go back and try another number.';
+
+  @override
+  String get telegramFinishingSignIn => 'Finishing sign-in...';
+
+  @override
+  String get telegramSignInEndedTitle => 'Telegram sign-in ended';
+
+  @override
+  String get telegramSignInEndedMessage =>
+      'This sign-in attempt ended. Go back and try again.';
+
+  @override
+  String get telegramConnecting => 'Connecting to Telegram...';
+
+  @override
+  String get telegramCredentialsSubtitle =>
+      'Enter your own Telegram app details to continue.';
+
+  @override
+  String get telegramLegalDisclosure =>
+      'CloudFiles is not affiliated with Telegram.';
+
+  @override
+  String get telegramOpenApiPage => 'Open my.telegram.org';
+
+  @override
+  String get telegramApiSteps =>
+      '1. Sign in in the browser.\n2. Open API development tools and create an app.\n3. Copy the API ID, then the API hash. CloudFiles fills the boxes when you return.';
+
+  @override
+  String get telegramApiIdLabel => 'API ID';
+
+  @override
+  String get telegramApiHashLabel => 'API Hash';
+
+  @override
+  String get telegramApiFreeNote =>
+      'Get these free at my.telegram.org for your own app';
+
+  @override
+  String get telegramContinue => 'Continue';
+
+  @override
+  String get telegramPhoneTitle => 'Enter your phone number';
+
+  @override
+  String get telegramPhoneSubtitle => 'Telegram sends a code to this number.';
+
+  @override
+  String get telegramPhoneLabel => 'Phone number';
+
+  @override
+  String get telegramCountryCode => 'Country code';
+
+  @override
+  String get telegramCountrySearch => 'Search country or code';
+
+  @override
+  String get telegramSendCode => 'Send code';
+
+  @override
+  String get telegramCodeTitle => 'Enter the code';
+
+  @override
+  String get telegramCodeSubtitle => 'Type the code Telegram sent you.';
+
+  @override
+  String get telegramCodeLabel => 'Code';
+
+  @override
+  String get telegramResendCode => 'Resend code';
+
+  @override
+  String get telegramVerifyCode => 'Verify code';
+
+  @override
+  String get telegramPasswordTitle => 'Enter your password';
+
+  @override
+  String get telegramPasswordSubtitle =>
+      'Your account has a two-step password.';
+
+  @override
+  String telegramPasswordHint(String hint) {
+    return 'Hint: $hint';
+  }
+
+  @override
+  String get telegramPasswordLabel => 'Password';
+
+  @override
+  String get telegramSignInButton => 'Sign in';
+
+  @override
+  String get telegramConnectingButton => 'Connecting...';
+
+  @override
+  String get libraryImportTooltip => 'Import file';
+
+  @override
+  String get libraryImport => 'Import';
+
+  @override
+  String get libraryLoadMoreFailed => 'Could not load more. Tap to retry.';
+
+  @override
+  String get libraryOptionsTooltip => 'Library options';
+
+  @override
+  String get libraryNewFolder => 'New folder';
+
+  @override
+  String get libraryRewindThisFolder => 'Rewind this folder';
+
+  @override
+  String get librarySearchTooltip => 'Search';
+
+  @override
+  String get librarySearchPlaceholder => 'Search files';
+
+  @override
+  String get libraryEncryptedOnPhone => 'Encrypted on this phone';
+
+  @override
+  String libraryEncryptedSemantics(String files, String folders) {
+    return 'Encrypted on this phone, $files, $folders. Opens Health.';
+  }
+
+  @override
+  String libraryCategorySemantics(String label, String count, String page) {
+    return '$label, $count. Opens the $page page.';
+  }
+
+  @override
+  String get homeCategoriesTitle => 'Categories';
+
+  @override
+  String get homeViewAll => 'See all';
+
+  @override
+  String get homeCategoryApps => 'Apps';
+
+  @override
+  String get homeCollectionsTitle => 'Collections';
+
+  @override
+  String get homeSafeFolder => 'Safe folder';
+
+  @override
+  String get homeSafeFolderSoon => 'Safe folder is coming soon';
+
+  @override
+  String get libraryShowListTooltip => 'Show list';
+
+  @override
+  String get libraryShowGridTooltip => 'Show grid';
+
+  @override
+  String get libraryVaultOpenFailed => 'Could not open the saved vault.';
+
+  @override
+  String get libraryLoadFailed => 'Could not load the library.';
+
+  @override
+  String get libraryEmptyTitle => 'Nothing here yet';
+
+  @override
+  String get libraryEmptyBody =>
+      'Tap Import to add files. They are encrypted on this phone before they are stored, so your folder stays private to this device.';
+
+  @override
+  String libraryMoreActionsTooltip(String name) {
+    return 'More actions for $name';
+  }
+
+  @override
+  String get librarySaveCopy => 'Save a copy';
+
+  @override
+  String get libraryRenameNameLabel => 'Name';
+
+  @override
+  String get libraryRenamed => 'Renamed.';
+
+  @override
+  String get libraryRenameFailed => 'Could not rename that item.';
+
+  @override
+  String get librarySaveCopyDialogTitle => 'Save a copy to';
+
+  @override
+  String librarySaved(String name) {
+    return 'Saved $name.';
+  }
+
+  @override
+  String get librarySaveFailed => 'Could not save that file.';
+
+  @override
+  String get libraryFilePickerFailed => 'Could not open the file picker.';
+
+  @override
+  String get libraryCouldNotReadFile => 'Could not read that file.';
+
+  @override
+  String libraryAddedFiles(int added) {
+    return 'Added $added files to Transfers';
+  }
+
+  @override
+  String libraryAddedSomeFiles(int added, int total) {
+    return 'Added $added of $total files to Transfers';
+  }
+
+  @override
+  String get libraryFolderNameLabel => 'Folder name';
+
+  @override
+  String get libraryFolderCreated => 'Folder created.';
+
+  @override
+  String get libraryFolderCreateFailed => 'Could not create the folder.';
+
+  @override
+  String get movedToTrash => 'Moved to Trash.';
+
+  @override
+  String get libraryDeleteFailed => 'Could not delete that item.';
+
+  @override
+  String libraryRestored(String name) {
+    return 'Restored $name.';
+  }
+
+  @override
+  String get libraryRestoreFailed => 'Could not restore that item.';
+
+  @override
+  String get detailsType => 'Type';
+
+  @override
+  String get detailsSize => 'Size';
+
+  @override
+  String get detailsLocation => 'Location';
+
+  @override
+  String get detailsModified => 'Modified';
+
+  @override
+  String get detailsStored => 'Stored';
+
+  @override
+  String get detailsEncryptedBeforeStorage => 'Encrypted before storage';
+
+  @override
+  String detailsFileType(String type) {
+    return '$type file';
+  }
+
+  @override
+  String get categoryLoadFailedTitle => 'Could not load files';
+
+  @override
+  String get categoryLoadFailedBody =>
+      'The library could not be read on this phone. Try again.';
+
+  @override
+  String get categoryBackToLibrary => 'Back to library';
+
+  @override
+  String get categoryEmptyBody =>
+      'Files in this category show up here, newest first, across all your folders.';
+
+  @override
+  String get categoryEmptyImages => 'No images yet';
+
+  @override
+  String get categoryEmptyVideos => 'No videos yet';
+
+  @override
+  String get categoryEmptyAudio => 'No audio yet';
+
+  @override
+  String get categoryEmptyDocuments => 'No documents yet';
+
+  @override
+  String get categoryEmptyOther => 'No other files yet';
+
+  @override
+  String get categoryEmptyAll => 'No files yet';
+
+  @override
+  String get categoryToday => 'Today';
+
+  @override
+  String get categoryYesterday => 'Yesterday';
+
+  @override
+  String get recentEarlier => 'Earlier';
+
+  @override
+  String daysAgo(int days) {
+    return '$days days ago';
+  }
+
+  @override
+  String get monthJan => 'Jan';
+
+  @override
+  String get monthFeb => 'Feb';
+
+  @override
+  String get monthMar => 'Mar';
+
+  @override
+  String get monthApr => 'Apr';
+
+  @override
+  String get monthMay => 'May';
+
+  @override
+  String get monthJun => 'Jun';
+
+  @override
+  String get monthJul => 'Jul';
+
+  @override
+  String get monthAug => 'Aug';
+
+  @override
+  String get monthSep => 'Sep';
+
+  @override
+  String get monthOct => 'Oct';
+
+  @override
+  String get monthNov => 'Nov';
+
+  @override
+  String get monthDec => 'Dec';
+
+  @override
+  String get weekdayMonShort => 'Mon';
+
+  @override
+  String get weekdayTueShort => 'Tue';
+
+  @override
+  String get weekdayWedShort => 'Wed';
+
+  @override
+  String get weekdayThuShort => 'Thu';
+
+  @override
+  String get weekdayFriShort => 'Fri';
+
+  @override
+  String get weekdaySatShort => 'Sat';
+
+  @override
+  String get weekdaySunShort => 'Sun';
+
+  @override
+  String get recentLoadFailed => 'Could not load recent files.';
+
+  @override
+  String get recentEmptyTitle => 'No recent files';
+
+  @override
+  String get recentEmptyBody =>
+      'Every file you import lands here, newest first, across all your folders.';
+
+  @override
+  String get recentBrowseLibrary => 'Browse Library';
+
+  @override
+  String get searchHint => 'Search names';
+
+  @override
+  String get searchClearTooltip => 'Clear search';
+
+  @override
+  String get searchEmptyTitle => 'Search your vault';
+
+  @override
+  String get searchEmptyBody =>
+      'Type a name to search. Matching stays on this phone.';
+
+  @override
+  String get searchRecent => 'Recent searches';
+
+  @override
+  String get searchFailedTitle => 'Could not search.';
+
+  @override
+  String get searchFailedBody => 'Try again in a moment.';
+
+  @override
+  String get searchNoMatchesTitle => 'No matches.';
+
+  @override
+  String get searchNoMatchesBody => 'Try a shorter prefix or another name.';
+
+  @override
+  String get trashLoadFailed => 'Could not load Trash.';
+
+  @override
+  String get trashEmptyTitle => 'Trash is empty.';
+
+  @override
+  String get trashEmptyBody =>
+      'Deleted files wait here until you restore or remove them permanently.';
+
+  @override
+  String get trashPurge => 'Purge';
+
+  @override
+  String get trashDeleteConfirmTitle => 'Delete permanently?';
+
+  @override
+  String get deleteConfirmTitle => 'Move to Trash?';
+
+  @override
+  String get deleteConfirmAction => 'Move to Trash';
+
+  @override
+  String deleteConfirmSingleBody(String name) {
+    return '$name will be moved to Trash. You can restore it later.';
+  }
+
+  @override
+  String deleteConfirmManyBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items will be moved to Trash. You can restore them later.',
+      one: '1 item will be moved to Trash. You can restore it later.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportConfirmTitle => 'Export decrypted files?';
+
+  @override
+  String get exportConfirmBody =>
+      'Every file will be written as plaintext into the folder you pick. That decrypted copy stays outside the vault until you delete it.';
+
+  @override
+  String get exportConfirmAction => 'Choose folder';
+
+  @override
+  String get cameraFolderRemoveConfirmTitle => 'Remove camera folder?';
+
+  @override
+  String cameraFolderRemoveConfirmBody(String path) {
+    return '$path will stop importing automatically.';
+  }
+
+  @override
+  String get cancelUploadConfirmTitle => 'Cancel upload?';
+
+  @override
+  String cancelUploadConfirmBody(String name) {
+    return '$name will stop uploading and unfinished transfer data will be discarded.';
+  }
+
+  @override
+  String trashDeleteConfirmBody(String name) {
+    return '$name and everything inside it will be removed. This cannot be undone.';
+  }
+
+  @override
+  String trashDeleted(String name) {
+    return 'Deleted $name.';
+  }
+
+  @override
+  String get trashPurgeFailed => 'Could not purge that item.';
+
+  @override
+  String get rewindTitle => 'Rewind';
+
+  @override
+  String get rewindLoadFailed => 'Could not load history.';
+
+  @override
+  String get rewindEmptyTitle => 'No history yet.';
+
+  @override
+  String get rewindEmptyBody =>
+      'Changes to this folder will appear here once you make them.';
+
+  @override
+  String get rewindNothingAtTime => 'Nothing in this folder at this time.';
+
+  @override
+  String get rewindRestoreName => 'Restore name';
+
+  @override
+  String get rewindDeleted => 'Deleted';
+
+  @override
+  String rewindRenamedTo(String name) {
+    return 'Renamed to $name.';
+  }
+
+  @override
+  String get rewindRenameFailed => 'Could not rename that item.';
+
+  @override
+  String get healthRepairNone =>
+      'No parts could be repaired. Parity may be missing or damaged.';
+
+  @override
+  String get healthRepairedOne => 'Repaired 1 part from parity.';
+
+  @override
+  String healthRepairedMany(int count) {
+    return 'Repaired $count parts from parity.';
+  }
+
+  @override
+  String get healthRepairFailed => 'Repair could not finish. Try again.';
+
+  @override
+  String get healthUnknownFile => 'Unknown file';
+
+  @override
+  String get healthScanningButton => 'Scanning...';
+
+  @override
+  String get healthScanAgain => 'Scan again';
+
+  @override
+  String get healthPartsChecked => 'Parts checked';
+
+  @override
+  String get healthMissing => 'Missing';
+
+  @override
+  String get healthUnreadable => 'Unreadable';
+
+  @override
+  String get healthMissingStatus => 'Missing';
+
+  @override
+  String get healthUnreadableStatus => 'Unreadable';
+
+  @override
+  String get healthIssuesSection => 'Issues';
+
+  @override
+  String get healthParityInfo =>
+      'CloudFiles stores parity for multi-part files. Repair rebuilds a missing part from surviving parts and parity. If parity is missing or too many parts are gone, CloudFiles says so and changes nothing.';
+
+  @override
+  String get healthRepairing => 'Repairing...';
+
+  @override
+  String get healthRepairButton => 'Repair missing parts';
+
+  @override
+  String get healthStatusFailed => 'The scan could not finish. Try again.';
+
+  @override
+  String get healthStatusChecking => 'Checking stored parts...';
+
+  @override
+  String get healthStatusNotChecked => 'Not checked yet.';
+
+  @override
+  String get healthStatusNothingToCheck => 'Nothing to check yet.';
+
+  @override
+  String get healthStatusAllIntact => 'All checked parts are intact.';
+
+  @override
+  String get healthStatusOneNeedsAttention => '1 part needs attention.';
+
+  @override
+  String healthStatusManyNeedAttention(int count) {
+    return '$count parts need attention.';
+  }
+
+  @override
+  String get healthLastCheckedReading => 'Reading local ciphertext only.';
+
+  @override
+  String get healthLastCheckedImportThenScan =>
+      'Import a file, then scan again.';
+
+  @override
+  String healthLastChecked(String time) {
+    return 'Last checked $time';
+  }
+
+  @override
+  String get healthRingSemanticsNoParts => 'Vault health, no parts checked';
+
+  @override
+  String healthRingSemanticsPercent(int percent) {
+    return 'Vault health, $percent percent verified';
+  }
+
+  @override
+  String get healthVerified => 'verified';
+
+  @override
+  String healthPartStatus(int number, String status) {
+    return 'Part $number · $status';
+  }
+
+  @override
+  String healthPartStatusWithDetail(int number, String status, String detail) {
+    return 'Part $number · $status · $detail';
+  }
+
+  @override
+  String get viewerOpenFailed => 'Could not open this file.';
+
+  @override
+  String get viewerOpeningFile => 'Opening file';
+
+  @override
+  String get viewerShowImageFailed => 'Could not show this image.';
+
+  @override
+  String get viewerReadFileFailed => 'Could not read this file.';
+
+  @override
+  String get viewerReadingDocument => 'Reading document';
+
+  @override
+  String get viewerPreviousImage => 'Previous image';
+
+  @override
+  String get viewerNextImage => 'Next image';
+
+  @override
+  String get viewerDoubleTapZoom => 'Double tap to zoom';
+
+  @override
+  String get viewerResetZoom => 'Reset zoom';
+
+  @override
+  String viewerPageIndicator(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String viewerPageSemantics(int current, int total, String name) {
+    return 'Image $current of $total, $name';
+  }
+
+  @override
+  String get viewerDeleteFailed => 'Could not delete that file.';
+
+  @override
+  String get viewerRestoreFailed => 'Could not restore that file.';
+
+  @override
+  String transfersActiveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active',
+      one: '1 active',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transfersLoadFailed => 'Could not load transfers.';
+
+  @override
+  String get transfersEmptyTitle => 'Nothing in transit';
+
+  @override
+  String get transfersEmptyBody =>
+      'Files you import appear here. Uploads run while CloudFiles is open and keep their place if you leave this screen.';
+
+  @override
+  String get transfersBrowseLibrary => 'Browse library';
+
+  @override
+  String get transfersActionUnavailable =>
+      'That action is not available right now.';
+
+  @override
+  String get transfersCompletedSection => 'Completed';
+
+  @override
+  String get transfersPreparing => 'Preparing';
+
+  @override
+  String get transfersStateUploading => 'Uploading';
+
+  @override
+  String get transfersStateWaiting => 'Waiting';
+
+  @override
+  String get transfersStatePaused => 'Paused';
+
+  @override
+  String get transfersStateFailed => 'Failed';
+
+  @override
+  String get transfersStateComplete => 'Complete';
+
+  @override
+  String get transfersStateCancelled => 'Cancelled';
+
+  @override
+  String get transfersEstimating => 'Estimating';
+
+  @override
+  String transfersSpeedLeft(String speed, String eta) {
+    return '$speed · $eta left';
+  }
+
+  @override
+  String transfersPartsProgress(int done, int total) {
+    return '$done of $total parts';
+  }
+
+  @override
+  String transfersBytesProgress(String done, String total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get transfersPausing => 'Pausing…';
+
+  @override
+  String get transfersResuming => 'Resuming…';
+
+  @override
+  String get transfersCancelling => 'Cancelling…';
+
+  @override
+  String get transfersRetrying => 'Retrying…';
+
+  @override
+  String get transfersPrioritizing => 'Prioritizing…';
+
+  @override
+  String get transferPause => 'Pause';
+
+  @override
+  String get transferResume => 'Resume';
+
+  @override
+  String get transferPrioritize => 'Prioritize';
+
+  @override
+  String transferCancelSemantics(String name) {
+    return 'Cancel upload of $name';
+  }
+
+  @override
+  String transferPauseSemantics(String name) {
+    return 'Pause upload of $name';
+  }
+
+  @override
+  String transferPrioritizeSemantics(String name) {
+    return 'Prioritize upload of $name';
+  }
+
+  @override
+  String transferResumeSemantics(String name) {
+    return 'Resume upload of $name';
+  }
+
+  @override
+  String transferRetrySemantics(String name) {
+    return 'Retry upload of $name';
+  }
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterImages => 'Images';
+
+  @override
+  String get filterVideos => 'Videos';
+
+  @override
+  String get filterAudio => 'Audio';
+
+  @override
+  String get filterDocuments => 'Documents';
+
+  @override
+  String get filterOther => 'Other';
+
+  @override
+  String get settingsOcrTitle => 'On-device OCR';
+
+  @override
+  String get settingsOcrSubtitle =>
+      'Recognize text in photos and PDFs on this phone. Text and tags stay in your encrypted database and nothing is sent to a server.';
+
+  @override
+  String get settingsOcrSemantics => 'On-device OCR';
+
+  @override
+  String get settingsOcrSaveFailed => 'Could not save the OCR setting.';
+
+  @override
+  String get settingsResilienceSection => 'Resilience';
+
+  @override
+  String get settingsResilientTitle => 'Resilient mode';
+
+  @override
+  String get settingsResilientSubtitle =>
+      'Stores encrypted parity shards in a second private Telegram channel so missing parts can be rebuilt. Available for Telegram-backed vaults. Reopen the vault to apply.';
+
+  @override
+  String get settingsResilientSemantics => 'Resilient mode';
+
+  @override
+  String get settingsResilientSaveFailed =>
+      'Could not save the Resilient mode setting.';
+
+  @override
+  String get viewerOcrTooltip => 'Recognize text';
+
+  @override
+  String get ocrSheetTitle => 'On-device OCR';
+
+  @override
+  String get ocrNotice =>
+      'Runs on this phone. Recognized text and tags stay in your encrypted vault database.';
+
+  @override
+  String get ocrScanning => 'Reading text on this device...';
+
+  @override
+  String get ocrUnavailable => 'On-device OCR is not available on this device.';
+
+  @override
+  String get ocrFailed => 'Could not read text from this file.';
+
+  @override
+  String get ocrEmpty => 'No text found in this file.';
+
+  @override
+  String get ocrBusy => 'OCR is already running.';
+
+  @override
+  String get ocrRecognizedText => 'Recognized text';
+
+  @override
+  String get ocrTagsLabel => 'Tags';
+
+  @override
+  String get ocrTagFieldHint => 'Add a tag';
+
+  @override
+  String get ocrTagAddTooltip => 'Add tag';
+
+  @override
+  String ocrRemoveTagSemantics(String tag) {
+    return 'Remove tag $tag';
+  }
+
+  @override
+  String get ocrScanAgain => 'Scan again';
+
+  @override
+  String get ocrSaveFailed => 'Could not save tags on this phone.';
+
+  @override
+  String get ocrSave => 'Save';
+
+  @override
+  String get ocrSaved => 'Saved on this phone.';
+
+  @override
+  String get actionMove => 'Move';
+
+  @override
+  String get actionCopy => 'Copy';
+
+  @override
+  String get actionShare => 'Share';
+
+  @override
+  String get actionOpen => 'Open';
+
+  @override
+  String get actionOpenWith => 'Open with';
+
+  @override
+  String get actionHistory => 'History';
+
+  @override
+  String get actionFavorite => 'Favorite';
+
+  @override
+  String get actionHide => 'Hide';
+
+  @override
+  String get actionCompress => 'Compress';
+
+  @override
+  String get actionSelectAll => 'Select all';
+
+  @override
+  String get actionClearAll => 'Clear all';
+
+  @override
+  String get actionCloseSelection => 'Close selection';
+
+  @override
+  String get actionUnlock => 'Unlock';
+
+  @override
+  String get actionGo => 'Go';
+
+  @override
+  String get actionDone => 'Done';
+
+  @override
+  String get actionClear => 'Clear';
+
+  @override
+  String selectionCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String commonVaultPath(String path) {
+    return 'Vault / $path';
+  }
+
+  @override
+  String libraryLocationPath(String path) {
+    return 'Library / $path';
+  }
+
+  @override
+  String get detailsCreated => 'Created';
+
+  @override
+  String get sidebarQuickAccess => 'QUICK ACCESS';
+
+  @override
+  String get favoritesTitle => 'Favorites';
+
+  @override
+  String get sidebarCategories => 'Categories';
+
+  @override
+  String get hiddenItemsTitle => 'Hidden items';
+
+  @override
+  String get storageTitle => 'Storage';
+
+  @override
+  String get sidebarRecentFolders => 'Recent folders';
+
+  @override
+  String hiddenItemShown(String name) {
+    return '$name is shown in the library again.';
+  }
+
+  @override
+  String get hiddenUnhideFailed => 'Could not unhide that item.';
+
+  @override
+  String get hiddenEmptyTitle => 'No hidden items';
+
+  @override
+  String get hiddenEmptyBody =>
+      'Items you hide from the library are listed here.';
+
+  @override
+  String get favoritesEmptyTitle => 'No favorites yet';
+
+  @override
+  String get favoritesEmptyBody => 'Star files and folders to find them here.';
+
+  @override
+  String get hiddenUnhideButton => 'Unhide';
+
+  @override
+  String get hiddenItemSubtitle => 'Hidden from library';
+
+  @override
+  String get libraryHideFromLibrary => 'Hide from library';
+
+  @override
+  String get historyOpFolderCreated => 'Folder created';
+
+  @override
+  String get historyOpVersionAdded => 'Version added';
+
+  @override
+  String get historyOpFileAdded => 'File added';
+
+  @override
+  String historyOpAdded(String name) {
+    return 'Added $name';
+  }
+
+  @override
+  String get historyOpRenamed => 'Renamed';
+
+  @override
+  String historyOpRenamedTo(String name) {
+    return 'Renamed to $name';
+  }
+
+  @override
+  String get historyOpMoved => 'Moved';
+
+  @override
+  String get historyOpMovedToTrashLower => 'Moved to trash';
+
+  @override
+  String get historyOpMovedToTrash => 'Moved to Trash';
+
+  @override
+  String get historyOpRestored => 'Restored';
+
+  @override
+  String get historyOpRestoredFromTrash => 'Restored from Trash';
+
+  @override
+  String get historyOpPermanentlyDeleted => 'Permanently deleted';
+
+  @override
+  String get historyOpDeletedPermanently => 'Deleted permanently';
+
+  @override
+  String get historyOpCreatedFolder => 'Created folder';
+
+  @override
+  String get historyOpImportedFile => 'Imported file';
+
+  @override
+  String get historyLoadFailedTitle => 'Could not load history';
+
+  @override
+  String get historyEmptyTitle => 'No history yet';
+
+  @override
+  String get historyEmptyBody => 'Changes to this item will show up here.';
+
+  @override
+  String get favoriteRemove => 'Remove from favorites';
+
+  @override
+  String get favoriteAdd => 'Add to favorites';
+
+  @override
+  String get favoriteRemoveShort => 'Remove favorite';
+
+  @override
+  String get libraryBrowseArchive => 'Browse archive';
+
+  @override
+  String get batchRenameTitle => 'Batch rename';
+
+  @override
+  String batchSelected(int count) {
+    return '$count items selected';
+  }
+
+  @override
+  String get batchPrefixLabel => 'Prefix';
+
+  @override
+  String get batchSuffixLabel => 'Suffix';
+
+  @override
+  String get batchAddNumbering => 'Add numbering';
+
+  @override
+  String get batchStartAtLabel => 'Start at';
+
+  @override
+  String batchRenamedMany(int count) {
+    return 'Renamed $count items.';
+  }
+
+  @override
+  String get batchRenameFailed => 'Could not rename those items.';
+
+  @override
+  String movedCountToTrash(int count) {
+    return 'Moved $count items to Trash.';
+  }
+
+  @override
+  String restoredCountItems(int count) {
+    return 'Restored $count items.';
+  }
+
+  @override
+  String get hiddenFromLibrary => 'Hidden from library.';
+
+  @override
+  String hiddenCountItems(int count) {
+    return 'Hidden $count items from library.';
+  }
+
+  @override
+  String get libraryHideFailed => 'Could not hide that item.';
+
+  @override
+  String get favoriteAdded => 'Added to favorites.';
+
+  @override
+  String get favoriteRemoved => 'Removed from favorites.';
+
+  @override
+  String get favoriteUpdateFailed => 'Could not update favorites.';
+
+  @override
+  String get shareOutsideTitle => 'Share outside CloudFiles?';
+
+  @override
+  String shareCountTitle(int count) {
+    return 'Share $count files?';
+  }
+
+  @override
+  String shareCountOutsideTitle(int count) {
+    return 'Share $count files outside CloudFiles?';
+  }
+
+  @override
+  String get openOutsideTitle => 'Open outside CloudFiles?';
+
+  @override
+  String get outboundConfirmBody =>
+      'CloudFiles will decrypt a plaintext copy into a temporary folder so another app can read it. That plaintext leaves CloudFiles\'s encryption while it exists outside the vault.';
+
+  @override
+  String get recentShareConfirmBody =>
+      'This decrypts a plaintext copy into CloudFiles temporary app storage where other apps can read it. The copy stays on this phone.';
+
+  @override
+  String get shareSelectFiles => 'Select files to share.';
+
+  @override
+  String get shareUnavailable => 'Sharing is not available right now.';
+
+  @override
+  String get shareFilesFailed => 'Could not share those files.';
+
+  @override
+  String get openFileNoApp => 'No app can open that file.';
+
+  @override
+  String get openFileFailed => 'Could not open that file.';
+
+  @override
+  String get shareFileFailed => 'Could not share that file.';
+
+  @override
+  String get compressProgressSingle => 'Compressing…';
+
+  @override
+  String compressProgressMany(int count) {
+    return 'Compressing $count items…';
+  }
+
+  @override
+  String compressCreated(String name) {
+    return 'Created $name.';
+  }
+
+  @override
+  String get compressFailed => 'Could not create the ZIP archive.';
+
+  @override
+  String libraryMovedToFolder(String name) {
+    return 'Moved to $name.';
+  }
+
+  @override
+  String get libraryMoveFailed => 'Could not move that item.';
+
+  @override
+  String get libraryFolderUnavailable => 'That folder is no longer available.';
+
+  @override
+  String get pickerMoveToTitle => 'Move to';
+
+  @override
+  String get pickerCopyToTitle => 'Copy to';
+
+  @override
+  String get pickerMoveHere => 'Move here';
+
+  @override
+  String get pickerCopyHere => 'Copy here';
+
+  @override
+  String get pickerNoFolders => 'No folders here';
+
+  @override
+  String get pickerLoadFailed => 'Could not load folders.';
+
+  @override
+  String pickerMovedOne(String destination) {
+    return 'Moved 1 item to $destination.';
+  }
+
+  @override
+  String pickerMovedMany(int count, String destination) {
+    return 'Moved $count items to $destination.';
+  }
+
+  @override
+  String pickerCopiedOne(String destination) {
+    return 'Copied 1 item to $destination.';
+  }
+
+  @override
+  String pickerCopiedMany(int count, String destination) {
+    return 'Copied $count items to $destination.';
+  }
+
+  @override
+  String get pickerMoveFailed => 'Could not move those items.';
+
+  @override
+  String get pickerCopyFailed => 'Could not copy those items.';
+
+  @override
+  String get archiveEmptyTitle => 'Empty archive';
+
+  @override
+  String get archiveEmptyBody => 'This ZIP file has no entries to extract.';
+
+  @override
+  String get archiveExtractionComplete => 'Extraction complete';
+
+  @override
+  String archiveMoreErrors(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String get archiveOpenLibrary => 'Open library';
+
+  @override
+  String get archiveOpenFailedTitle => 'Could not open archive';
+
+  @override
+  String get archiveReadFailed => 'Could not read this archive.';
+
+  @override
+  String archiveExtractingProgress(int done, int total) {
+    return 'Extracting $done/$total';
+  }
+
+  @override
+  String get archiveExtracting => 'Extracting…';
+
+  @override
+  String get archiveExtractAll => 'Extract all';
+
+  @override
+  String archiveEntriesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String archiveExtractedSummary(String files, String folders) {
+    return 'Extracted $files and $folders.';
+  }
+
+  @override
+  String archiveSkippedSummary(String entries) {
+    return 'Skipped $entries.';
+  }
+
+  @override
+  String archiveMoreErrorsInline(int count) {
+    return ' (+$count more)';
+  }
+
+  @override
+  String get storageEmptyTitle => 'No storage used yet';
+
+  @override
+  String get storageEmptyBody =>
+      'Files you add will show up here with sizes, folders, and duplicates.';
+
+  @override
+  String get storageLoadFailed => 'Could not load storage details.';
+
+  @override
+  String get storageStoredInVault => 'Stored in your vault';
+
+  @override
+  String get storageInTrash => 'In Trash';
+
+  @override
+  String get storageInTrashSubtitle =>
+      'Deleted files held until Trash is emptied.';
+
+  @override
+  String get storageByCategory => 'By category';
+
+  @override
+  String get storageByFolder => 'By folder';
+
+  @override
+  String get storageNoLiveFolders => 'No live folders yet.';
+
+  @override
+  String get storageVaultRoot => 'Vault root';
+
+  @override
+  String get storageLargestFiles => 'Largest files';
+
+  @override
+  String get storageNoFiles => 'No files yet.';
+
+  @override
+  String get storageDuplicates => 'Duplicates';
+
+  @override
+  String get storageNoDuplicates => 'No duplicate files.';
+
+  @override
+  String storageCopiesEach(int count, String size) {
+    return '$count copies · $size each';
+  }
+
+  @override
+  String storageReclaim(String size) {
+    return 'Reclaim $size';
+  }
+
+  @override
+  String get tagsRenameTitle => 'Rename tag';
+
+  @override
+  String get tagsTagNameLabel => 'Tag name';
+
+  @override
+  String get tagsNameEmpty => 'Tag name cannot be empty.';
+
+  @override
+  String get tagsRenamed => 'Tag renamed.';
+
+  @override
+  String get tagsNothingToRename => 'Nothing to rename.';
+
+  @override
+  String get tagsRenameFailed => 'Could not rename that tag.';
+
+  @override
+  String get tagsDeleteConfirmTitle => 'Delete tag?';
+
+  @override
+  String tagsDeleteConfirmBody(String files) {
+    return 'Remove this tag from $files? The files stay in your vault.';
+  }
+
+  @override
+  String get tagsDeleted => 'Tag deleted.';
+
+  @override
+  String get tagsDeleteFailed => 'Could not delete that tag.';
+
+  @override
+  String tagsFilesSheetTitle(String tag) {
+    return 'Files tagged \"$tag\"';
+  }
+
+  @override
+  String get tagsFilesLoadFailed => 'Could not load files for this tag.';
+
+  @override
+  String get tagsFilesEmpty => 'No files found for this tag.';
+
+  @override
+  String get tagsSearchHint => 'Search tags';
+
+  @override
+  String get tagsLoadFailed => 'Could not load tags.';
+
+  @override
+  String get tagsEmptyTitle => 'No tags yet';
+
+  @override
+  String get tagsEmptyBody =>
+      'Tags created by OCR or added to files show up here.';
+
+  @override
+  String get tagsNoMatchesTitle => 'No matching tags';
+
+  @override
+  String get tagsNoMatchesBody => 'Try a shorter search.';
+
+  @override
+  String get tagsDeleteTooltip => 'Delete tag';
+
+  @override
+  String get searchThisFolder => 'This folder';
+
+  @override
+  String get searchDateAny => 'Any date';
+
+  @override
+  String get searchDateWeek => 'This week';
+
+  @override
+  String get searchSizeAny => 'Any size';
+
+  @override
+  String get searchSizeSmall => 'Small';
+
+  @override
+  String get searchSizeLarge => 'Large';
+
+  @override
+  String searchResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchFirstResultsHint => 'Showing first 200 results';
+
+  @override
+  String get trashEmptyAction => 'Empty trash';
+
+  @override
+  String get trashEmptyConfirmTitle => 'Empty trash?';
+
+  @override
+  String trashEmptyConfirmBody(String items) {
+    return 'Permanently delete $items? This cannot be undone.';
+  }
+
+  @override
+  String trashPurgeSelectedBody(int count) {
+    return 'Permanently delete $count items? This cannot be undone.';
+  }
+
+  @override
+  String get trashEmptied => 'Trash emptied.';
+
+  @override
+  String get trashEmptyFailed => 'Could not empty Trash.';
+
+  @override
+  String trashDeletedCount(int count) {
+    return 'Deleted $count items.';
+  }
+
+  @override
+  String get viewerActionsSyncNote => 'Changes sync to your encrypted vault.';
+
+  @override
+  String get viewerDetailsFormat => 'Format';
+
+  @override
+  String get viewerDetailsUnavailable => 'Unavailable';
+
+  @override
+  String get viewerDetailsReading => 'Reading…';
+
+  @override
+  String get viewerDetailsDimensions => 'Dimensions';
+
+  @override
+  String get viewerSettingsTitle => 'Viewer settings';
+
+  @override
+  String viewerThumbnailSemantics(int current, int total, String name) {
+    return 'Show image $current of $total, $name';
+  }
+
+  @override
+  String get viewerSettingsTooltip => 'Viewer settings';
+
+  @override
+  String get viewerFilmstripTitle => 'Thumbnail strip';
+
+  @override
+  String get viewerFilmstripBody => 'Show nearby thumbnails above the actions.';
+
+  @override
+  String get viewerAutoplayTitle => 'Autoplay videos';
+
+  @override
+  String get viewerAutoplayBody => 'Start videos as soon as they open.';
+
+  @override
+  String get viewerLoopTitle => 'Loop videos';
+
+  @override
+  String get viewerLoopBody => 'Restart a video when it ends.';
+
+  @override
+  String get viewerSettingsSaveFailed => 'Could not save viewer settings.';
+
+  @override
+  String get viewerFileStillSafeInVault =>
+      'The file is still safe in your vault.';
+
+  @override
+  String get viewerNoMatches => 'No matches';
+
+  @override
+  String get findPreviousMatch => 'Previous match';
+
+  @override
+  String get findNextMatch => 'Next match';
+
+  @override
+  String get viewerRotateTooltip => 'Rotate';
+
+  @override
+  String get viewerMoreTooltip => 'More';
+
+  @override
+  String get viewerOpenAsPlaintextTitle => 'Open as plaintext?';
+
+  @override
+  String get viewerShareAsPlaintextTitle => 'Share as plaintext?';
+
+  @override
+  String viewerPlaintextDialogBody(String name) {
+    return '\"$name\" will be decrypted to a temporary plaintext copy in cloudfiles-tmp so another app can use it.';
+  }
+
+  @override
+  String get documentDecreaseTextSize => 'Decrease text size';
+
+  @override
+  String get documentIncreaseTextSize => 'Increase text size';
+
+  @override
+  String get documentResetTextSize => 'Reset text size';
+
+  @override
+  String get documentFindInDocument => 'Find in document';
+
+  @override
+  String get documentCloseFind => 'Close find';
+
+  @override
+  String get pdfOnlyWebEmailLinks => 'Only web and email links can be opened.';
+
+  @override
+  String get pdfOpenExternalLinkTitle => 'Open external link?';
+
+  @override
+  String get pdfOpenLinkFailed => 'Could not open link.';
+
+  @override
+  String get pdfOutline => 'Outline';
+
+  @override
+  String get pdfCloseOutline => 'Close outline';
+
+  @override
+  String get pdfUntitled => 'Untitled';
+
+  @override
+  String get pdfSearchPrompt => 'Type to search this document';
+
+  @override
+  String get pdfSearching => 'Searching...';
+
+  @override
+  String pdfSearchingFound(int count) {
+    return 'Searching... $count found';
+  }
+
+  @override
+  String get pdfOpening => 'Opening PDF';
+
+  @override
+  String get pdfOpenFailedTitle => 'Could not open this PDF.';
+
+  @override
+  String get pdfPasswordNeededBody =>
+      'This PDF needs a password to open. The file is still safe in your vault.';
+
+  @override
+  String get pdfSearchHint => 'Search in document';
+
+  @override
+  String get pdfCloseSearch => 'Close search';
+
+  @override
+  String get pdfPreviousPage => 'Previous page';
+
+  @override
+  String get pdfNextPage => 'Next page';
+
+  @override
+  String get pdfGoToPage => 'Go to page';
+
+  @override
+  String pdfPageIndicator(int page, int pages) {
+    return 'Page $page of $pages';
+  }
+
+  @override
+  String get pdfDayMode => 'Day mode';
+
+  @override
+  String get pdfNightMode => 'Night mode';
+
+  @override
+  String get pdfPasswordRequired => 'Password required';
+
+  @override
+  String get pdfPasswordWrong => 'That password did not work. Try again.';
+
+  @override
+  String get pdfPasswordProtected => 'This PDF is password protected.';
+
+  @override
+  String get pdfShowPassword => 'Show password';
+
+  @override
+  String get pdfHidePassword => 'Hide password';
+
+  @override
+  String pdfPageRangeError(int count) {
+    return 'Enter a page from 1 to $count.';
+  }
+
+  @override
+  String get pdfPageNumberLabel => 'Page number';
+
+  @override
+  String get mediaNoFurtherDetails => 'No further details.';
+
+  @override
+  String get mediaPlaybackFailed => 'Playback failed.';
+
+  @override
+  String get mediaBackgroundStopped => 'Background playback stopped';
+
+  @override
+  String get mediaPlayingInBackground => 'Playing in background';
+
+  @override
+  String get mediaBackgroundUnavailable => 'Background playback unavailable';
+
+  @override
+  String get mediaTracksTitle => 'Audio and subtitles';
+
+  @override
+  String get mediaSubtitles => 'Subtitles';
+
+  @override
+  String get mediaTracksOff => 'Off';
+
+  @override
+  String get mediaNoEmbeddedTracks => 'No embedded tracks.';
+
+  @override
+  String get mediaPlaybackDetails => 'Playback details';
+
+  @override
+  String get mediaOpening => 'Opening media';
+
+  @override
+  String get mediaCannotPlay => 'This phone cannot play this file.';
+
+  @override
+  String get mediaUnlockControls => 'Unlock controls';
+
+  @override
+  String get mediaLockControls => 'Lock controls';
+
+  @override
+  String get mediaBack10Seconds => 'Back 10 seconds';
+
+  @override
+  String get mediaForward10Seconds => 'Forward 10 seconds';
+
+  @override
+  String get mediaMute => 'Mute';
+
+  @override
+  String get mediaUnmute => 'Unmute';
+
+  @override
+  String get mediaPictureInPicture => 'Picture in picture';
+
+  @override
+  String get mediaExitFullscreen => 'Exit fullscreen';
+
+  @override
+  String get mediaFullscreen => 'Fullscreen';
+
+  @override
+  String get mediaReplay => 'Replay';
+
+  @override
+  String get mediaPlay => 'Play';
+
+  @override
+  String get mediaStopBackground => 'Stop background playback';
+
+  @override
+  String get mediaPlayInBackground => 'Play in background';
+
+  @override
+  String get mediaPlaybackSpeed => 'Playback speed';
+
+  @override
+  String get mediaFitContain => 'Contain';
+
+  @override
+  String get mediaFitCover => 'Cover';
+
+  @override
+  String get mediaFitFill => 'Fill';
+
+  @override
+  String mediaFitHint(String fit) {
+    return 'Fit: $fit';
+  }
+
+  @override
+  String mediaVideoFitTooltip(String fit) {
+    return 'Video fit: $fit';
+  }
+
+  @override
+  String mediaVolumeHint(int percent) {
+    return 'Volume $percent%';
+  }
+
+  @override
+  String mediaBrightnessHint(int percent) {
+    return 'Brightness $percent%';
+  }
+
+  @override
+  String get mediaOrientationTooltip => 'Screen orientation';
+
+  @override
+  String get mediaOrientationAuto => 'Auto rotate';
+
+  @override
+  String get mediaOrientationPortrait => 'Portrait';
+
+  @override
+  String get mediaOrientationLandscape => 'Landscape';
+
+  @override
+  String mediaOrientationHint(String mode) {
+    return 'Orientation: $mode';
+  }
+
+  @override
+  String get lockUnlockTitle => 'Unlock CloudFiles';
+
+  @override
+  String get lockSubtitle => 'CloudFiles is locked';
+
+  @override
+  String get lockDescription => 'Verify your screen lock to open your vault.';
+
+  @override
+  String get lockScreenBody => 'Verify your screen lock to access your vault.';
+
+  @override
+  String get lockAuthCanceled => 'Authentication canceled. Try again.';
+
+  @override
+  String get settingsAppLockSaveFailed => 'Could not save app lock settings.';
+
+  @override
+  String get settingsAppLockNoScreenLock =>
+      'Set a screen lock on your phone first.';
+
+  @override
+  String get settingsAppLockEnableTitle => 'Enable app lock';
+
+  @override
+  String get settingsAppLockConfirmSubtitle => 'Confirm your screen lock';
+
+  @override
+  String get settingsAppLockConfirmDescription =>
+      'CloudFiles will require your screen lock to open.';
+
+  @override
+  String get settingsAppLockVerifyFailed =>
+      'Could not verify your screen lock.';
+
+  @override
+  String get settingsAppLockTitle => 'App lock';
+
+  @override
+  String get settingsAppLockSubtitle =>
+      'Require your screen lock to open CloudFiles';
+
+  @override
+  String get settingsBlockScreenshotsTitle => 'Block screenshots';
+
+  @override
+  String get settingsBlockScreenshotsSubtitle =>
+      'Hide CloudFiles in screenshots and recent apps';
+
+  @override
+  String get settingsLockAfter => 'Lock after';
+
+  @override
+  String get settingsLockImmediately => 'Immediately';
+
+  @override
+  String get settingsLockOneMinute => '1 minute';
+
+  @override
+  String get settingsLockFiveMinutes => '5 minutes';
+
+  @override
+  String get librarySortTooltip => 'Sort';
+
+  @override
+  String get librarySortDate => 'Date';
+
+  @override
+  String get librarySortAscending => 'Ascending';
+
+  @override
+  String get librarySortDescending => 'Descending';
+
+  @override
+  String get librarySortFoldersFirst => 'Folders first';
+
+  @override
+  String get libraryFilterTooltip => 'Filter by type';
+
+  @override
+  String get libraryDragToMoveHint => 'Drag to a folder to move';
+
+  @override
+  String get shareFoldersUnsupported => 'Folders cannot be shared.';
+
+  @override
+  String get shareLimitExceeded => 'You can share up to 50 files at a time.';
+
+  @override
+  String get shareCloudFilesTitle => 'Share CloudFiles files';
+
+  @override
+  String get sharePrepareFailed => 'Could not prepare that file to share.';
+
+  @override
+  String trashDeletedOn(String date) {
+    return 'Deleted $date';
+  }
+}

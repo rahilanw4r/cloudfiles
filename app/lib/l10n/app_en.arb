@@ -1,0 +1,1483 @@
+{
+  "@@locale": "en",
+  "actionRetry": "Retry",
+  "actionCancel": "Cancel",
+  "actionBack": "Back",
+  "actionDelete": "Delete",
+  "actionRestore": "Restore",
+  "actionView": "View",
+  "actionUndo": "Undo",
+  "actionCreate": "Create",
+  "actionRename": "Rename",
+  "actionDetails": "Details",
+  "actionUpdate": "Update",
+  "actionTryAgain": "Try again",
+  "actionOk": "OK",
+  "actionStartOver": "Start over",
+  "actionClose": "Close",
+  "commonFolder": "Folder",
+  "commonFile": "File",
+  "itemsCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesCount": "{count, plural, =1{1 file} other{{count} files}}",
+  "@filesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foldersCount": "{count, plural, =1{1 folder} other{{count} folders}}",
+  "@foldersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bootstrapOpeningSemantics": "Opening your vault",
+  "bootstrapUnlocking": "Unlocking your vault",
+  "storageOpenFailureTitle": "CloudFiles could not open app storage",
+  "storageOpenFailureBody": "Free up a little space or restart the app, then try again.",
+  "shareAddFailed": "Could not add that file.",
+  "addedToTransfers": "Added to Transfers",
+  "bootstrapFailureTitle": "CloudFiles could not open your vault",
+  "bootstrapRetrySemantics": "Retry opening the vault",
+  "bootstrapStartOverSemantics": "Start over and remove local access",
+  "bootstrapStartOverRemoveSemantics": "Remove local access and start over",
+  "startOverTitle": "Start over?",
+  "startOverDetailNoSession": "This removes the saved key and Telegram session data on this device. Vault files stay until you restore a phrase or clear app storage.",
+  "startOverDetailWithSession": "This deletes this vault’s local data, the saved key, and Telegram session data on this device. You can restore it later with your recovery phrase.",
+  "bootstrapFailureKeyRead": "The saved vault key could not be read.",
+  "bootstrapFailureVaultRead": "The vault files could not be read. Try again.",
+  "bootstrapFailureTelegramNotReady": "Telegram is not ready. Try again.",
+  "bootstrapFailureGeneric": "Something went wrong while opening the vault.",
+  "bootstrapFailureVaultFolderMissing": "The local vault folder could not be found.",
+  "bootstrapFailureResetFailed": "The local vault could not be reset.",
+  "bootstrapFailureVaultNotFoundTelegram": "No backup was found for this phrase in your Telegram channels. Check the phrase and the Telegram account, then tap Retry. Start over creates a new vault.",
+  "bootstrapFailureVaultNotFoundLocal": "No vault data was found on this device for this phrase. If this vault was backed up to Telegram, choose Start over, connect Telegram first, then restore.",
+  "tabLibrary": "Library",
+  "tabRecent": "Recent",
+  "tabSettings": "Settings",
+  "updateBannerTitle": "CloudFiles {version} is available",
+  "@updateBannerTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateBannerDismissTooltip": "Dismiss update",
+  "transfersPillHint": "Opens Transfers",
+  "transfersPillLabel": "Uploading {count, plural, =1{1 file} other{{count} files}} · {percent}%",
+  "@transfersPillLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsAppearanceSection": "Appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeFollowingPhone": "Following this phone. Choose Light or Dark to override.",
+  "themeDarkOn": "Dark colors are on for CloudFiles.",
+  "themeLightOn": "Light colors are on for CloudFiles.",
+  "themeSaveFailed": "Could not save the appearance.",
+  "settingsDynamicColorTitle": "Dynamic color",
+  "settingsDynamicColorSubtitle": "Match your wallpaper colors on Android 12 and newer.",
+  "settingsDynamicColorSemantics": "Dynamic color from wallpaper",
+  "settingsLanguageSection": "Language",
+  "languageSystem": "System",
+  "languageEnglish": "English",
+  "languageSpanish": "Español",
+  "languageHindi": "हिन्दी",
+  "languageSaveFailed": "Could not save the language.",
+  "settingsSecuritySection": "Security",
+  "recoveryPhraseTitle": "Recovery phrase",
+  "settingsRecoveryPhraseSubtitle": "Show or copy the 24 words that restore this vault.",
+  "settingsLocalIndexTitle": "Local index",
+  "settingsLocalIndexSubtitle": "Names, sizes, and folders sit in an encrypted SQLCipher database on this phone. File contents stay sealed.",
+  "settingsBackupSection": "Backup",
+  "settingsBackupWifiTitle": "Wi-Fi only",
+  "settingsBackupWifiSubtitle": "Upload only while connected to Wi-Fi.",
+  "settingsBackupWifiSemantics": "Wi-Fi only uploads",
+  "settingsBackupChargingTitle": "Charging only",
+  "settingsBackupChargingSubtitle": "Upload only while charging.",
+  "settingsBackupChargingSemantics": "Charging only uploads",
+  "settingsBackupCameraTitle": "Camera folder",
+  "settingsBackupCameraNotSet": "Not set",
+  "settingsBackupCameraRemove": "Remove",
+  "settingsTelegramBackupTitle": "Back up to Telegram",
+  "settingsTelegramBackupSubtitle": "Store encrypted files in your own private channel. Same recovery phrase.",
+  "settingsTelegramConnectedTitle": "Telegram backup connected",
+  "settingsTelegramConnectedSubtitle": "Encrypted files are stored in your own private Telegram channel.",
+  "settingsTelegramConfirmTitle": "Back up to Telegram?",
+  "settingsTelegramConfirmBody": "You will sign in with your phone. CloudFiles will create a private channel, upload your encrypted files, and keep the same recovery phrase.",
+  "settingsTelegramConfirmAction": "Continue",
+  "settingsTelegramProgressTitle": "Backing up to Telegram",
+  "settingsTelegramProgressBody": "Keep the app open while encrypted files upload.",
+  "settingsTelegramProgressPreparing": "Preparing your backup...",
+  "settingsTelegramProgressCount": "{done} of {total} encrypted parts",
+  "@settingsTelegramProgressCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTelegramMigrateFailed": "Could not back up to Telegram. Your vault is still local on this phone. Check your connection and try again.",
+  "settingsDataSection": "Data",
+  "settingsTrashTitle": "Trash",
+  "settingsTrashSubtitle": "Restore items or delete them permanently.",
+  "transfersTitle": "Transfers",
+  "settingsTransfersSubtitle": "See uploads, pause or cancel them, and check completed files.",
+  "settingsExportTitle": "Export decrypted",
+  "settingsExportSubtitleProgress": "Writing files to the folder you chose...",
+  "settingsExportSubtitle": "Write every file as plaintext into a folder you pick.",
+  "settingsVaultSection": "Vault",
+  "settingsHealthTitle": "Health",
+  "settingsHealthSubtitle": "Verify that stored parts still decrypt.",
+  "settingsAboutSection": "About",
+  "settingsUpdatesTitle": "App updates",
+  "settingsWhereFilesTitle": "Where files live",
+  "settingsWhereFilesSubtitle": "Local vaults stay on this phone. Connect Telegram during setup or in Settings to store encrypted files in your own channel.",
+  "settingsDesignGalleryTitle": "Design gallery",
+  "settingsDesignGallerySubtitle": "Colour, type, buttons, chips, tiles, and states.",
+  "settingsSourceCodeTitle": "Source code",
+  "settingsMitTitle": "MIT license",
+  "settingsMitSubtitle": "CloudFiles is released under the MIT license. The full text ships in the source repository.",
+  "settingsTelegramApiTitle": "Telegram API",
+  "settingsTelegramApiSubtitle": "Telegram sign-in uses the Telegram API. CloudFiles is not affiliated with or endorsed by Telegram.",
+  "settingsSourceCopied": "Source link copied.",
+  "folderPickerFailed": "Could not open the folder picker.",
+  "exportFailedCount": "Exported {exported} files to {path}.",
+  "@exportFailedCount": {
+    "placeholders": {
+      "exported": {
+        "type": "int"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFailedPartial": "Exported {exported} files. {failed} could not be written.",
+  "@exportFailedPartial": {
+    "placeholders": {
+      "exported": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "exportVaultFailed": "Could not export the vault.",
+  "cameraFolderSaveFailed": "Could not save the camera folder.",
+  "updateStatusCheck": "Check for updates",
+  "updateStatusChecking": "Checking...",
+  "updateStatusUpToDate": "You're on the latest version",
+  "updateStatusAvailableGeneric": "Update available",
+  "updateStatusAvailableVersion": "Update to {version} available",
+  "@updateStatusAvailableVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateStatusDownloading": "Downloading update...",
+  "updateStatusDownloaded": "Update downloaded",
+  "updateStatusAwaitingPermission": "Allow app installs to continue",
+  "updateStatusInstalling": "Opening installer...",
+  "updateStatusError": "Couldn't check for updates. Tap to retry.",
+  "updateSheetTitle": "Update CloudFiles",
+  "updateWhatsNew": "What's new",
+  "updateHighlightsFallback": "Bug fixes and performance improvements.",
+  "updateVersionOnly": "Version {version}",
+  "@updateVersionOnly": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateVersionFrom": "Version {current} → {version}",
+  "@updateVersionFrom": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateChecking": "Checking for updates...",
+  "updateUpToDate": "You're on the latest version.",
+  "updateCheckFailed": "Couldn't check for updates.",
+  "updateCheckPrompt": "Check for the latest CloudFiles release.",
+  "updateReadyToInstall": "The update is ready to install.",
+  "updateInstall": "Install",
+  "updatePermissionMessage": "Allow CloudFiles to install apps in the next screen, then return here. Installation continues automatically.",
+  "updatePermissionSettings": "Open permission settings",
+  "updateInstalling": "Opening the system installer...",
+  "updateErrorFallback": "Couldn't update CloudFiles.",
+  "updateDownloading": "Downloading... {received}",
+  "@updateDownloading": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDownloadProgress": "{percent}% · {received} of {total}",
+  "@updateDownloadProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "recoveryNoKey": "No vault key is stored on this device.",
+  "recoveryReadFailed": "Could not read the vault key. Try again.",
+  "recoveryReading": "Reading...",
+  "recoveryShowButton": "Show recovery phrase",
+  "recoveryNeedWords": "You need these words to open the vault on another phone. CloudFiles cannot reset them for you.",
+  "recoveryCopied": "Copied recovery phrase",
+  "recoveryCopy": "Copy recovery phrase",
+  "recoveryHide": "Hide recovery phrase",
+  "recoveryWarning": "Anyone with these 24 words can read your vault. Keep them private and never share them.",
+  "onboardingCreateFailed": "Could not create the vault. Try again.",
+  "onboardingPhraseReadFailed": "That phrase could not be read. Try again.",
+  "onboardingSaveKeyFailed": "Could not save the vault key. Try again.",
+  "restoreErrorWrongWordCount": "A recovery phrase has 24 words. Check the count and try again.",
+  "restoreErrorUnknownWord": "One of those words is not in the recovery word list.",
+  "restoreErrorBadChecksum": "Those words do not form a valid recovery phrase.",
+  "welcomeTagline": "Save your files privately in your own Telegram account. Everything stays encrypted.",
+  "welcomeNoAccount": "No CloudFiles account. No CloudFiles server.",
+  "welcomeCreateVault": "Create vault",
+  "welcomeCreatingVault": "Creating vault...",
+  "welcomeRestoreVault": "Restore vault",
+  "welcomeTelegramSignIn": "Sign in with Telegram",
+  "restoreBackTooltip": "Back to welcome",
+  "restoreTitle": "Restore a vault",
+  "restoreSubtitle": "Enter the 24 word recovery phrase you saved when you created this vault.",
+  "restorePhraseHelper": "24 words, separated by spaces.",
+  "restoringVault": "Restoring vault...",
+  "restoreTelegramConnectedDetail": "Telegram account connected. Restore to open your vault.",
+  "restoreTelegramConnectDetail": "Saved in a Telegram channel? Connect the same account first, then enter your phrase.",
+  "restoreTelegramConnected": "Telegram connected",
+  "restoreTelegramConnect": "Connect Telegram account",
+  "telegramConfirmTitle": "You're connected",
+  "telegramCreateVault": "Create new vault",
+  "telegramCreatingVault": "Creating vault...",
+  "telegramCreateVaultHelper": "Start fresh.",
+  "telegramRestoreExisting": "Restore existing vault",
+  "telegramRestoreExistingHelper": "Use your 24-word recovery phrase.",
+  "telegramFilledFromClipboard": "Filled from clipboard.",
+  "telegramBrowserFailed": "Could not open a browser. Visit my.telegram.org/apps",
+  "telegramCouldNotContinue": "Could not connect to Telegram. Try again.",
+  "telegramEnterApiId": "Enter a valid API ID.",
+  "telegramEnterApiHash": "Enter your API hash.",
+  "telegramMissingCredentials": "Sign-in could not start. Try again.",
+  "telegramSaveCredentialsFailed": "Could not save your Telegram sign-in. Try again.",
+  "telegramEnterPhone": "Enter your phone number.",
+  "telegramEnterCode": "Enter the code Telegram sent.",
+  "telegramCodeResent": "Code sent again. Check Telegram.",
+  "telegramEnterPassword": "Enter your password.",
+  "telegramOtherDeviceTitle": "Sign in another way",
+  "telegramOtherDeviceMessage": "QR sign-in is not supported yet. Go back and sign in with a phone code.",
+  "telegramRegistrationTitle": "Registration needed",
+  "telegramRegistrationMessage": "Telegram asked you to register this number. This version cannot finish registration. Go back and try another number.",
+  "telegramFinishingSignIn": "Finishing sign-in...",
+  "telegramSignInEndedTitle": "Telegram sign-in ended",
+  "telegramSignInEndedMessage": "This sign-in attempt ended. Go back and try again.",
+  "telegramConnecting": "Connecting to Telegram...",
+  "telegramCredentialsSubtitle": "Enter your own Telegram app details to continue.",
+  "telegramLegalDisclosure": "CloudFiles is not affiliated with Telegram.",
+  "telegramOpenApiPage": "Open my.telegram.org",
+  "telegramApiSteps": "1. Sign in in the browser.\n2. Open API development tools and create an app.\n3. Copy the API ID, then the API hash. CloudFiles fills the boxes when you return.",
+  "telegramApiIdLabel": "API ID",
+  "telegramApiHashLabel": "API Hash",
+  "telegramApiFreeNote": "Get these free at my.telegram.org for your own app",
+  "telegramContinue": "Continue",
+  "telegramPhoneTitle": "Enter your phone number",
+  "telegramPhoneSubtitle": "Telegram sends a code to this number.",
+  "telegramPhoneLabel": "Phone number",
+  "telegramCountryCode": "Country code",
+  "telegramCountrySearch": "Search country or code",
+  "telegramSendCode": "Send code",
+  "telegramCodeTitle": "Enter the code",
+  "telegramCodeSubtitle": "Type the code Telegram sent you.",
+  "telegramCodeLabel": "Code",
+  "telegramResendCode": "Resend code",
+  "telegramVerifyCode": "Verify code",
+  "telegramPasswordTitle": "Enter your password",
+  "telegramPasswordSubtitle": "Your account has a two-step password.",
+  "telegramPasswordHint": "Hint: {hint}",
+  "@telegramPasswordHint": {
+    "placeholders": {
+      "hint": {
+        "type": "String"
+      }
+    }
+  },
+  "telegramPasswordLabel": "Password",
+  "telegramSignInButton": "Sign in",
+  "telegramConnectingButton": "Connecting...",
+  "libraryImportTooltip": "Import file",
+  "libraryImport": "Import",
+  "libraryLoadMoreFailed": "Could not load more. Tap to retry.",
+  "libraryOptionsTooltip": "Library options",
+  "libraryNewFolder": "New folder",
+  "libraryRewindThisFolder": "Rewind this folder",
+  "librarySearchTooltip": "Search",
+  "librarySearchPlaceholder": "Search files",
+  "libraryEncryptedOnPhone": "Encrypted on this phone",
+  "libraryEncryptedSemantics": "Encrypted on this phone, {files}, {folders}. Opens Health.",
+  "@libraryEncryptedSemantics": {
+    "placeholders": {
+      "files": {
+        "type": "String"
+      },
+      "folders": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryCategorySemantics": "{label}, {count}. Opens the {page} page.",
+  "@libraryCategorySemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCategoriesTitle": "Categories",
+  "homeViewAll": "See all",
+  "homeCategoryApps": "Apps",
+  "homeCollectionsTitle": "Collections",
+  "homeSafeFolder": "Safe folder",
+  "homeSafeFolderSoon": "Safe folder is coming soon",
+  "libraryShowListTooltip": "Show list",
+  "libraryShowGridTooltip": "Show grid",
+  "libraryVaultOpenFailed": "Could not open the saved vault.",
+  "libraryLoadFailed": "Could not load the library.",
+  "libraryEmptyTitle": "Nothing here yet",
+  "libraryEmptyBody": "Tap Import to add files. They are encrypted on this phone before they are stored, so your folder stays private to this device.",
+  "libraryMoreActionsTooltip": "More actions for {name}",
+  "@libraryMoreActionsTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySaveCopy": "Save a copy",
+  "libraryRenameNameLabel": "Name",
+  "libraryRenamed": "Renamed.",
+  "libraryRenameFailed": "Could not rename that item.",
+  "librarySaveCopyDialogTitle": "Save a copy to",
+  "librarySaved": "Saved {name}.",
+  "@librarySaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySaveFailed": "Could not save that file.",
+  "libraryFilePickerFailed": "Could not open the file picker.",
+  "libraryCouldNotReadFile": "Could not read that file.",
+  "libraryAddedFiles": "Added {added} files to Transfers",
+  "@libraryAddedFiles": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryAddedSomeFiles": "Added {added} of {total} files to Transfers",
+  "@libraryAddedSomeFiles": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryFolderNameLabel": "Folder name",
+  "libraryFolderCreated": "Folder created.",
+  "libraryFolderCreateFailed": "Could not create the folder.",
+  "movedToTrash": "Moved to Trash.",
+  "libraryDeleteFailed": "Could not delete that item.",
+  "libraryRestored": "Restored {name}.",
+  "@libraryRestored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryRestoreFailed": "Could not restore that item.",
+  "detailsType": "Type",
+  "detailsSize": "Size",
+  "detailsLocation": "Location",
+  "detailsModified": "Modified",
+  "detailsStored": "Stored",
+  "detailsEncryptedBeforeStorage": "Encrypted before storage",
+  "detailsFileType": "{type} file",
+  "@detailsFileType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryLoadFailedTitle": "Could not load files",
+  "categoryLoadFailedBody": "The library could not be read on this phone. Try again.",
+  "categoryBackToLibrary": "Back to library",
+  "categoryEmptyBody": "Files in this category show up here, newest first, across all your folders.",
+  "categoryEmptyImages": "No images yet",
+  "categoryEmptyVideos": "No videos yet",
+  "categoryEmptyAudio": "No audio yet",
+  "categoryEmptyDocuments": "No documents yet",
+  "categoryEmptyOther": "No other files yet",
+  "categoryEmptyAll": "No files yet",
+  "categoryToday": "Today",
+  "categoryYesterday": "Yesterday",
+  "recentEarlier": "Earlier",
+  "daysAgo": "{days} days ago",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "monthJan": "Jan",
+  "monthFeb": "Feb",
+  "monthMar": "Mar",
+  "monthApr": "Apr",
+  "monthMay": "May",
+  "monthJun": "Jun",
+  "monthJul": "Jul",
+  "monthAug": "Aug",
+  "monthSep": "Sep",
+  "monthOct": "Oct",
+  "monthNov": "Nov",
+  "monthDec": "Dec",
+  "weekdayMonShort": "Mon",
+  "weekdayTueShort": "Tue",
+  "weekdayWedShort": "Wed",
+  "weekdayThuShort": "Thu",
+  "weekdayFriShort": "Fri",
+  "weekdaySatShort": "Sat",
+  "weekdaySunShort": "Sun",
+  "recentLoadFailed": "Could not load recent files.",
+  "recentEmptyTitle": "No recent files",
+  "recentEmptyBody": "Every file you import lands here, newest first, across all your folders.",
+  "recentBrowseLibrary": "Browse Library",
+  "searchHint": "Search names",
+  "searchClearTooltip": "Clear search",
+  "searchEmptyTitle": "Search your vault",
+  "searchEmptyBody": "Type a name to search. Matching stays on this phone.",
+  "searchRecent": "Recent searches",
+  "searchFailedTitle": "Could not search.",
+  "searchFailedBody": "Try again in a moment.",
+  "searchNoMatchesTitle": "No matches.",
+  "searchNoMatchesBody": "Try a shorter prefix or another name.",
+  "trashLoadFailed": "Could not load Trash.",
+  "trashEmptyTitle": "Trash is empty.",
+  "trashEmptyBody": "Deleted files wait here until you restore or remove them permanently.",
+  "trashPurge": "Purge",
+  "trashDeleteConfirmTitle": "Delete permanently?",
+  "deleteConfirmTitle": "Move to Trash?",
+  "deleteConfirmAction": "Move to Trash",
+  "deleteConfirmSingleBody": "{name} will be moved to Trash. You can restore it later.",
+  "@deleteConfirmSingleBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteConfirmManyBody": "{count, plural, =1{1 item will be moved to Trash. You can restore it later.} other{{count} items will be moved to Trash. You can restore them later.}}",
+  "@deleteConfirmManyBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportConfirmTitle": "Export decrypted files?",
+  "exportConfirmBody": "Every file will be written as plaintext into the folder you pick. That decrypted copy stays outside the vault until you delete it.",
+  "exportConfirmAction": "Choose folder",
+  "cameraFolderRemoveConfirmTitle": "Remove camera folder?",
+  "cameraFolderRemoveConfirmBody": "{path} will stop importing automatically.",
+  "@cameraFolderRemoveConfirmBody": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelUploadConfirmTitle": "Cancel upload?",
+  "cancelUploadConfirmBody": "{name} will stop uploading and unfinished transfer data will be discarded.",
+  "@cancelUploadConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trashDeleteConfirmBody": "{name} and everything inside it will be removed. This cannot be undone.",
+  "@trashDeleteConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trashDeleted": "Deleted {name}.",
+  "@trashDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trashPurgeFailed": "Could not purge that item.",
+  "rewindTitle": "Rewind",
+  "rewindLoadFailed": "Could not load history.",
+  "rewindEmptyTitle": "No history yet.",
+  "rewindEmptyBody": "Changes to this folder will appear here once you make them.",
+  "rewindNothingAtTime": "Nothing in this folder at this time.",
+  "rewindRestoreName": "Restore name",
+  "rewindDeleted": "Deleted",
+  "rewindRenamedTo": "Renamed to {name}.",
+  "@rewindRenamedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rewindRenameFailed": "Could not rename that item.",
+  "healthRepairNone": "No parts could be repaired. Parity may be missing or damaged.",
+  "healthRepairedOne": "Repaired 1 part from parity.",
+  "healthRepairedMany": "Repaired {count} parts from parity.",
+  "@healthRepairedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthRepairFailed": "Repair could not finish. Try again.",
+  "healthUnknownFile": "Unknown file",
+  "healthScanningButton": "Scanning...",
+  "healthScanAgain": "Scan again",
+  "healthPartsChecked": "Parts checked",
+  "healthMissing": "Missing",
+  "healthUnreadable": "Unreadable",
+  "healthMissingStatus": "Missing",
+  "healthUnreadableStatus": "Unreadable",
+  "healthIssuesSection": "Issues",
+  "healthParityInfo": "CloudFiles stores parity for multi-part files. Repair rebuilds a missing part from surviving parts and parity. If parity is missing or too many parts are gone, CloudFiles says so and changes nothing.",
+  "healthRepairing": "Repairing...",
+  "healthRepairButton": "Repair missing parts",
+  "healthStatusFailed": "The scan could not finish. Try again.",
+  "healthStatusChecking": "Checking stored parts...",
+  "healthStatusNotChecked": "Not checked yet.",
+  "healthStatusNothingToCheck": "Nothing to check yet.",
+  "healthStatusAllIntact": "All checked parts are intact.",
+  "healthStatusOneNeedsAttention": "1 part needs attention.",
+  "healthStatusManyNeedAttention": "{count} parts need attention.",
+  "@healthStatusManyNeedAttention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthLastCheckedReading": "Reading local ciphertext only.",
+  "healthLastCheckedImportThenScan": "Import a file, then scan again.",
+  "healthLastChecked": "Last checked {time}",
+  "@healthLastChecked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "healthRingSemanticsNoParts": "Vault health, no parts checked",
+  "healthRingSemanticsPercent": "Vault health, {percent} percent verified",
+  "@healthRingSemanticsPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "healthVerified": "verified",
+  "healthPartStatus": "Part {number} · {status}",
+  "@healthPartStatus": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "healthPartStatusWithDetail": "Part {number} · {status} · {detail}",
+  "@healthPartStatusWithDetail": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "viewerOpenFailed": "Could not open this file.",
+  "viewerOpeningFile": "Opening file",
+  "viewerShowImageFailed": "Could not show this image.",
+  "viewerReadFileFailed": "Could not read this file.",
+  "viewerReadingDocument": "Reading document",
+  "viewerPreviousImage": "Previous image",
+  "viewerNextImage": "Next image",
+  "viewerDoubleTapZoom": "Double tap to zoom",
+  "viewerResetZoom": "Reset zoom",
+  "viewerPageIndicator": "{current} of {total}",
+  "@viewerPageIndicator": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "viewerPageSemantics": "Image {current} of {total}, {name}",
+  "@viewerPageSemantics": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "viewerDeleteFailed": "Could not delete that file.",
+  "viewerRestoreFailed": "Could not restore that file.",
+  "transfersActiveCount": "{count, plural, =1{1 active} other{{count} active}}",
+  "@transfersActiveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transfersLoadFailed": "Could not load transfers.",
+  "transfersEmptyTitle": "Nothing in transit",
+  "transfersEmptyBody": "Files you import appear here. Uploads run while CloudFiles is open and keep their place if you leave this screen.",
+  "transfersBrowseLibrary": "Browse library",
+  "transfersActionUnavailable": "That action is not available right now.",
+  "transfersCompletedSection": "Completed",
+  "transfersPreparing": "Preparing",
+  "transfersStateUploading": "Uploading",
+  "transfersStateWaiting": "Waiting",
+  "transfersStatePaused": "Paused",
+  "transfersStateFailed": "Failed",
+  "transfersStateComplete": "Complete",
+  "transfersStateCancelled": "Cancelled",
+  "transfersEstimating": "Estimating",
+  "transfersSpeedLeft": "{speed} · {eta} left",
+  "@transfersSpeedLeft": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      },
+      "eta": {
+        "type": "String"
+      }
+    }
+  },
+  "transfersPartsProgress": "{done} of {total} parts",
+  "@transfersPartsProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "transfersBytesProgress": "{done} of {total}",
+  "@transfersBytesProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "transfersPausing": "Pausing…",
+  "transfersResuming": "Resuming…",
+  "transfersCancelling": "Cancelling…",
+  "transfersRetrying": "Retrying…",
+  "transfersPrioritizing": "Prioritizing…",
+  "transferPause": "Pause",
+  "transferResume": "Resume",
+  "transferPrioritize": "Prioritize",
+  "transferCancelSemantics": "Cancel upload of {name}",
+  "@transferCancelSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transferPauseSemantics": "Pause upload of {name}",
+  "@transferPauseSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transferPrioritizeSemantics": "Prioritize upload of {name}",
+  "@transferPrioritizeSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transferResumeSemantics": "Resume upload of {name}",
+  "@transferResumeSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transferRetrySemantics": "Retry upload of {name}",
+  "@transferRetrySemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filterAll": "All",
+  "filterImages": "Images",
+  "filterVideos": "Videos",
+  "filterAudio": "Audio",
+  "filterDocuments": "Documents",
+  "filterOther": "Other",
+  "settingsOcrTitle": "On-device OCR",
+  "settingsOcrSubtitle": "Recognize text in photos and PDFs on this phone. Text and tags stay in your encrypted database and nothing is sent to a server.",
+  "settingsOcrSemantics": "On-device OCR",
+  "settingsOcrSaveFailed": "Could not save the OCR setting.",
+  "settingsResilienceSection": "Resilience",
+  "settingsResilientTitle": "Resilient mode",
+  "settingsResilientSubtitle": "Stores encrypted parity shards in a second private Telegram channel so missing parts can be rebuilt. Available for Telegram-backed vaults. Reopen the vault to apply.",
+  "settingsResilientSemantics": "Resilient mode",
+  "settingsResilientSaveFailed": "Could not save the Resilient mode setting.",
+  "viewerOcrTooltip": "Recognize text",
+  "ocrSheetTitle": "On-device OCR",
+  "ocrNotice": "Runs on this phone. Recognized text and tags stay in your encrypted vault database.",
+  "ocrScanning": "Reading text on this device...",
+  "ocrUnavailable": "On-device OCR is not available on this device.",
+  "ocrFailed": "Could not read text from this file.",
+  "ocrEmpty": "No text found in this file.",
+  "ocrBusy": "OCR is already running.",
+  "ocrRecognizedText": "Recognized text",
+  "ocrTagsLabel": "Tags",
+  "ocrTagFieldHint": "Add a tag",
+  "ocrTagAddTooltip": "Add tag",
+  "ocrRemoveTagSemantics": "Remove tag {tag}",
+  "@ocrRemoveTagSemantics": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "ocrScanAgain": "Scan again",
+  "ocrSaveFailed": "Could not save tags on this phone.",
+  "ocrSave": "Save",
+  "ocrSaved": "Saved on this phone.",
+  "actionMove": "Move",
+  "actionCopy": "Copy",
+  "actionShare": "Share",
+  "actionOpen": "Open",
+  "actionOpenWith": "Open with",
+  "actionHistory": "History",
+  "actionFavorite": "Favorite",
+  "actionHide": "Hide",
+  "actionCompress": "Compress",
+  "actionSelectAll": "Select all",
+  "actionClearAll": "Clear all",
+  "actionCloseSelection": "Close selection",
+  "actionUnlock": "Unlock",
+  "actionGo": "Go",
+  "actionDone": "Done",
+  "actionClear": "Clear",
+  "selectionCount": "{count} selected",
+  "@selectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonVaultPath": "Vault / {path}",
+  "@commonVaultPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryLocationPath": "Library / {path}",
+  "@libraryLocationPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "detailsCreated": "Created",
+  "sidebarQuickAccess": "QUICK ACCESS",
+  "favoritesTitle": "Favorites",
+  "sidebarCategories": "Categories",
+  "hiddenItemsTitle": "Hidden items",
+  "storageTitle": "Storage",
+  "sidebarRecentFolders": "Recent folders",
+  "hiddenItemShown": "{name} is shown in the library again.",
+  "@hiddenItemShown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hiddenUnhideFailed": "Could not unhide that item.",
+  "hiddenEmptyTitle": "No hidden items",
+  "hiddenEmptyBody": "Items you hide from the library are listed here.",
+  "favoritesEmptyTitle": "No favorites yet",
+  "favoritesEmptyBody": "Star files and folders to find them here.",
+  "hiddenUnhideButton": "Unhide",
+  "hiddenItemSubtitle": "Hidden from library",
+  "libraryHideFromLibrary": "Hide from library",
+  "historyOpFolderCreated": "Folder created",
+  "historyOpVersionAdded": "Version added",
+  "historyOpFileAdded": "File added",
+  "historyOpAdded": "Added {name}",
+  "@historyOpAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyOpRenamed": "Renamed",
+  "historyOpRenamedTo": "Renamed to {name}",
+  "@historyOpRenamedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyOpMoved": "Moved",
+  "historyOpMovedToTrashLower": "Moved to trash",
+  "historyOpMovedToTrash": "Moved to Trash",
+  "historyOpRestored": "Restored",
+  "historyOpRestoredFromTrash": "Restored from Trash",
+  "historyOpPermanentlyDeleted": "Permanently deleted",
+  "historyOpDeletedPermanently": "Deleted permanently",
+  "historyOpCreatedFolder": "Created folder",
+  "historyOpImportedFile": "Imported file",
+  "historyLoadFailedTitle": "Could not load history",
+  "historyEmptyTitle": "No history yet",
+  "historyEmptyBody": "Changes to this item will show up here.",
+  "favoriteRemove": "Remove from favorites",
+  "favoriteAdd": "Add to favorites",
+  "favoriteRemoveShort": "Remove favorite",
+  "libraryBrowseArchive": "Browse archive",
+  "batchRenameTitle": "Batch rename",
+  "batchSelected": "{count} items selected",
+  "@batchSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "batchPrefixLabel": "Prefix",
+  "batchSuffixLabel": "Suffix",
+  "batchAddNumbering": "Add numbering",
+  "batchStartAtLabel": "Start at",
+  "batchRenamedMany": "Renamed {count} items.",
+  "@batchRenamedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "batchRenameFailed": "Could not rename those items.",
+  "movedCountToTrash": "Moved {count} items to Trash.",
+  "@movedCountToTrash": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoredCountItems": "Restored {count} items.",
+  "@restoredCountItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hiddenFromLibrary": "Hidden from library.",
+  "hiddenCountItems": "Hidden {count} items from library.",
+  "@hiddenCountItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryHideFailed": "Could not hide that item.",
+  "favoriteAdded": "Added to favorites.",
+  "favoriteRemoved": "Removed from favorites.",
+  "favoriteUpdateFailed": "Could not update favorites.",
+  "shareOutsideTitle": "Share outside CloudFiles?",
+  "shareCountTitle": "Share {count} files?",
+  "@shareCountTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareCountOutsideTitle": "Share {count} files outside CloudFiles?",
+  "@shareCountOutsideTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openOutsideTitle": "Open outside CloudFiles?",
+  "outboundConfirmBody": "CloudFiles will decrypt a plaintext copy into a temporary folder so another app can read it. That plaintext leaves CloudFiles's encryption while it exists outside the vault.",
+  "recentShareConfirmBody": "This decrypts a plaintext copy into CloudFiles temporary app storage where other apps can read it. The copy stays on this phone.",
+  "shareSelectFiles": "Select files to share.",
+  "shareUnavailable": "Sharing is not available right now.",
+  "shareFilesFailed": "Could not share those files.",
+  "openFileNoApp": "No app can open that file.",
+  "openFileFailed": "Could not open that file.",
+  "shareFileFailed": "Could not share that file.",
+  "compressProgressSingle": "Compressing…",
+  "compressProgressMany": "Compressing {count} items…",
+  "@compressProgressMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "compressCreated": "Created {name}.",
+  "@compressCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "compressFailed": "Could not create the ZIP archive.",
+  "libraryMovedToFolder": "Moved to {name}.",
+  "@libraryMovedToFolder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryMoveFailed": "Could not move that item.",
+  "libraryFolderUnavailable": "That folder is no longer available.",
+  "pickerMoveToTitle": "Move to",
+  "pickerCopyToTitle": "Copy to",
+  "pickerMoveHere": "Move here",
+  "pickerCopyHere": "Copy here",
+  "pickerNoFolders": "No folders here",
+  "pickerLoadFailed": "Could not load folders.",
+  "pickerMovedOne": "Moved 1 item to {destination}.",
+  "@pickerMovedOne": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "pickerMovedMany": "Moved {count} items to {destination}.",
+  "@pickerMovedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "pickerCopiedOne": "Copied 1 item to {destination}.",
+  "@pickerCopiedOne": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "pickerCopiedMany": "Copied {count} items to {destination}.",
+  "@pickerCopiedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "pickerMoveFailed": "Could not move those items.",
+  "pickerCopyFailed": "Could not copy those items.",
+  "archiveEmptyTitle": "Empty archive",
+  "archiveEmptyBody": "This ZIP file has no entries to extract.",
+  "archiveExtractionComplete": "Extraction complete",
+  "archiveMoreErrors": "+{count} more",
+  "@archiveMoreErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveOpenLibrary": "Open library",
+  "archiveOpenFailedTitle": "Could not open archive",
+  "archiveReadFailed": "Could not read this archive.",
+  "archiveExtractingProgress": "Extracting {done}/{total}",
+  "@archiveExtractingProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveExtracting": "Extracting…",
+  "archiveExtractAll": "Extract all",
+  "archiveEntriesCount": "{count, plural, =1{1 entry} other{{count} entries}}",
+  "@archiveEntriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveExtractedSummary": "Extracted {files} and {folders}.",
+  "@archiveExtractedSummary": {
+    "placeholders": {
+      "files": {
+        "type": "String"
+      },
+      "folders": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveSkippedSummary": "Skipped {entries}.",
+  "@archiveSkippedSummary": {
+    "placeholders": {
+      "entries": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveMoreErrorsInline": " (+{count} more)",
+  "@archiveMoreErrorsInline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storageEmptyTitle": "No storage used yet",
+  "storageEmptyBody": "Files you add will show up here with sizes, folders, and duplicates.",
+  "storageLoadFailed": "Could not load storage details.",
+  "storageStoredInVault": "Stored in your vault",
+  "storageInTrash": "In Trash",
+  "storageInTrashSubtitle": "Deleted files held until Trash is emptied.",
+  "storageByCategory": "By category",
+  "storageByFolder": "By folder",
+  "storageNoLiveFolders": "No live folders yet.",
+  "storageVaultRoot": "Vault root",
+  "storageLargestFiles": "Largest files",
+  "storageNoFiles": "No files yet.",
+  "storageDuplicates": "Duplicates",
+  "storageNoDuplicates": "No duplicate files.",
+  "storageCopiesEach": "{count} copies · {size} each",
+  "@storageCopiesEach": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageReclaim": "Reclaim {size}",
+  "@storageReclaim": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsRenameTitle": "Rename tag",
+  "tagsTagNameLabel": "Tag name",
+  "tagsNameEmpty": "Tag name cannot be empty.",
+  "tagsRenamed": "Tag renamed.",
+  "tagsNothingToRename": "Nothing to rename.",
+  "tagsRenameFailed": "Could not rename that tag.",
+  "tagsDeleteConfirmTitle": "Delete tag?",
+  "tagsDeleteConfirmBody": "Remove this tag from {files}? The files stay in your vault.",
+  "@tagsDeleteConfirmBody": {
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsDeleted": "Tag deleted.",
+  "tagsDeleteFailed": "Could not delete that tag.",
+  "tagsFilesSheetTitle": "Files tagged \"{tag}\"",
+  "@tagsFilesSheetTitle": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsFilesLoadFailed": "Could not load files for this tag.",
+  "tagsFilesEmpty": "No files found for this tag.",
+  "tagsSearchHint": "Search tags",
+  "tagsLoadFailed": "Could not load tags.",
+  "tagsEmptyTitle": "No tags yet",
+  "tagsEmptyBody": "Tags created by OCR or added to files show up here.",
+  "tagsNoMatchesTitle": "No matching tags",
+  "tagsNoMatchesBody": "Try a shorter search.",
+  "tagsDeleteTooltip": "Delete tag",
+  "searchThisFolder": "This folder",
+  "searchDateAny": "Any date",
+  "searchDateWeek": "This week",
+  "searchSizeAny": "Any size",
+  "searchSizeSmall": "Small",
+  "searchSizeLarge": "Large",
+  "searchResultsCount": "{count, plural, =1{1 result} other{{count} results}}",
+  "@searchResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchFirstResultsHint": "Showing first 200 results",
+  "trashEmptyAction": "Empty trash",
+  "trashEmptyConfirmTitle": "Empty trash?",
+  "trashEmptyConfirmBody": "Permanently delete {items}? This cannot be undone.",
+  "@trashEmptyConfirmBody": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "trashPurgeSelectedBody": "Permanently delete {count} items? This cannot be undone.",
+  "@trashPurgeSelectedBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trashEmptied": "Trash emptied.",
+  "trashEmptyFailed": "Could not empty Trash.",
+  "trashDeletedCount": "Deleted {count} items.",
+  "@trashDeletedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewerActionsSyncNote": "Changes sync to your encrypted vault.",
+  "viewerDetailsFormat": "Format",
+  "viewerDetailsUnavailable": "Unavailable",
+  "viewerDetailsReading": "Reading…",
+  "viewerDetailsDimensions": "Dimensions",
+  "viewerSettingsTitle": "Viewer settings",
+  "@viewerThumbnailSemantics": {
+    "placeholders": {
+      "current": {"type": "int"},
+      "total": {"type": "int"},
+      "name": {"type": "String"}
+    }
+  },
+  "viewerThumbnailSemantics": "Show image {current} of {total}, {name}",
+  "viewerSettingsTooltip": "Viewer settings",
+  "viewerFilmstripTitle": "Thumbnail strip",
+  "viewerFilmstripBody": "Show nearby thumbnails above the actions.",
+  "viewerAutoplayTitle": "Autoplay videos",
+  "viewerAutoplayBody": "Start videos as soon as they open.",
+  "viewerLoopTitle": "Loop videos",
+  "viewerLoopBody": "Restart a video when it ends.",
+  "viewerSettingsSaveFailed": "Could not save viewer settings.",
+  "viewerFileStillSafeInVault": "The file is still safe in your vault.",
+  "viewerNoMatches": "No matches",
+  "findPreviousMatch": "Previous match",
+  "findNextMatch": "Next match",
+  "viewerRotateTooltip": "Rotate",
+  "viewerMoreTooltip": "More",
+  "viewerOpenAsPlaintextTitle": "Open as plaintext?",
+  "viewerShareAsPlaintextTitle": "Share as plaintext?",
+  "viewerPlaintextDialogBody": "\"{name}\" will be decrypted to a temporary plaintext copy in cloudfiles-tmp so another app can use it.",
+  "@viewerPlaintextDialogBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "documentDecreaseTextSize": "Decrease text size",
+  "documentIncreaseTextSize": "Increase text size",
+  "documentResetTextSize": "Reset text size",
+  "documentFindInDocument": "Find in document",
+  "documentCloseFind": "Close find",
+  "pdfOnlyWebEmailLinks": "Only web and email links can be opened.",
+  "pdfOpenExternalLinkTitle": "Open external link?",
+  "pdfOpenLinkFailed": "Could not open link.",
+  "pdfOutline": "Outline",
+  "pdfCloseOutline": "Close outline",
+  "pdfUntitled": "Untitled",
+  "pdfSearchPrompt": "Type to search this document",
+  "pdfSearching": "Searching...",
+  "pdfSearchingFound": "Searching... {count} found",
+  "@pdfSearchingFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfOpening": "Opening PDF",
+  "pdfOpenFailedTitle": "Could not open this PDF.",
+  "pdfPasswordNeededBody": "This PDF needs a password to open. The file is still safe in your vault.",
+  "pdfSearchHint": "Search in document",
+  "pdfCloseSearch": "Close search",
+  "pdfPreviousPage": "Previous page",
+  "pdfNextPage": "Next page",
+  "pdfGoToPage": "Go to page",
+  "pdfPageIndicator": "Page {page} of {pages}",
+  "@pdfPageIndicator": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfDayMode": "Day mode",
+  "pdfNightMode": "Night mode",
+  "pdfPasswordRequired": "Password required",
+  "pdfPasswordWrong": "That password did not work. Try again.",
+  "pdfPasswordProtected": "This PDF is password protected.",
+  "pdfShowPassword": "Show password",
+  "pdfHidePassword": "Hide password",
+  "pdfPageRangeError": "Enter a page from 1 to {count}.",
+  "@pdfPageRangeError": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfPageNumberLabel": "Page number",
+  "mediaNoFurtherDetails": "No further details.",
+  "mediaPlaybackFailed": "Playback failed.",
+  "mediaBackgroundStopped": "Background playback stopped",
+  "mediaPlayingInBackground": "Playing in background",
+  "mediaBackgroundUnavailable": "Background playback unavailable",
+  "mediaTracksTitle": "Audio and subtitles",
+  "mediaSubtitles": "Subtitles",
+  "mediaTracksOff": "Off",
+  "mediaNoEmbeddedTracks": "No embedded tracks.",
+  "mediaPlaybackDetails": "Playback details",
+  "mediaOpening": "Opening media",
+  "mediaCannotPlay": "This phone cannot play this file.",
+  "mediaUnlockControls": "Unlock controls",
+  "mediaLockControls": "Lock controls",
+  "mediaBack10Seconds": "Back 10 seconds",
+  "mediaForward10Seconds": "Forward 10 seconds",
+  "mediaMute": "Mute",
+  "mediaUnmute": "Unmute",
+  "mediaPictureInPicture": "Picture in picture",
+  "mediaExitFullscreen": "Exit fullscreen",
+  "mediaFullscreen": "Fullscreen",
+  "mediaReplay": "Replay",
+  "mediaPlay": "Play",
+  "mediaStopBackground": "Stop background playback",
+  "mediaPlayInBackground": "Play in background",
+  "mediaPlaybackSpeed": "Playback speed",
+  "mediaFitContain": "Contain",
+  "mediaFitCover": "Cover",
+  "mediaFitFill": "Fill",
+  "mediaFitHint": "Fit: {fit}",
+  "@mediaFitHint": {
+    "placeholders": {
+      "fit": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaVideoFitTooltip": "Video fit: {fit}",
+  "@mediaVideoFitTooltip": {
+    "placeholders": {
+      "fit": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaVolumeHint": "Volume {percent}%",
+  "@mediaVolumeHint": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaBrightnessHint": "Brightness {percent}%",
+  "@mediaBrightnessHint": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaOrientationTooltip": "Screen orientation",
+  "mediaOrientationAuto": "Auto rotate",
+  "mediaOrientationPortrait": "Portrait",
+  "mediaOrientationLandscape": "Landscape",
+  "mediaOrientationHint": "Orientation: {mode}",
+  "@mediaOrientationHint": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "lockUnlockTitle": "Unlock CloudFiles",
+  "lockSubtitle": "CloudFiles is locked",
+  "lockDescription": "Verify your screen lock to open your vault.",
+  "lockScreenBody": "Verify your screen lock to access your vault.",
+  "lockAuthCanceled": "Authentication canceled. Try again.",
+  "settingsAppLockSaveFailed": "Could not save app lock settings.",
+  "settingsAppLockNoScreenLock": "Set a screen lock on your phone first.",
+  "settingsAppLockEnableTitle": "Enable app lock",
+  "settingsAppLockConfirmSubtitle": "Confirm your screen lock",
+  "settingsAppLockConfirmDescription": "CloudFiles will require your screen lock to open.",
+  "settingsAppLockVerifyFailed": "Could not verify your screen lock.",
+  "settingsAppLockTitle": "App lock",
+  "settingsAppLockSubtitle": "Require your screen lock to open CloudFiles",
+  "settingsBlockScreenshotsTitle": "Block screenshots",
+  "settingsBlockScreenshotsSubtitle": "Hide CloudFiles in screenshots and recent apps",
+  "settingsLockAfter": "Lock after",
+  "settingsLockImmediately": "Immediately",
+  "settingsLockOneMinute": "1 minute",
+  "settingsLockFiveMinutes": "5 minutes",
+  "librarySortTooltip": "Sort",
+  "librarySortDate": "Date",
+  "librarySortAscending": "Ascending",
+  "librarySortDescending": "Descending",
+  "librarySortFoldersFirst": "Folders first",
+  "libraryFilterTooltip": "Filter by type",
+  "libraryDragToMoveHint": "Drag to a folder to move",
+  "shareFoldersUnsupported": "Folders cannot be shared.",
+  "shareLimitExceeded": "You can share up to 50 files at a time.",
+  "shareCloudFilesTitle": "Share CloudFiles files",
+  "sharePrepareFailed": "Could not prepare that file to share.",
+  "trashDeletedOn": "Deleted {date}",
+  "@trashDeletedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
+}

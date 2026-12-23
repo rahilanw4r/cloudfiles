@@ -1,0 +1,16 @@
+.dart_tool/
+build/
+.pub-cache/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+app/android/local.properties
+app/android/key.properties
+app/telegram_api*.json
+telegram_api*.json
+*.jks
+*.keystore
+app/work/
+app/android/app/src/main/jniLibs/**/libtdjson.so
+app/android/app/src/debug/**/libtdjson.so
+.DS_Store

@@ -1,0 +1,354 @@
+import 'package:flutter/material.dart';
+
+class _OrbitPalette {
+  const _OrbitPalette({
+    required this.background,
+    required this.surface,
+    required this.surfaceRaised,
+    required this.hairline,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.accent,
+    required this.onAccent,
+    required this.accentSoft,
+    required this.accentAlt,
+    required this.accentEdge,
+    required this.danger,
+    required this.success,
+    required this.warning,
+    required this.heroStart,
+    required this.heroMid,
+    required this.heroEnd,
+    required this.heroBorder,
+    required this.toastBackground,
+    required this.toastForeground,
+    required this.toastAction,
+  });
+
+  final Color background;
+  final Color surface;
+  final Color surfaceRaised;
+  final Color hairline;
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color accent;
+  final Color onAccent;
+  final Color accentSoft;
+  final Color accentAlt;
+  final Color accentEdge;
+  final Color danger;
+  final Color success;
+  final Color warning;
+  final Color heroStart;
+  final Color heroMid;
+  final Color heroEnd;
+  final Color heroBorder;
+  final Color toastBackground;
+  final Color toastForeground;
+  final Color toastAction;
+}
+
+// CloudFiles light palette: clean, minimal file-manager canvas (#F5F8FA) with
+// calm cloud-teal accent (#0B6B7A) and crisp white cards. Foreground, accent,
+// and status colors clear WCAG AA (4.5:1) on background, surface, and raised
+// surfaces.
+const _lightPalette = _OrbitPalette(
+  background: Color(0xFFF5F8FA),
+  surface: Color(0xFFE9F0F3),
+  surfaceRaised: Color(0xFFFFFFFF),
+  hairline: Color(0xFFDCE5EA),
+  textPrimary: Color(0xFF141C21),
+  textSecondary: Color(0xFF44525B),
+  accent: Color(0xFF0B6B7A),
+  onAccent: Color(0xFFFFFFFF),
+  accentSoft: Color(0xFFD5EDF1),
+  accentAlt: Color(0xFF198597),
+  accentEdge: Color(0xFF69BBC7),
+  danger: Color(0xFFB3261E),
+  success: Color(0xFF0D6B4B),
+  warning: Color(0xFF9A4406),
+  heroStart: Color(0xFFFFFFFF),
+  heroMid: Color(0xFFF2F7F9),
+  heroEnd: Color(0xFFE6EFF2),
+  heroBorder: Color(0xFFDCE5EA),
+  toastBackground: Color(0xFF182229),
+  toastForeground: Color(0xFFFFFFFF),
+  toastAction: Color(0xFF6AD1E0),
+);
+
+// CloudFiles dark palette: deep slate-OLED canvas (#0B0F14) with elevated
+// charcoal cards (#181F26) and luminous aqua accent (#6AD1E0).
+const _darkPalette = _OrbitPalette(
+  background: Color(0xFF0B0F14),
+  surface: Color(0xFF12181F),
+  surfaceRaised: Color(0xFF181F26),
+  hairline: Color(0xFF26313B),
+  textPrimary: Color(0xFFEDF2F5),
+  textSecondary: Color(0xFFAAB7C2),
+  accent: Color(0xFF6AD1E0),
+  onAccent: Color(0xFF042B33),
+  accentSoft: Color(0xFF16323B),
+  accentAlt: Color(0xFF4BBAD0),
+  accentEdge: Color(0xFF6AD1E0),
+  danger: Color(0xFFFF7B76),
+  success: Color(0xFF52D692),
+  warning: Color(0xFFF7BD52),
+  heroStart: Color(0xFF1F2A33),
+  heroMid: Color(0xFF181F26),
+  heroEnd: Color(0xFF12181F),
+  heroBorder: Color(0xFF26313B),
+  toastBackground: Color(0xFF222C36),
+  toastForeground: Color(0xFFEDF2F5),
+  toastAction: Color(0xFF6AD1E0),
+);
+
+bool _orbitDark = false;
+Color? _orbitDynamicSeed;
+_OrbitPalette? _seededLight;
+_OrbitPalette? _seededDark;
+
+bool get orbitDarkMode => _orbitDark;
+
+/// Sets the palette read by [OrbitColors]. Call before building ThemeData
+/// and rebuild widgets that depend on Theme so they pick up the new colors.
+void setOrbitDarkMode(bool dark) {
+  _orbitDark = dark;
+}
+
+/// Android 12+ wallpaper seed, or null for the default Orbit blue.
+Color? get orbitDynamicSeed => _orbitDynamicSeed;
+
+/// Sets the wallpaper seed read by [OrbitColors]. Null restores the default
+/// Orbit blue palette. Derived palettes are cached per seed.
+void setOrbitDynamicSeed(Color? seed) {
+  if (seed?.value == _orbitDynamicSeed?.value) return;
+  _orbitDynamicSeed = seed;
+  _seededLight = null;
+  _seededDark = null;
+}
+
+_OrbitPalette _activePalette() {
+  final seed = _orbitDynamicSeed;
+  if (seed == null) return _orbitDark ? _darkPalette : _lightPalette;
+  if (_orbitDark) {
+    return _seededDark ??= _derivePalette(seed, dark: true);
+  }
+  return _seededLight ??= _derivePalette(seed, dark: false);
+}
+
+double _contrastRatio(Color a, Color b) {
+  final la = a.computeLuminance();
+  final lb = b.computeLuminance();
+  final hi = la > lb ? la : lb;
+  final lo = la > lb ? lb : la;
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+double _minContrast(Color foreground, List<Color> backgrounds) {
+  var lowest = double.infinity;
+  for (final background in backgrounds) {
+    final ratio = _contrastRatio(foreground, background);
+    if (ratio < lowest) lowest = ratio;
+  }
+  return lowest;
+}
+
+/// Steps HSL lightness in small increments until [foreground] clears
+/// [minRatio] on every color in [backgrounds]. Darkens on light backgrounds
+/// and lightens on dark ones. Deterministic for any input, and falls back to
+/// pure black or white, which always clear AA on these canvases.
+Color _ensureContrast(
+  Color foreground,
+  List<Color> backgrounds, {
+  double minRatio = 4.5,
+}) {
+  if (_minContrast(foreground, backgrounds) >= minRatio) return foreground;
+  var brightest = 0.0;
+  for (final background in backgrounds) {
+    final luminance = background.computeLuminance();
+    if (luminance > brightest) brightest = luminance;
+  }
+  final lighten = brightest < 0.18;
+  var hsl = HSLColor.fromColor(foreground.withAlpha(0xFF));
+  for (var step = 0; step < 120; step++) {
+    final next = (hsl.lightness + (lighten ? 0.01 : -0.01)).clamp(0.0, 1.0);
+    hsl = hsl.withLightness(next);
+    final candidate = hsl.toColor();
+    if (_minContrast(candidate, backgrounds) >= minRatio) return candidate;
+    if (next == 0.0 || next == 1.0) break;
+  }
+  return lighten ? Colors.white : Colors.black;
+}
+
+Color _mix(Color base, Color tint, double amount) =>
+    Color.lerp(base, tint, amount)!.withAlpha(0xFF);
+
+/// Builds a palette from a wallpaper seed. Surfaces take a light seed tint,
+/// the dark canvas stays deep OLED, and every foreground pair is pushed
+/// until it clears WCAG AA so arbitrary wallpapers never break contrast.
+_OrbitPalette _derivePalette(Color seed, {required bool dark}) {
+  final base = dark ? _darkPalette : _lightPalette;
+  final scheme = ColorScheme.fromSeed(
+    seedColor: seed,
+    brightness: dark ? Brightness.dark : Brightness.light,
+  );
+  final darkScheme = dark
+      ? scheme
+      : ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark);
+  // Light canvases take the tone-90 container so the calm canvas keeps its
+  // brightness; dark canvases take a whisper of the tone-80 primary so the
+  // OLED background stays near #080808.
+  final tint = dark ? scheme.primary : scheme.primaryContainer;
+
+  final background = _mix(base.background, tint, dark ? 0.02 : 0.18);
+  final surface = _mix(base.surface, tint, dark ? 0.03 : 0.18);
+  final surfaceRaised = _mix(base.surfaceRaised, tint, dark ? 0.035 : 0.10);
+  final surfaces = [background, surface, surfaceRaised];
+  final hairline = _mix(base.hairline, scheme.primary, 0.08);
+  final textTint = scheme.primary;
+
+  final accentSoft = dark
+      ? _mix(surfaceRaised, scheme.primary, 0.16)
+      : _mix(scheme.primaryContainer, surfaceRaised, 0.25);
+  final accent = _ensureContrast(scheme.primary, [...surfaces, accentSoft]);
+  final onAccent = _ensureContrast(scheme.onPrimary, [accent]);
+  final toastBackground = _mix(base.toastBackground, textTint, 0.05);
+
+  return _OrbitPalette(
+    background: background,
+    surface: surface,
+    surfaceRaised: surfaceRaised,
+    hairline: hairline,
+    textPrimary:
+        _ensureContrast(_mix(base.textPrimary, textTint, 0.06), surfaces),
+    textSecondary:
+        _ensureContrast(_mix(base.textSecondary, textTint, 0.10), surfaces),
+    accent: accent,
+    onAccent: onAccent,
+    accentSoft: accentSoft,
+    accentAlt: dark
+        ? _mix(accent, Colors.black, 0.12)
+        : _mix(accent, Colors.white, 0.22),
+    accentEdge: dark ? accent : _mix(accent, Colors.white, 0.45),
+    danger: _ensureContrast(base.danger, surfaces),
+    success: _ensureContrast(base.success, surfaces),
+    warning: _ensureContrast(base.warning, surfaces),
+    heroStart: dark ? _mix(base.heroStart, textTint, 0.04) : surfaceRaised,
+    heroMid: dark ? surfaceRaised : background,
+    heroEnd: surface,
+    heroBorder: hairline,
+    toastBackground: toastBackground,
+    toastForeground: _ensureContrast(base.toastForeground, [toastBackground]),
+    toastAction: _ensureContrast(darkScheme.primary, [toastBackground]),
+  );
+}
+
+/// Semantic colors. Light is the default; dark tokens use the same names.
+abstract final class OrbitColors {
+  static bool get isDark => _orbitDark;
+  static _OrbitPalette get _p => _activePalette();
+
+  /// Current wallpaper seed, or null for the default Orbit blue palette.
+  static Color? get dynamicSeed => _orbitDynamicSeed;
+
+  /// Same as [setOrbitDynamicSeed].
+  static void setDynamicSeed(Color? seed) => setOrbitDynamicSeed(seed);
+
+  static Color get background => _p.background;
+  static Color get surface => _p.surface;
+  static Color get surfaceRaised => _p.surfaceRaised;
+  static Color get hairline => _p.hairline;
+  static Color get textPrimary => _p.textPrimary;
+  static Color get textSecondary => _p.textSecondary;
+  static Color get accent => _p.accent;
+  static Color get onAccent => _p.onAccent;
+  static Color get accentSoft => _p.accentSoft;
+  static Color get accentAlt => _p.accentAlt;
+  static Color get accentEdge => _p.accentEdge;
+  static Color get danger => _p.danger;
+  static Color get success => _p.success;
+  static Color get warning => _p.warning;
+  static Color get heroStart => _p.heroStart;
+  static Color get heroMid => _p.heroMid;
+  static Color get heroEnd => _p.heroEnd;
+  static Color get heroBorder => _p.heroBorder;
+  static Color get toastBackground => _p.toastBackground;
+  static Color get toastForeground => _p.toastForeground;
+  static Color get toastAction => _p.toastAction;
+
+  /// Flat blue accent for controls and progress fills. Kept as a gradient
+  /// type so older callers stay compatible without adding color noise.
+  static LinearGradient get accentGradient => LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [accent, accentAlt],
+      );
+
+  /// Quiet neutral surface for hero and status panels.
+  static LinearGradient get heroGradient => LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [heroStart, heroEnd],
+      );
+
+  /// Raised content surface. Focus blocks stay flat, not tinted.
+  static LinearGradient get cardGradient => LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [surfaceRaised, surfaceRaised],
+      );
+
+  static Color get glassTint => isDark ? surfaceRaised : Colors.white;
+  static Color get glassBorder => isDark
+      ? Colors.white.withOpacity(0.10)
+      : const Color(0xFF101828).withOpacity(0.08);
+  static Color get glassHighlight =>
+      isDark ? Colors.white.withOpacity(0.16) : Colors.white.withOpacity(0.90);
+}
+
+/// One UI radius ramp: 26 focus blocks, 18 inner controls, 12 tiles, 10 grid.
+abstract final class OrbitRadii {
+  static const small = 12.0;
+  static const tile = 12.0;
+  static const gridTile = 10.0;
+  static const medium = 18.0;
+  static const large = 26.0;
+  static const dialog = 28.0;
+  static const xl = 28.0;
+  static const sheet = 28.0;
+  static const toast = 16.0;
+  static const nav = 32.0;
+  static const full = 999.0;
+}
+
+/// Fixed dark chrome used over edge-to-edge media in either app theme.
+abstract final class OrbitViewerColors {
+  static const Color chrome = Color(0xFF16171A);
+  static const Color menu = Color(0xFF1B1B1E);
+  static const Color menuRaised = Color(0xFF242428);
+  static const Color text = Color(0xFFFFFFFF);
+  static const Color textMuted = Color(0xFFB8BBC2);
+  static const Color accent = Color(0xFF9CC4FF);
+  static const Color divider = Color(0x33FFFFFF);
+  static const Color danger = Color(0xFFFF8A80);
+}
+
+abstract final class OrbitSpacing {
+  static const one = 4.0;
+  static const two = 8.0;
+  static const three = 12.0;
+  static const four = 16.0;
+  static const five = 20.0;
+  static const six = 24.0;
+  static const eight = 32.0;
+  static const twelve = 48.0;
+  static const page = 16.0;
+  static const row = 12.0;
+  static const section = 20.0;
+}
+
+/// 180ms is the shared fade and press timing.
+Duration orbitFade(BuildContext context) =>
+    MediaQuery.of(context).disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 180);
