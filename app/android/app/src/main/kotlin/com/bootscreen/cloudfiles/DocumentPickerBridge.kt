@@ -35,7 +35,7 @@ class DocumentPickerBridge(
     private val channel = MethodChannel(messenger, CHANNEL_NAME)
     private val mainHandler = Handler(Looper.getMainLooper())
     private val workerExecutor = Executors.newFixedThreadPool(MAX_WORKERS) { runnable ->
-        Thread(runnable, "orbit-picker").apply { isDaemon = true }
+        Thread(runnable, "cloudfiles-picker").apply { isDaemon = true }
     }
     private var pendingPick: MethodChannel.Result? = null
 

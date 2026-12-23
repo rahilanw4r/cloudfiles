@@ -5,7 +5,7 @@ import '../db/database.dart';
 class FavoritesStore {
   FavoritesStore(this._db);
 
-  final OrbitDatabase _db;
+  final CloudFilesDatabase _db;
 
   Future<Set<String>> favoriteIds() => _db.favoriteIds();
 
@@ -46,7 +46,7 @@ class FavoritesStore {
 class HiddenStore {
   HiddenStore(this._db);
 
-  final OrbitDatabase _db;
+  final CloudFilesDatabase _db;
 
   Future<void> setHidden(String nodeId, bool hidden) =>
       _db.setHidden(nodeId, hidden);

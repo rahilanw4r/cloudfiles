@@ -6,7 +6,7 @@ import 'tokens.dart';
 
 /// One fixed floating toast for every screen. Removes any current toast first
 /// so messages never stack or slide offscreen.
-abstract final class OrbitToast {
+abstract final class CloudFilesToast {
   static const double bottomInset = 12;
   static const double barClearance = 76;
 
@@ -62,7 +62,7 @@ abstract final class OrbitToast {
 /// Sleek confirmation used before destructive or irreversible actions.
 /// Anchors to the bottom edge on compact phones for one-handed reach and stays
 /// centered on wide screens.
-abstract final class OrbitConfirmDialog {
+abstract final class CloudFilesConfirmDialog {
   static Future<bool> show(
     BuildContext context, {
     Key? key,
@@ -103,7 +103,7 @@ abstract final class OrbitConfirmDialog {
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: destructive
                 ? FilledButton.styleFrom(
-                    backgroundColor: OrbitColors.danger,
+                    backgroundColor: CloudFilesColors.danger,
                     foregroundColor: dangerForeground,
                   )
                 : null,
@@ -121,7 +121,7 @@ abstract final class OrbitConfirmDialog {
         barrierLabel:
             MaterialLocalizations.of(context).modalBarrierDismissLabel,
         barrierColor: Colors.black54,
-        transitionDuration: OrbitMotion.duration(context, OrbitMotion.medium),
+        transitionDuration: CloudFilesMotion.duration(context, CloudFilesMotion.medium),
         pageBuilder: (dialogContext, _, __) => SafeArea(
           top: false,
           child: buildDialog(
@@ -134,8 +134,8 @@ abstract final class OrbitConfirmDialog {
           if (MediaQuery.of(dialogContext).disableAnimations) return child;
           final curved = CurvedAnimation(
             parent: animation,
-            curve: OrbitMotion.emphasizedDecelerate,
-            reverseCurve: OrbitMotion.emphasizedAccelerate,
+            curve: CloudFilesMotion.emphasizedDecelerate,
+            reverseCurve: CloudFilesMotion.emphasizedAccelerate,
           );
           return FadeTransition(
             opacity: curved,
@@ -165,8 +165,8 @@ abstract final class OrbitConfirmDialog {
 }
 
 /// Button with an inline spinner and disabled state while an async action runs.
-class OrbitBusyButton extends StatelessWidget {
-  const OrbitBusyButton({
+class CloudFilesBusyButton extends StatelessWidget {
+  const CloudFilesBusyButton({
     super.key,
     required this.busy,
     required this.onPressed,
@@ -186,7 +186,7 @@ class OrbitBusyButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Theme.of(context);
-    final foreground = outlined ? OrbitColors.accent : OrbitColors.onAccent;
+    final foreground = outlined ? CloudFilesColors.accent : CloudFilesColors.onAccent;
     final content = Row(
       mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -221,13 +221,13 @@ class OrbitBusyButton extends StatelessWidget {
 }
 
 /// Small inline spinner with an optional label for card and section loading.
-class OrbitLoadingBlock extends StatelessWidget {
-  const OrbitLoadingBlock({
+class CloudFilesLoadingBlock extends StatelessWidget {
+  const CloudFilesLoadingBlock({
     super.key,
     this.label,
     this.padding = const EdgeInsets.symmetric(
-      horizontal: OrbitSpacing.four,
-      vertical: OrbitSpacing.five,
+      horizontal: CloudFilesSpacing.four,
+      vertical: CloudFilesSpacing.five,
     ),
   });
 
@@ -248,7 +248,7 @@ class OrbitLoadingBlock extends StatelessWidget {
             child: CircularProgressIndicator(strokeWidth: 2),
           ),
           if (text != null) ...[
-            const SizedBox(width: OrbitSpacing.three),
+            const SizedBox(width: CloudFilesSpacing.three),
             Flexible(
               child: Text(
                 text,
@@ -263,12 +263,12 @@ class OrbitLoadingBlock extends StatelessWidget {
 }
 
 /// Calm static placeholder used while the first page loads.
-class OrbitSkeleton extends StatelessWidget {
-  const OrbitSkeleton({
+class CloudFilesSkeleton extends StatelessWidget {
+  const CloudFilesSkeleton({
     super.key,
     this.width,
     this.height = 14,
-    this.radius = OrbitRadii.small,
+    this.radius = CloudFilesRadii.small,
   });
 
   final double? width;
@@ -282,7 +282,7 @@ class OrbitSkeleton extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: OrbitColors.surface,
+        color: CloudFilesColors.surface,
         borderRadius: BorderRadius.circular(radius),
       ),
     );

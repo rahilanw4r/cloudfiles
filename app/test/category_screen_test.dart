@@ -9,7 +9,7 @@ import 'package:cloudfiles/core_models/models.dart';
 import 'package:cloudfiles/db/database.dart';
 import 'package:cloudfiles/library/category_screen.dart';
 import 'package:cloudfiles/ui/format.dart';
-import 'package:cloudfiles/ui/orbit_icons.dart';
+import 'package:cloudfiles/ui/cloudfiles_icons.dart';
 import 'package:cloudfiles/vault/media_thumbnail_bridge.dart';
 import 'package:cloudfiles/viewer/gallery_entry.dart';
 import 'package:cloudfiles/viewer/viewer_screen.dart';
@@ -49,7 +49,7 @@ HybridClock _clock(int physical, {int? counter, String device = 'cat-test'}) =>
       deviceId: device,
     );
 
-OrbitNode _node(
+CloudFilesNode _node(
   String id,
   String name,
   NodeKind kind, {
@@ -61,7 +61,7 @@ OrbitNode _node(
 }) {
   final clock =
       _clock(physical, counter: counter, device: device ?? 'cat-test');
-  return OrbitNode(
+  return CloudFilesNode(
     id: id,
     parentId: parentId,
     name: name,
@@ -152,7 +152,7 @@ void main() {
 
   test('category query filters live files, hides trashed trees and adds sizes',
       () async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     await db.saveNodes([
       _node('photos', 'Photos', NodeKind.folder, physical: 50),
@@ -236,7 +236,7 @@ void main() {
   });
 
   test('category query tie-breaks by counter, device and id', () async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     await db.saveNodes([
       _node('counter-low', 'a.png', NodeKind.fileNode,
@@ -260,7 +260,7 @@ void main() {
 
   test('category query scans past a full candidate page of hidden files',
       () async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     await db.saveNodes([
       _node('trash', 'Trash', NodeKind.folder, physical: 1, deleted: true),
@@ -430,7 +430,7 @@ void main() {
     expect(find.text('song.mp3'), findsOneWidget);
     expect(
       find.byWidgetPredicate(
-        (widget) => widget is OrbitIcon && widget.glyph == OrbitGlyph.play,
+        (widget) => widget is CloudFilesIcon && widget.glyph == CloudFilesGlyph.play,
       ),
       findsOneWidget,
     );

@@ -1,6 +1,6 @@
 # TDLib FFI spike
 
-Goal: prove that Orbit can load TDLib's JSON C interface from Flutter through
+Goal: prove that CloudFiles can load TDLib's JSON C interface from Flutter through
 `dart:ffi` on Android. Live sign-in is out of scope because no `api_id` or
 `api_hash` exists. The artifact is a spike, not the gateway the app will ship.
 
@@ -138,18 +138,18 @@ imported by `lib/main.dart` and adds no route. The proof line is gated by
 Host unit test (would run if a host library existed):
 
 ```
-ORBIT_TDLIB_SPIKE=1 ORBIT_TDLIB_SPIKE_LIB=$PWD/work/out/host/libtdjson.so \
+CLOUDFILES_TDLIB_SPIKE=1 CLOUDFILES_TDLIB_SPIKE_LIB=$PWD/work/out/host/libtdjson.so \
   flutter test test/tdlib_ffi_spike_test.dart
 ```
 
-No host build was made and `ORBIT_TDLIB_SPIKE_LIB` was unset, so the test
+No host build was made and `CLOUDFILES_TDLIB_SPIKE_LIB` was unset, so the test
 skipped. The command actually run was:
 
 ```
-ORBIT_TDLIB_SPIKE=1 flutter test test/tdlib_ffi_spike_test.dart
+CLOUDFILES_TDLIB_SPIKE=1 flutter test test/tdlib_ffi_spike_test.dart
 ```
 
-Result: `Skip: host libtdjson.so not found at ORBIT_TDLIB_SPIKE_LIB`. The test
+Result: `Skip: host libtdjson.so not found at CLOUDFILES_TDLIB_SPIKE_LIB`. The test
 loads a library, calls `getOption version`, asserts `1.8.72`, then destroys the
 client when the env var and a real host library are present. It does not fake a
 pass.
@@ -169,15 +169,15 @@ flutter build apk --debug --target lib/tdlib_spike/spike_entry.dart \
   --dart-define=TDLIB_SPIKE_LOGS=true
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
 adb logcat -c
-adb shell am start -n com.sachind6.orbit/.MainActivity
-adb logcat -d | grep ORBIT_TDLIB_SPIKE
+adb shell am start -n com.bootscreen.cloudfiles/.MainActivity
+adb logcat -d | grep CLOUDFILES_TDLIB_SPIKE
 ```
 
 Actual logcat lines:
 
 ```
-12-14 11:35:31.352  3036  3180 I flutter : __ORBIT_TDLIB_SPIKE__ create=non-null
-12-14 11:35:31.502  3036  3180 I flutter : __ORBIT_TDLIB_SPIKE__ update={"@type":"updateOption","name":"version","value":{"@type":"optionValueString","value":"1.8.72"}}
+12-14 11:35:31.352  3036  3180 I flutter : __CLOUDFILES_TDLIB_SPIKE__ create=non-null
+12-14 11:35:31.502  3036  3180 I flutter : __CLOUDFILES_TDLIB_SPIKE__ update={"@type":"updateOption","name":"version","value":{"@type":"optionValueString","value":"1.8.72"}}
 ```
 
 The APK (`build/app/outputs/flutter-apk/app-debug.apk`, 118237622 bytes) contains

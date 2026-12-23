@@ -36,7 +36,7 @@ class MlKitOcrService extends OcrServiceBase {
 
   Future<Directory> _tempDir() async {
     final base = await getTemporaryDirectory();
-    final dir = Directory(p.join(base.path, 'orbit-ocr'));
+    final dir = Directory(p.join(base.path, 'cloudfiles-ocr'));
     await dir.create(recursive: true);
     return dir;
   }

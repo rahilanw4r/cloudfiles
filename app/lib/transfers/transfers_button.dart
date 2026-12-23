@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core_models/models.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 
 /// Top-bar entry to Transfers with a live count of unfinished jobs. Only
@@ -31,7 +31,7 @@ class TransfersButton extends ConsumerWidget {
       label: l10n.transfersTitle,
       button: true,
       child: Material(
-        color: OrbitColors.surface,
+        color: CloudFilesColors.surface,
         shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,
         child: IconButton(
@@ -45,10 +45,10 @@ class TransfersButton extends ConsumerWidget {
           },
           icon: Badge(
             isLabelVisible: active > 0,
-            backgroundColor: OrbitColors.accent,
-            textColor: OrbitColors.onAccent,
+            backgroundColor: CloudFilesColors.accent,
+            textColor: CloudFilesColors.onAccent,
             label: Text('$active'),
-            child: const OrbitIcon(OrbitGlyph.swapVert, size: 21),
+            child: const CloudFilesIcon(CloudFilesGlyph.swapVert, size: 21),
           ),
         ),
       ),

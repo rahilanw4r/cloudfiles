@@ -8,8 +8,8 @@ import '../l10n/l10n.dart';
 import '../main.dart';
 import '../security/app_lock_service.dart';
 import '../ui/components.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 import '../vault/recovery_phrase.dart';
 
@@ -136,14 +136,14 @@ class _RecoveryPhraseScreenState extends ConsumerState<RecoveryPhraseScreen>
       final copied = await _appLockService.copySensitiveText(phrase);
       if (!mounted) return;
       if (!copied) {
-        OrbitToast.show(context, l10n.recoveryReadFailed);
+        CloudFilesToast.show(context, l10n.recoveryReadFailed);
         return;
       }
       HapticFeedback.selectionClick();
       setState(() => _copied = true);
     } on Object {
       if (!mounted) return;
-      OrbitToast.show(context, l10n.recoveryReadFailed);
+      CloudFilesToast.show(context, l10n.recoveryReadFailed);
     } finally {
       if (mounted) setState(() => _copying = false);
     }
@@ -155,7 +155,7 @@ class _RecoveryPhraseScreenState extends ConsumerState<RecoveryPhraseScreen>
     final l10n = context.l10n;
     final phrase = _phrase;
     return Scaffold(
-      backgroundColor: OrbitColors.background,
+      backgroundColor: CloudFilesColors.background,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -163,7 +163,7 @@ class _RecoveryPhraseScreenState extends ConsumerState<RecoveryPhraseScreen>
                 ? (constraints.maxWidth - 720) / 2
                 : 0.0;
             return ListView(
-              padding: EdgeInsets.fromLTRB(inset, 0, inset, OrbitSpacing.eight),
+              padding: EdgeInsets.fromLTRB(inset, 0, inset, CloudFilesSpacing.eight),
               children: [
                 PageTitle(
                   l10n.recoveryPhraseTitle,
@@ -171,7 +171,7 @@ class _RecoveryPhraseScreenState extends ConsumerState<RecoveryPhraseScreen>
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: OrbitSpacing.page,
+                    horizontal: CloudFilesSpacing.page,
                   ),
                   child: Center(
                     child: ConstrainedBox(
@@ -180,11 +180,11 @@ class _RecoveryPhraseScreenState extends ConsumerState<RecoveryPhraseScreen>
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           const _RevealWarning(),
-                          const SizedBox(height: OrbitSpacing.four),
+                          const SizedBox(height: CloudFilesSpacing.four),
                           if (phrase == null) ...[
                             SizedBox(
                               width: double.infinity,
-                              child: OrbitBusyButton(
+                              child: CloudFilesBusyButton(
                                 key: const ValueKey('show-recovery-phrase'),
                                 busy: _revealing,
                                 onPressed: _revealing ? null : _reveal,
@@ -196,7 +196,7 @@ class _RecoveryPhraseScreenState extends ConsumerState<RecoveryPhraseScreen>
                                 ),
                               ),
                             ),
-                            const SizedBox(height: OrbitSpacing.three),
+                            const SizedBox(height: CloudFilesSpacing.three),
                             Text(
                               l10n.recoveryNeedWords,
                               textAlign: TextAlign.center,
@@ -204,10 +204,10 @@ class _RecoveryPhraseScreenState extends ConsumerState<RecoveryPhraseScreen>
                             ),
                           ] else ...[
                             _PhraseGrid(words: phrase.split(' ')),
-                            const SizedBox(height: OrbitSpacing.four),
+                            const SizedBox(height: CloudFilesSpacing.four),
                             SizedBox(
                               width: double.infinity,
-                              child: OrbitBusyButton(
+                              child: CloudFilesBusyButton(
                                 key: const ValueKey('copy-recovery-phrase'),
                                 outlined: true,
                                 busy: _copying,
@@ -215,13 +215,13 @@ class _RecoveryPhraseScreenState extends ConsumerState<RecoveryPhraseScreen>
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    OrbitIcon(
+                                    CloudFilesIcon(
                                       _copied
-                                          ? OrbitGlyph.checkCircle
-                                          : OrbitGlyph.copy,
+                                          ? CloudFilesGlyph.checkCircle
+                                          : CloudFilesGlyph.copy,
                                       size: 18,
                                     ),
-                                    const SizedBox(width: OrbitSpacing.two),
+                                    const SizedBox(width: CloudFilesSpacing.two),
                                     Flexible(
                                       child: Text(
                                         _copied
@@ -234,7 +234,7 @@ class _RecoveryPhraseScreenState extends ConsumerState<RecoveryPhraseScreen>
                                 ),
                               ),
                             ),
-                            const SizedBox(height: OrbitSpacing.two),
+                            const SizedBox(height: CloudFilesSpacing.two),
                             TextButton(
                               key: const ValueKey('hide-recovery-phrase'),
                               onPressed: _copying ? null : _hide,
@@ -242,7 +242,7 @@ class _RecoveryPhraseScreenState extends ConsumerState<RecoveryPhraseScreen>
                             ),
                           ],
                           if (_error != null) ...[
-                            const SizedBox(height: OrbitSpacing.three),
+                            const SizedBox(height: CloudFilesSpacing.three),
                             _InlineError(
                               key: const ValueKey('recovery-error'),
                               text: _error!,
@@ -267,18 +267,18 @@ class _RevealWarning extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OrbitCard(
+    return CloudFilesCard(
       child: Padding(
-        padding: const EdgeInsets.all(OrbitSpacing.three),
+        padding: const EdgeInsets.all(CloudFilesSpacing.three),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             IconBadge(
-              glyph: OrbitGlyph.warning,
-              color: OrbitColors.warning,
+              glyph: CloudFilesGlyph.warning,
+              color: CloudFilesColors.warning,
               size: 34,
             ),
-            const SizedBox(width: OrbitSpacing.three),
+            const SizedBox(width: CloudFilesSpacing.three),
             Expanded(
               child: Text(
                 context.l10n.recoveryWarning,
@@ -312,13 +312,13 @@ class _PhraseGrid extends StatelessWidget {
         return Column(
           children: [
             for (var row = 0; row < rows; row++) ...[
-              if (row > 0) const SizedBox(height: OrbitSpacing.two),
+              if (row > 0) const SizedBox(height: CloudFilesSpacing.two),
               IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (var column = 0; column < columns; column++) ...[
-                      if (column > 0) const SizedBox(width: OrbitSpacing.two),
+                      if (column > 0) const SizedBox(width: CloudFilesSpacing.two),
                       Expanded(
                         child: row * columns + column < words.length
                             ? _PhraseCell(
@@ -352,9 +352,9 @@ class _PhraseCell extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 40),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
       decoration: BoxDecoration(
-        color: OrbitColors.surfaceRaised,
-        borderRadius: BorderRadius.circular(OrbitRadii.small),
-        border: Border.all(color: OrbitColors.hairline),
+        color: CloudFilesColors.surfaceRaised,
+        borderRadius: BorderRadius.circular(CloudFilesRadii.small),
+        border: Border.all(color: CloudFilesColors.hairline),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -367,7 +367,7 @@ class _PhraseCell extends StatelessWidget {
               style: textTheme.labelMedium,
             ),
           ),
-          const SizedBox(width: OrbitSpacing.two),
+          const SizedBox(width: CloudFilesSpacing.two),
           Expanded(
             child: Text(
               word,
@@ -392,30 +392,30 @@ class _InlineError extends StatelessWidget {
       container: true,
       liveRegion: true,
       child: Container(
-        padding: const EdgeInsets.all(OrbitSpacing.three),
+        padding: const EdgeInsets.all(CloudFilesSpacing.three),
         decoration: BoxDecoration(
-          color: OrbitColors.danger.withOpacity(0.09),
-          borderRadius: BorderRadius.circular(OrbitRadii.medium),
-          border: Border.all(color: OrbitColors.danger.withOpacity(0.28)),
+          color: CloudFilesColors.danger.withOpacity(0.09),
+          borderRadius: BorderRadius.circular(CloudFilesRadii.medium),
+          border: Border.all(color: CloudFilesColors.danger.withOpacity(0.28)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ExcludeSemantics(
-              child: OrbitIcon(
-                OrbitGlyph.alert,
+              child: CloudFilesIcon(
+                CloudFilesGlyph.alert,
                 size: 18,
-                color: OrbitColors.danger,
+                color: CloudFilesColors.danger,
               ),
             ),
-            const SizedBox(width: OrbitSpacing.two),
+            const SizedBox(width: CloudFilesSpacing.two),
             Expanded(
               child: Text(
                 text,
                 style: Theme.of(context)
                     .textTheme
                     .bodyMedium
-                    ?.copyWith(color: OrbitColors.danger),
+                    ?.copyWith(color: CloudFilesColors.danger),
               ),
             ),
           ],

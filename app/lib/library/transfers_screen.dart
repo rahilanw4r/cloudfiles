@@ -10,8 +10,8 @@ import '../transfers/transfer_queue.dart';
 import '../transfers/transfer_ui.dart';
 import '../ui/components.dart';
 import '../ui/format.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/theme.dart';
 import '../ui/tokens.dart';
 
@@ -60,17 +60,17 @@ class _TransfersScreenState extends ConsumerState<TransfersScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                OrbitSpacing.four,
-                OrbitSpacing.three,
-                OrbitSpacing.four,
-                OrbitSpacing.two,
+                CloudFilesSpacing.four,
+                CloudFilesSpacing.three,
+                CloudFilesSpacing.four,
+                CloudFilesSpacing.two,
               ),
               child: Row(
                 children: [
                   Material(
-                    color: OrbitColors.surfaceRaised,
+                    color: CloudFilesColors.surfaceRaised,
                     shape: CircleBorder(
-                      side: BorderSide(color: OrbitColors.hairline),
+                      side: BorderSide(color: CloudFilesColors.hairline),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: IconButton(
@@ -80,10 +80,10 @@ class _TransfersScreenState extends ConsumerState<TransfersScreen> {
                         HapticFeedback.selectionClick();
                         ref.read(transfersOpenProvider.notifier).state = false;
                       },
-                      icon: const OrbitIcon(OrbitGlyph.back),
+                      icon: const CloudFilesIcon(CloudFilesGlyph.back),
                     ),
                   ),
-                  const SizedBox(width: OrbitSpacing.three),
+                  const SizedBox(width: CloudFilesSpacing.three),
                   Expanded(
                     child: Text(
                       l10n.transfersTitle,
@@ -95,18 +95,18 @@ class _TransfersScreenState extends ConsumerState<TransfersScreen> {
                   if (active.isNotEmpty)
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: OrbitSpacing.three,
+                        horizontal: CloudFilesSpacing.three,
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: OrbitColors.accentSoft,
-                        borderRadius: BorderRadius.circular(OrbitRadii.full),
+                        color: CloudFilesColors.accentSoft,
+                        borderRadius: BorderRadius.circular(CloudFilesRadii.full),
                       ),
                       child: Text(
                         l10n.transfersActiveCount(active.length),
-                        style: orbitTabularStyle(
+                        style: cloudfilesTabularStyle(
                           theme.textTheme.labelMedium?.copyWith(
-                            color: OrbitColors.accent,
+                            color: CloudFilesColors.accent,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -118,12 +118,12 @@ class _TransfersScreenState extends ConsumerState<TransfersScreen> {
             if (jobsAsync.hasError)
               _message(context, l10n.transfersLoadFailed)
             else if (rows == null)
-              const OrbitLoadingBlock()
+              const CloudFilesLoadingBlock()
             else if (active.isEmpty && completed.isEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: OrbitSpacing.eight),
-                child: OrbitEmptyState(
-                  glyph: OrbitGlyph.upload,
+                padding: const EdgeInsets.only(top: CloudFilesSpacing.eight),
+                child: CloudFilesEmptyState(
+                  glyph: CloudFilesGlyph.upload,
                   title: l10n.transfersEmptyTitle,
                   body: l10n.transfersEmptyBody,
                   primaryLabel: l10n.transfersBrowseLibrary,
@@ -135,10 +135,10 @@ class _TransfersScreenState extends ConsumerState<TransfersScreen> {
                 for (final view in active)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
-                      OrbitSpacing.four,
+                      CloudFilesSpacing.four,
                       0,
-                      OrbitSpacing.four,
-                      OrbitSpacing.three,
+                      CloudFilesSpacing.four,
+                      CloudFilesSpacing.three,
                     ),
                     child: _TransferJobCard(
                       key: ValueKey('transfer-job-${view.id}'),
@@ -157,10 +157,10 @@ class _TransfersScreenState extends ConsumerState<TransfersScreen> {
                 for (final view in completed)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
-                      OrbitSpacing.four,
+                      CloudFilesSpacing.four,
                       0,
-                      OrbitSpacing.four,
-                      OrbitSpacing.three,
+                      CloudFilesSpacing.four,
+                      CloudFilesSpacing.three,
                     ),
                     child: _TransferJobCard(
                       key: ValueKey('transfer-job-${view.id}'),
@@ -178,14 +178,14 @@ class _TransfersScreenState extends ConsumerState<TransfersScreen> {
 
   Widget _message(BuildContext context, String text) {
     return Padding(
-      padding: const EdgeInsets.all(OrbitSpacing.six),
+      padding: const EdgeInsets.all(CloudFilesSpacing.six),
       child: Text(
         text,
         textAlign: TextAlign.center,
         style: Theme.of(context)
             .textTheme
             .bodyMedium
-            ?.copyWith(color: OrbitColors.textSecondary),
+            ?.copyWith(color: CloudFilesColors.textSecondary),
       ),
     );
   }
@@ -201,7 +201,7 @@ class _TransfersScreenState extends ConsumerState<TransfersScreen> {
     } on StateError catch (error) {
       if (!mounted) return;
       final message = error.message.toString();
-      OrbitToast.showOn(
+      CloudFilesToast.showOn(
         _messenger,
         message.isEmpty ? context.l10n.transfersActionUnavailable : message,
       );
@@ -291,7 +291,7 @@ class _TransferJobCardState extends State<_TransferJobCard> {
     _confirming = true;
     final l10n = context.l10n;
     final view = widget.view;
-    final confirmed = await OrbitConfirmDialog.show(
+    final confirmed = await CloudFilesConfirmDialog.show(
       context,
       key: ValueKey('transfer-cancel-dialog-${view.id}'),
       confirmKey: ValueKey('transfer-cancel-confirm-${view.id}'),
@@ -350,12 +350,12 @@ class _TransferJobCardState extends State<_TransferJobCard> {
   }
 
   Color _stateColor(JobState state) => switch (state) {
-        JobState.active => OrbitColors.accent,
-        JobState.queued => OrbitColors.textSecondary,
-        JobState.paused => OrbitColors.warning,
-        JobState.failed => OrbitColors.danger,
-        JobState.complete => OrbitColors.success,
-        JobState.cancelled => OrbitColors.textSecondary,
+        JobState.active => CloudFilesColors.accent,
+        JobState.queued => CloudFilesColors.textSecondary,
+        JobState.paused => CloudFilesColors.warning,
+        JobState.failed => CloudFilesColors.danger,
+        JobState.complete => CloudFilesColors.success,
+        JobState.cancelled => CloudFilesColors.textSecondary,
       };
 
   @override
@@ -369,10 +369,10 @@ class _TransferJobCardState extends State<_TransferJobCard> {
     final progress = job.bytesTotal <= 0
         ? 0.0
         : (job.bytesDone / job.bytesTotal).clamp(0.0, 1.0);
-    final color = job.staging ? OrbitColors.accent : _stateColor(view.state);
-    return OrbitCard(
+    final color = job.staging ? CloudFilesColors.accent : _stateColor(view.state);
+    return CloudFilesCard(
       child: Padding(
-        padding: const EdgeInsets.all(OrbitSpacing.three + 2),
+        padding: const EdgeInsets.all(CloudFilesSpacing.three + 2),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -384,7 +384,7 @@ class _TransferJobCardState extends State<_TransferJobCard> {
                   size: 44,
                   loadThumbnail: widget.loadThumbnail,
                 ),
-                const SizedBox(width: OrbitSpacing.three),
+                const SizedBox(width: CloudFilesSpacing.three),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -398,12 +398,12 @@ class _TransferJobCardState extends State<_TransferJobCard> {
                       const SizedBox(height: 4),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: OrbitSpacing.two,
+                          horizontal: CloudFilesSpacing.two,
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
                           color: color.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(OrbitRadii.full),
+                          borderRadius: BorderRadius.circular(CloudFilesRadii.full),
                           border: Border.all(color: color.withOpacity(0.24)),
                         ),
                         child: Text(
@@ -418,10 +418,10 @@ class _TransferJobCardState extends State<_TransferJobCard> {
                   ),
                 ),
                 if (!job.staging) ...[
-                  const SizedBox(width: OrbitSpacing.two),
+                  const SizedBox(width: CloudFilesSpacing.two),
                   Text(
                     '${(progress * 100).round()}%',
-                    style: orbitTabularStyle(
+                    style: cloudfilesTabularStyle(
                       theme.textTheme.titleSmall?.copyWith(
                         color: color,
                         fontWeight: FontWeight.w700,
@@ -434,21 +434,21 @@ class _TransferJobCardState extends State<_TransferJobCard> {
             if (view.state == JobState.failed &&
                 error != null &&
                 error.isNotEmpty) ...[
-              const SizedBox(height: OrbitSpacing.two),
+              const SizedBox(height: CloudFilesSpacing.two),
               Text(
                 error,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall
-                    ?.copyWith(color: OrbitColors.danger),
+                    ?.copyWith(color: CloudFilesColors.danger),
               ),
             ],
-            const SizedBox(height: OrbitSpacing.three),
+            const SizedBox(height: CloudFilesSpacing.three),
             _TransferProgressBar(progress: progress, color: color),
-            const SizedBox(height: OrbitSpacing.two),
+            const SizedBox(height: CloudFilesSpacing.two),
             if (view.job.partCount > 1) ...[
               _PartMap(segments: partSegmentStates(view)),
-              const SizedBox(height: OrbitSpacing.two),
+              const SizedBox(height: CloudFilesSpacing.two),
             ],
             Row(
               children: [
@@ -458,7 +458,7 @@ class _TransferJobCardState extends State<_TransferJobCard> {
                       job.partsDone,
                       job.partCount,
                     ),
-                    style: orbitTabularStyle(theme.textTheme.bodySmall),
+                    style: cloudfilesTabularStyle(theme.textTheme.bodySmall),
                   ),
                 ),
                 Text(
@@ -466,7 +466,7 @@ class _TransferJobCardState extends State<_TransferJobCard> {
                     formatBytes(job.bytesDone),
                     formatBytes(job.bytesTotal),
                   ),
-                  style: orbitTabularStyle(theme.textTheme.bodySmall),
+                  style: cloudfilesTabularStyle(theme.textTheme.bodySmall),
                 ),
               ],
             ),
@@ -475,19 +475,19 @@ class _TransferJobCardState extends State<_TransferJobCard> {
               Text(
                 _speedLabel(job),
                 key: ValueKey('transfer-speed-${view.id}'),
-                style: orbitTabularStyle(
+                style: cloudfilesTabularStyle(
                   theme.textTheme.bodySmall?.copyWith(
-                    color: OrbitColors.accent,
+                    color: CloudFilesColors.accent,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
             ],
             if (controls.isNotEmpty) ...[
-              const SizedBox(height: OrbitSpacing.three),
+              const SizedBox(height: CloudFilesSpacing.three),
               Wrap(
-                spacing: OrbitSpacing.two,
-                runSpacing: OrbitSpacing.two,
+                spacing: CloudFilesSpacing.two,
+                runSpacing: CloudFilesSpacing.two,
                 children: controls,
               ),
             ],
@@ -521,7 +521,7 @@ class _TransferJobCardState extends State<_TransferJobCard> {
       return [
         _actionButton(
           key: ValueKey('transfer-cancel-$id'),
-          glyph: OrbitGlyph.close,
+          glyph: CloudFilesGlyph.close,
           label: _label(_PendingAction.cancel, l10n.actionCancel),
           semanticLabel: l10n.transferCancelSemantics(name),
           onPressed:
@@ -536,7 +536,7 @@ class _TransferJobCardState extends State<_TransferJobCard> {
         return [
           _actionButton(
             key: ValueKey('transfer-pause-$id'),
-            glyph: OrbitGlyph.pause,
+            glyph: CloudFilesGlyph.pause,
             label: _label(_PendingAction.pause, l10n.transferPause),
             semanticLabel: l10n.transferPauseSemantics(name),
             onPressed:
@@ -545,7 +545,7 @@ class _TransferJobCardState extends State<_TransferJobCard> {
           ),
           _actionButton(
             key: ValueKey('transfer-cancel-$id'),
-            glyph: OrbitGlyph.close,
+            glyph: CloudFilesGlyph.close,
             label: _label(_PendingAction.cancel, l10n.actionCancel),
             semanticLabel: l10n.transferCancelSemantics(name),
             onPressed:
@@ -558,7 +558,7 @@ class _TransferJobCardState extends State<_TransferJobCard> {
         return [
           _actionButton(
             key: ValueKey('transfer-prioritize-$id'),
-            glyph: OrbitGlyph.priority,
+            glyph: CloudFilesGlyph.priority,
             label: _label(
               _PendingAction.prioritize,
               l10n.transferPrioritize,
@@ -571,7 +571,7 @@ class _TransferJobCardState extends State<_TransferJobCard> {
           ),
           _actionButton(
             key: ValueKey('transfer-cancel-$id'),
-            glyph: OrbitGlyph.close,
+            glyph: CloudFilesGlyph.close,
             label: _label(_PendingAction.cancel, l10n.actionCancel),
             semanticLabel: l10n.transferCancelSemantics(name),
             onPressed:
@@ -584,7 +584,7 @@ class _TransferJobCardState extends State<_TransferJobCard> {
         return [
           _actionButton(
             key: ValueKey('transfer-resume-$id'),
-            glyph: OrbitGlyph.play,
+            glyph: CloudFilesGlyph.play,
             label: _label(_PendingAction.resume, l10n.transferResume),
             semanticLabel: l10n.transferResumeSemantics(name),
             onPressed:
@@ -593,7 +593,7 @@ class _TransferJobCardState extends State<_TransferJobCard> {
           ),
           _actionButton(
             key: ValueKey('transfer-cancel-$id'),
-            glyph: OrbitGlyph.close,
+            glyph: CloudFilesGlyph.close,
             label: _label(_PendingAction.cancel, l10n.actionCancel),
             semanticLabel: l10n.transferCancelSemantics(name),
             onPressed:
@@ -606,7 +606,7 @@ class _TransferJobCardState extends State<_TransferJobCard> {
         return [
           _actionButton(
             key: ValueKey('transfer-retry-$id'),
-            glyph: OrbitGlyph.rotate,
+            glyph: CloudFilesGlyph.rotate,
             label: _label(_PendingAction.retry, l10n.actionRetry),
             semanticLabel: l10n.transferRetrySemantics(name),
             onPressed:
@@ -615,7 +615,7 @@ class _TransferJobCardState extends State<_TransferJobCard> {
           ),
           _actionButton(
             key: ValueKey('transfer-cancel-$id'),
-            glyph: OrbitGlyph.close,
+            glyph: CloudFilesGlyph.close,
             label: _label(_PendingAction.cancel, l10n.actionCancel),
             semanticLabel: l10n.transferCancelSemantics(name),
             onPressed:
@@ -643,7 +643,7 @@ class _TransferJobCardState extends State<_TransferJobCard> {
 
   Widget _actionButton({
     required Key key,
-    required OrbitGlyph glyph,
+    required CloudFilesGlyph glyph,
     required String label,
     required String semanticLabel,
     required VoidCallback? onPressed,
@@ -656,16 +656,16 @@ class _TransferJobCardState extends State<_TransferJobCard> {
             height: 16,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: secondary ? OrbitColors.textSecondary : OrbitColors.accent,
+              color: secondary ? CloudFilesColors.textSecondary : CloudFilesColors.accent,
             ),
           )
-        : OrbitIcon(glyph, size: 18);
+        : CloudFilesIcon(glyph, size: 18);
     final Widget button = secondary
         ? TextButton.icon(
             key: key,
             onPressed: onPressed,
             style: TextButton.styleFrom(
-              foregroundColor: OrbitColors.textSecondary,
+              foregroundColor: CloudFilesColors.textSecondary,
             ),
             icon: iconWidget,
             label: Text(label),
@@ -674,11 +674,11 @@ class _TransferJobCardState extends State<_TransferJobCard> {
             key: key,
             onPressed: onPressed,
             style: OutlinedButton.styleFrom(
-              backgroundColor: OrbitColors.accentSoft,
-              foregroundColor: OrbitColors.accent,
-              disabledBackgroundColor: OrbitColors.surface,
-              disabledForegroundColor: OrbitColors.textSecondary,
-              side: BorderSide(color: OrbitColors.accent.withOpacity(0.32)),
+              backgroundColor: CloudFilesColors.accentSoft,
+              foregroundColor: CloudFilesColors.accent,
+              disabledBackgroundColor: CloudFilesColors.surface,
+              disabledForegroundColor: CloudFilesColors.textSecondary,
+              side: BorderSide(color: CloudFilesColors.accent.withOpacity(0.32)),
             ),
             icon: iconWidget,
             label: Text(label),
@@ -706,13 +706,13 @@ class _TransferProgressBar extends StatelessWidget {
     Theme.of(context);
     final value = progress.clamp(0.0, 1.0);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(OrbitRadii.full),
+      borderRadius: BorderRadius.circular(CloudFilesRadii.full),
       child: SizedBox(
         height: 6,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            ColoredBox(color: OrbitColors.surface),
+            ColoredBox(color: CloudFilesColors.surface),
             FractionallySizedBox(
               alignment: Alignment.centerLeft,
               widthFactor: value,
@@ -735,7 +735,7 @@ class _PartMap extends StatelessWidget {
     Theme.of(context);
     if (segments.isEmpty) return const SizedBox.shrink();
     if (segments.length > 80) return const SizedBox.shrink();
-    final current = OrbitColors.accent.withOpacity(0.4);
+    final current = CloudFilesColors.accent.withOpacity(0.4);
     return ExcludeSemantics(
       child: SizedBox(
         height: 5,
@@ -748,9 +748,9 @@ class _PartMap extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: switch (segments[i]) {
-                      PartSegmentState.done => OrbitColors.success,
+                      PartSegmentState.done => CloudFilesColors.success,
                       PartSegmentState.current => current,
-                      PartSegmentState.pending => OrbitColors.hairline,
+                      PartSegmentState.pending => CloudFilesColors.hairline,
                     },
                     borderRadius: BorderRadius.circular(2),
                   ),

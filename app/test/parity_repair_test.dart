@@ -26,7 +26,7 @@ class _Harness {
 
   final Directory root;
   final Directory dataDirectory;
-  final OrbitDatabase db;
+  final CloudFilesDatabase db;
   final LocalGateway gateway;
   final VaultSession session;
   final HybridClock Function() clock;
@@ -34,12 +34,12 @@ class _Harness {
 }
 
 Future<_Harness> _harness({Directory? vaultRoot}) async {
-  final root = Directory.systemTemp.createTempSync('orbit-parity-');
+  final root = Directory.systemTemp.createTempSync('cloudfiles-parity-');
   addTearDown(() => root.deleteSync(recursive: true));
   final dataDirectory = Directory(p.join(root.path, 'data'))
     ..createSync(recursive: true);
   final gateway = await LocalGateway.open(dataDirectory);
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   final session = VaultSession.fromMasterKey(
     Uint8List.fromList(List<int>.generate(32, (index) => index + 1)),
@@ -287,7 +287,7 @@ void main() {
   });
 
   test('parity generation failure does not fail the import', () async {
-    final root = Directory.systemTemp.createTempSync('orbit-parity-fail-');
+    final root = Directory.systemTemp.createTempSync('cloudfiles-parity-fail-');
     addTearDown(() => root.deleteSync(recursive: true));
     final blockingFile = File(p.join(root.path, 'not-a-directory'))
       ..writeAsStringSync('blocks parity');

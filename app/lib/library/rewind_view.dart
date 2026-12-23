@@ -9,7 +9,7 @@ class RewindEntry {
   });
 
   /// The node as it stood at the chosen moment.
-  final OrbitNode node;
+  final CloudFilesNode node;
   final bool goneNow;
 
   /// The historical name to put back, when the live node has another name.
@@ -31,10 +31,10 @@ class RewindView {
 
 /// Rebuilds one folder at [bound] and marks every row that is gone now.
 RewindView rewindView({
-  required List<OrbitOp> ops,
+  required List<CloudFilesOp> ops,
   required String? folderId,
   required HybridClock bound,
-  required Map<String, OrbitNode> current,
+  required Map<String, CloudFilesNode> current,
   required HybridClock now,
 }) {
   final nodes = OpReducer.replayTo(ops, bound);
@@ -52,8 +52,8 @@ RewindView rewindView({
 }
 
 RewindEntry _entry(
-  OrbitNode node,
-  Map<String, OrbitNode> current,
+  CloudFilesNode node,
+  Map<String, CloudFilesNode> current,
   Map<String, HybridClock> renamed,
   HybridClock now,
 ) {
@@ -67,8 +67,8 @@ RewindEntry _entry(
 }
 
 String? _restoreName(
-  OrbitNode? historical,
-  Map<String, OrbitNode> current,
+  CloudFilesNode? historical,
+  Map<String, CloudFilesNode> current,
   Map<String, HybridClock> renamed,
   HybridClock now,
 ) {
@@ -79,7 +79,7 @@ String? _restoreName(
   return live.name == historical.name ? null : historical.name;
 }
 
-Map<String, HybridClock> _latestRenames(List<OrbitOp> ops) {
+Map<String, HybridClock> _latestRenames(List<CloudFilesOp> ops) {
   final latest = <String, HybridClock>{};
   for (final op in ops) {
     if (op.kind != OpKind.rename) continue;

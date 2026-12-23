@@ -9,8 +9,8 @@ import '../db/database.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../ui/components.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/theme.dart';
 import '../ui/tokens.dart';
 import '../viewer/viewer_screen.dart';
@@ -58,9 +58,9 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
     try {
       await FavoritesStore(ref.read(databaseProvider)).removeFavorite(row.id);
       if (!mounted) return;
-      OrbitToast.show(context, l10n.favoriteRemoved);
+      CloudFilesToast.show(context, l10n.favoriteRemoved);
     } on Object {
-      if (mounted) OrbitToast.show(context, l10n.favoriteUpdateFailed);
+      if (mounted) CloudFilesToast.show(context, l10n.favoriteUpdateFailed);
     } finally {
       if (mounted) setState(() => _removing.remove(row.id));
     }
@@ -73,7 +73,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
       return;
     }
     Navigator.of(context).push(
-      OrbitPageRoute<void>(
+      CloudFilesPageRoute<void>(
         builder: (context) => ViewerScreen(nodeId: row.id, name: row.name),
       ),
     );
@@ -91,11 +91,11 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
       });
     return Scaffold(
       key: const ValueKey('favorites-screen'),
-      backgroundColor: OrbitColors.background,
+      backgroundColor: CloudFilesColors.background,
       appBar: AppBar(
         leading: IconButton(
           tooltip: l10n.actionBack,
-          icon: const OrbitIcon(OrbitGlyph.back),
+          icon: const CloudFilesIcon(CloudFilesGlyph.back),
           onPressed: () {
             HapticFeedback.selectionClick();
             Navigator.of(context).maybePop();
@@ -106,19 +106,19 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
       body: SafeArea(
         top: false,
         child: !_loaded
-            ? const Center(child: OrbitLoadingBlock())
+            ? const Center(child: CloudFilesLoadingBlock())
             : items.isEmpty
-                ? OrbitEmptyState(
-                    glyph: OrbitGlyph.star,
+                ? CloudFilesEmptyState(
+                    glyph: CloudFilesGlyph.star,
                     title: l10n.favoritesEmptyTitle,
                     body: l10n.favoritesEmptyBody,
                   )
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(
-                      OrbitSpacing.page,
-                      OrbitSpacing.two,
-                      OrbitSpacing.page,
-                      OrbitSpacing.six,
+                      CloudFilesSpacing.page,
+                      CloudFilesSpacing.two,
+                      CloudFilesSpacing.page,
+                      CloudFilesSpacing.six,
                     ),
                     itemCount: items.length,
                     itemBuilder: (context, index) {
@@ -127,9 +127,9 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                       final removing = _removing.contains(row.id);
                       return Padding(
                         padding: const EdgeInsets.only(
-                          bottom: OrbitSpacing.two,
+                          bottom: CloudFilesSpacing.two,
                         ),
-                        child: OrbitCard(
+                        child: CloudFilesCard(
                           child: InkWell(
                             key: ValueKey('favorite-item-${row.id}'),
                             onTap: () => _openRow(row),
@@ -137,8 +137,8 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                               constraints: const BoxConstraints(minHeight: 60),
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: OrbitSpacing.three,
-                                  vertical: OrbitSpacing.two,
+                                  horizontal: CloudFilesSpacing.three,
+                                  vertical: CloudFilesSpacing.two,
                                 ),
                                 child: Row(
                                   children: [
@@ -155,7 +155,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                                         size: 44,
                                         loadThumbnail: loadThumbnail,
                                       ),
-                                    const SizedBox(width: OrbitSpacing.three),
+                                    const SizedBox(width: CloudFilesSpacing.three),
                                     Expanded(
                                       child: Column(
                                         mainAxisSize: MainAxisSize.min,
@@ -207,12 +207,12 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                                                     strokeWidth: 2,
                                                   ),
                                                 )
-                                              : const OrbitIcon(
-                                                  OrbitGlyph.star,
+                                              : const CloudFilesIcon(
+                                                  CloudFilesGlyph.star,
                                                   size: 22,
                                                   filled: true,
                                                 ),
-                                          color: OrbitColors.accent,
+                                          color: CloudFilesColors.accent,
                                         ),
                                       ),
                                     ),

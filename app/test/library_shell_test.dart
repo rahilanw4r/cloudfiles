@@ -300,7 +300,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Nothing in transit'), findsOneWidget);
     expect(
-      find.textContaining('while Orbit is open'),
+      find.textContaining('while CloudFiles is open'),
       findsOneWidget,
     );
     expect(find.widgetWithText(FilledButton, 'Browse library'), findsOneWidget);
@@ -427,7 +427,7 @@ void main() {
   testWidgets('importing multiple files queues every pick at once',
       (tester) async {
     final app = await startUi(tester);
-    final dir = Directory.systemTemp.createTempSync('orbit-multi-pick-');
+    final dir = Directory.systemTemp.createTempSync('cloudfiles-multi-pick-');
     addTearDown(() => dir.deleteSync(recursive: true));
     final first = File('${dir.path}/first.bin')
       ..writeAsBytesSync(List<int>.generate(80 * 1024, (i) => i % 251));
@@ -510,7 +510,7 @@ void main() {
       (tester) async {
     final app = await startUi(tester, width: 390, height: 844);
     final trips = await app.service.createFolder(null, 'Trips');
-    await app.service.importFile(null, 'notes.txt', utf8.encode('orbit'));
+    await app.service.importFile(null, 'notes.txt', utf8.encode('cloudfiles'));
     await tester.pumpAndSettle();
 
     final pulse = find.byKey(const ValueKey('home-vault-pulse'));

@@ -97,7 +97,7 @@ class _Harness {
   final Directory root;
   final Directory dataDirectory;
   final Directory stagingRoot;
-  final OrbitDatabase db;
+  final CloudFilesDatabase db;
   final LocalGateway gateway;
   final LocalMetadataGateway metadataGateway;
   final VaultSession session;
@@ -136,7 +136,7 @@ class _Harness {
 }
 
 Future<_Harness> _openHarness() async {
-  final root = Directory.systemTemp.createTempSync('orbit-queue-');
+  final root = Directory.systemTemp.createTempSync('cloudfiles-queue-');
   addTearDown(() => root.deleteSync(recursive: true));
   final appDirectory = Directory(p.join(root.path, 'app'))
     ..createSync(recursive: true);
@@ -145,7 +145,7 @@ Future<_Harness> _openHarness() async {
   final stagingRoot = Directory(p.join(root.path, 'staging'));
   final gateway = await LocalGateway.open(dataDirectory);
   final metadataGateway = LocalMetadataGateway(dataDirectory);
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   final session = VaultSession.fromMasterKey(
     Uint8List.fromList(List<int>.generate(32, (i) => i + 1)),
@@ -198,7 +198,7 @@ UploadJob _payload(JobRow row) {
 }
 
 Future<JobRow> _waitForJob(
-  OrbitDatabase db,
+  CloudFilesDatabase db,
   String jobId,
   bool Function(JobRow row) matches,
 ) async {
@@ -209,7 +209,7 @@ Future<JobRow> _waitForJob(
 }
 
 Future<List<JobRow>> _waitForAllComplete(
-  OrbitDatabase db,
+  CloudFilesDatabase db,
   List<String> ids,
 ) {
   return db.watchJobs().firstWhere(

@@ -19,7 +19,7 @@ String decodeLocalePreference(String? value) =>
 class LocaleStore {
   LocaleStore(this._db);
 
-  final OrbitDatabase _db;
+  final CloudFilesDatabase _db;
 
   Future<String> load() async {
     final row = await (_db.select(_db.settings)

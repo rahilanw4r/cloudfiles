@@ -7,16 +7,16 @@ const apkPath = fileURLToPath(
 );
 
 export default {
-  tests: ['tests/orbit*.e2e.ts'],
+  tests: ['tests/cloudfiles*.e2e.ts'],
   targets: [
     {
-      name: 'orbit-android',
+      name: 'cloudfiles-android',
       engine: mobile({
         platform: 'android',
         device: process.env.ORBIT_E2E_DEVICE,
       }),
       app: {
-        bundleId: 'com.sachind6.orbit',
+        bundleId: 'com.bootscreen.cloudfiles',
         appPath: apkPath,
         permissions: { notifications: 'grant' },
       },

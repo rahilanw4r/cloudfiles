@@ -23,10 +23,10 @@ JobRow _job(
 }
 
 void main() {
-  late OrbitDatabase db;
+  late CloudFilesDatabase db;
 
   setUp(() {
-    db = OrbitDatabase.memory();
+    db = CloudFilesDatabase.memory();
   });
 
   tearDown(() => db.close());

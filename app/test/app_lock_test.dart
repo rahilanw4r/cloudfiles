@@ -57,8 +57,8 @@ class FakeAppLockService implements AppLockService {
   }
 }
 
-Future<OrbitDatabase> _seededDb(AppLockSettings settings) async {
-  final db = OrbitDatabase.memory();
+Future<CloudFilesDatabase> _seededDb(AppLockSettings settings) async {
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   await AppLockStore(db).save(settings);
   return db;
@@ -67,7 +67,7 @@ Future<OrbitDatabase> _seededDb(AppLockSettings settings) async {
 Future<UiApp> _startUi(
   WidgetTester tester,
   FakeAppLockService fake, {
-  OrbitDatabase? db,
+  CloudFilesDatabase? db,
   DateTime Function()? clock,
 }) {
   return startUi(
@@ -97,7 +97,7 @@ Future<void> _scrollTo(WidgetTester tester, Finder target) async {
 
 void main() {
   test('AppLockStore defaults and round-trips settings', () async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final store = AppLockStore(db);
 
@@ -123,7 +123,7 @@ void main() {
 
     expect(find.byType(AppShell), findsOneWidget);
     expect(find.byKey(const ValueKey('app-lock-screen')), findsNothing);
-    expect(find.text('Orbit is locked'), findsNothing);
+    expect(find.text('CloudFiles is locked'), findsNothing);
     expect(fake.authenticateCalls, 0);
     await stopUi(tester);
   });
@@ -135,7 +135,7 @@ void main() {
     await _startUi(tester, fake, db: db);
 
     expect(find.byKey(const ValueKey('app-lock-screen')), findsOneWidget);
-    expect(find.text('Orbit is locked'), findsOneWidget);
+    expect(find.text('CloudFiles is locked'), findsOneWidget);
     expect(find.text('Unlock'), findsOneWidget);
     expect(find.byType(AppShell), findsNothing);
     expect(fake.authenticateCalls, 1);
@@ -390,7 +390,7 @@ void main() {
     final fake = FakeAppLockService(authenticateResults: [false, true]);
     final shares = StreamController<SharedFile>.broadcast();
     addTearDown(shares.close);
-    final dir = Directory.systemTemp.createTempSync('orbit-lock-share-');
+    final dir = Directory.systemTemp.createTempSync('cloudfiles-lock-share-');
     addTearDown(() {
       if (dir.existsSync()) dir.deleteSync(recursive: true);
     });

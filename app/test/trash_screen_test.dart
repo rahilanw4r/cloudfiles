@@ -122,7 +122,7 @@ void main() {
     await _settle(tester);
     expect(find.text('a.txt'), findsNothing);
     expect(find.text('Deleted a.txt.'), findsOneWidget);
-    expect(await app.db.orbitNodeById(a), isNull);
+    expect(await app.db.cloudfilesNodeById(a), isNull);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
 
@@ -139,7 +139,7 @@ void main() {
     await _settle(tester);
     expect(find.text('Trash is empty.'), findsOneWidget);
     expect(await app.service.trash(), isEmpty);
-    expect(await app.db.orbitNodeById(b), isNull);
+    expect(await app.db.cloudfilesNodeById(b), isNull);
 
     await stopUi(tester);
   });

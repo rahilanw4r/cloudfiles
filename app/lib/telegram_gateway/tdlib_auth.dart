@@ -28,7 +28,7 @@ class TdlibParameters {
     this.useMessageDatabase = false,
     this.useSecretChats = false,
     this.systemLanguageCode = 'en',
-    this.deviceModel = 'Orbit',
+    this.deviceModel = 'CloudFiles',
     this.systemVersion = '',
     this.applicationVersion = '1.0.0',
   });

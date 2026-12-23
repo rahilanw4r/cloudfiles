@@ -19,7 +19,7 @@ void main() {
 
   test('MainActivity only opens allowlisted https URLs and sweeps cache', () {
     final source =
-        _read('android/app/src/main/kotlin/com/sachind6/orbit/MainActivity.kt');
+        _read('android/app/src/main/kotlin/com/cloudfiles/cloudfiles/MainActivity.kt');
     expect(
         source, contains('ALLOWED_OPEN_URL_HOSTS = setOf("my.telegram.org")'));
     expect(source, contains('openAllowlistedUrl'));
@@ -27,7 +27,7 @@ void main() {
     expect(source, contains('cleanupStaleCache'));
     expect(
       source,
-      contains('IMMEDIATE_SWEEP_CACHE_DIRS = listOf("orbit-ocr", "orbit-pdf")'),
+      contains('IMMEDIATE_SWEEP_CACHE_DIRS = listOf("cloudfiles-ocr", "cloudfiles-pdf")'),
     );
     expect(
       source,
@@ -37,7 +37,7 @@ void main() {
 
   test('picker bridge guards destination paths, progress maps, and grants', () {
     final source = _read(
-      'android/app/src/main/kotlin/com/sachind6/orbit/DocumentPickerBridge.kt',
+      'android/app/src/main/kotlin/com/cloudfiles/cloudfiles/DocumentPickerBridge.kt',
     );
     expect(source, contains('isAllowedDestination'));
     expect(source, contains('canonicalFile'));

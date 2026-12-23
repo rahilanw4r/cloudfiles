@@ -18,8 +18,8 @@ import '../main.dart';
 import '../sharing/share_service.dart';
 import '../ui/liquid_glass.dart';
 import '../ui/motion.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/theme.dart';
 import '../ui/tokens.dart';
 import '../vault/vault_service.dart';
@@ -318,7 +318,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
     _dismissResetTo = 0;
     _dismissSpringActive = true;
     final simulation = SpringSimulation(
-      OrbitMotion.springSnappy,
+      CloudFilesMotion.springSnappy,
       0,
       1,
       0,
@@ -421,10 +421,10 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: false,
-      backgroundColor: OrbitViewerColors.menu,
+      backgroundColor: CloudFilesViewerColors.menu,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(OrbitRadii.sheet),
+          top: Radius.circular(CloudFilesRadii.sheet),
         ),
       ),
       builder: (_) => ViewerSettingsSheet(
@@ -451,9 +451,9 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
     Theme.of(context);
     final darkChrome = _darkChrome;
     final iconBrightness =
-        darkChrome || OrbitColors.isDark ? Brightness.light : Brightness.dark;
+        darkChrome || CloudFilesColors.isDark ? Brightness.light : Brightness.dark;
     final darkSurface =
-        darkChrome ? const Color(0xFF000000) : OrbitColors.background;
+        darkChrome ? const Color(0xFF000000) : CloudFilesColors.background;
     final bytes = _bytes;
     final ocrEnabled = ref.watch(ocrEnabledProvider).valueOrNull ?? false;
     final canOcr = ocrEnabled && isOcrEligibleName(_currentName);
@@ -490,7 +490,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: iconBrightness,
         statusBarBrightness:
-            OrbitColors.isDark ? Brightness.dark : Brightness.light,
+            CloudFilesColors.isDark ? Brightness.dark : Brightness.light,
         systemNavigationBarColor: darkSurface,
         systemNavigationBarIconBrightness: iconBrightness,
       ),
@@ -581,7 +581,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
         if (snapshot.hasError) {
           return _previewMessage(
             context,
-            OrbitGlyph.lock,
+            CloudFilesGlyph.lock,
             l10n.viewerOpenFailed,
             dark: true,
           );
@@ -739,7 +739,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
     if (controller == null || !controller.hasClients) return;
     final target = index.clamp(0, _entries.length - 1);
     if (target == _currentIndex) return;
-    final fade = orbitFade(context);
+    final fade = cloudfilesFade(context);
     if (fade == Duration.zero) {
       controller.jumpToPage(target);
     } else {
@@ -786,7 +786,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: OrbitSpacing.four),
+          padding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.four),
           child: Center(
             child: ValueListenableBuilder<Matrix4>(
               valueListenable: _currentTransform,
@@ -796,13 +796,13 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
                 if (!zoomed) return const SizedBox.shrink();
                 return AnimatedOpacity(
                   opacity: _controlsVisible ? 1 : 0,
-                  duration: orbitFade(context),
+                  duration: cloudfilesFade(context),
                   child: IgnorePointer(
                     ignoring: !_controlsVisible,
                     child: Container(
                       decoration: BoxDecoration(
                         color: Colors.black.withOpacity(0.62),
-                        borderRadius: BorderRadius.circular(OrbitRadii.full),
+                        borderRadius: BorderRadius.circular(CloudFilesRadii.full),
                         border: Border.all(
                           color: Colors.white.withOpacity(0.16),
                         ),
@@ -831,8 +831,8 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
                             ),
                             padding: EdgeInsets.zero,
                             onPressed: _resetZoom,
-                            icon: const OrbitIcon(
-                              OrbitGlyph.fit,
+                            icon: const CloudFilesIcon(
+                              CloudFilesGlyph.fit,
                               color: Colors.white,
                               size: 21,
                             ),
@@ -918,10 +918,10 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: OrbitColors.surfaceRaised,
+      backgroundColor: CloudFilesColors.surfaceRaised,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(OrbitRadii.sheet),
+          top: Radius.circular(CloudFilesRadii.sheet),
         ),
       ),
       builder: (context) => OcrSheet(nodeId: entry.nodeId, name: entry.name),
@@ -946,7 +946,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
       barrierDismissible: true,
       barrierLabel: context.l10n.viewerMoreTooltip,
       barrierColor: Colors.transparent,
-      transitionDuration: orbitFade(context),
+      transitionDuration: cloudfilesFade(context),
       pageBuilder: (dialogContext, animation, secondaryAnimation) {
         final topInset = MediaQuery.paddingOf(dialogContext).top;
         return Stack(
@@ -1013,7 +1013,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
     VoidCallback? onAction,
   }) {
     if (!mounted) return;
-    OrbitToast.show(
+    CloudFilesToast.show(
       context,
       message,
       actionLabel: actionLabel,
@@ -1078,10 +1078,10 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: OrbitColors.surfaceRaised,
+      backgroundColor: CloudFilesColors.surfaceRaised,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(OrbitRadii.sheet),
+          top: Radius.circular(CloudFilesRadii.sheet),
         ),
       ),
       builder: (sheetContext) => ViewerDetailsSheet(
@@ -1110,9 +1110,9 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
           canPop: false,
           child: AlertDialog(
             key: const ValueKey('viewer-busy-dialog'),
-            content: OrbitLoadingBlock(
+            content: CloudFilesLoadingBlock(
               label: label,
-              padding: const EdgeInsets.symmetric(vertical: OrbitSpacing.two),
+              padding: const EdgeInsets.symmetric(vertical: CloudFilesSpacing.two),
             ),
           ),
         ),
@@ -1249,10 +1249,10 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: OrbitColors.surfaceRaised,
+      backgroundColor: CloudFilesColors.surfaceRaised,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(OrbitRadii.sheet),
+          top: Radius.circular(CloudFilesRadii.sheet),
         ),
       ),
       builder: (sheetContext) => ViewerHistorySheet(
@@ -1266,22 +1266,22 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
     Theme.of(context);
     final l10n = context.l10n;
     final darkChrome = _darkChrome;
-    final chrome = darkChrome || OrbitColors.isDark
-        ? OrbitViewerColors.text
-        : OrbitColors.textPrimary;
-    final scrim = darkChrome ? Colors.black : OrbitColors.background;
+    final chrome = darkChrome || CloudFilesColors.isDark
+        ? CloudFilesViewerColors.text
+        : CloudFilesColors.textPrimary;
+    final scrim = darkChrome ? Colors.black : CloudFilesColors.background;
     final chromeVisible = _isVideo ? _mediaChromeVisible : _controlsVisible;
     final compact =
         _isVideo && MediaQuery.orientationOf(context) == Orientation.landscape;
     final surface =
-        darkChrome ? OrbitViewerColors.menu : OrbitColors.surfaceRaised;
+        darkChrome ? CloudFilesViewerColors.menu : CloudFilesColors.surfaceRaised;
     final border =
-        darkChrome ? OrbitViewerColors.divider : OrbitColors.hairline;
+        darkChrome ? CloudFilesViewerColors.divider : CloudFilesColors.hairline;
     final actions = <Widget>[
       if (!_isImage && !_isVideo && !_isAudio)
         _capsuleButton(
           tooltip: l10n.actionDelete,
-          glyph: OrbitGlyph.trash,
+          glyph: CloudFilesGlyph.trash,
           color: chrome,
           onPressed: _deleting ? null : _delete,
           busy: _deleting,
@@ -1290,7 +1290,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
         _capsuleButton(
           key: const ValueKey('viewer-ocr'),
           tooltip: l10n.viewerOcrTooltip,
-          glyph: OrbitGlyph.scan,
+          glyph: CloudFilesGlyph.scan,
           color: chrome,
           onPressed: _deleting ? null : _openOcr,
         ),
@@ -1298,14 +1298,14 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
         _capsuleButton(
           key: const ValueKey('viewer-settings-button'),
           tooltip: l10n.viewerSettingsTooltip,
-          glyph: OrbitGlyph.sliders,
+          glyph: CloudFilesGlyph.sliders,
           color: chrome,
           onPressed: _openViewerSettings,
         ),
       _capsuleButton(
         key: const ValueKey('viewer-more'),
         tooltip: l10n.viewerMoreTooltip,
-        glyph: OrbitGlyph.more,
+        glyph: CloudFilesGlyph.more,
         color: chrome,
         onPressed: _deleting ? null : _openActions,
       ),
@@ -1318,7 +1318,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
         ignoring: !chromeVisible,
         child: AnimatedOpacity(
           opacity: chromeVisible ? 1 : 0,
-          duration: orbitFade(context),
+          duration: cloudfilesFade(context),
           child: DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -1358,14 +1358,14 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
                           shape: const CircleBorder(),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        icon: OrbitIcon(
-                          OrbitGlyph.back,
+                        icon: CloudFilesIcon(
+                          CloudFilesGlyph.back,
                           size: compact ? 20 : 23,
                           color: chrome,
                         ),
                       ),
                     ),
-                    const SizedBox(width: OrbitSpacing.two),
+                    const SizedBox(width: CloudFilesSpacing.two),
                     Expanded(
                       child: _showPageIndicator && !compact
                           ? Center(child: _pageIndicator(context))
@@ -1398,7 +1398,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
   Widget _capsuleButton({
     Key? key,
     required String tooltip,
-    required OrbitGlyph glyph,
+    required CloudFilesGlyph glyph,
     required Color color,
     required VoidCallback? onPressed,
     bool busy = false,
@@ -1419,7 +1419,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
               height: 20,
               child: CircularProgressIndicator(strokeWidth: 2, color: color),
             )
-          : OrbitIcon(
+          : CloudFilesIcon(
               glyph,
               size: 22,
               color: onPressed == null ? color.withOpacity(0.38) : color,
@@ -1437,7 +1437,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
         ignoring: !_controlsVisible,
         child: AnimatedOpacity(
           opacity: _controlsVisible ? 1 : 0,
-          duration: orbitFade(context),
+          duration: cloudfilesFade(context),
           child: DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -1464,9 +1464,9 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
                         borderRadius:
                             const BorderRadius.all(Radius.circular(999)),
                         blur: 16,
-                        tint: OrbitViewerColors.menu,
+                        tint: CloudFilesViewerColors.menu,
                         opacity: 0.92,
-                        border: Border.all(color: OrbitViewerColors.divider),
+                        border: Border.all(color: CloudFilesViewerColors.divider),
                         padding: const EdgeInsets.all(4),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -1476,11 +1476,11 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
                               tooltip: _isFavorite
                                   ? l10n.favoriteRemoveShort
                                   : l10n.actionFavorite,
-                              glyph: OrbitGlyph.heart,
+                              glyph: CloudFilesGlyph.heart,
                               filled: _isFavorite,
                               color: _isFavorite
-                                  ? OrbitViewerColors.accent
-                                  : OrbitViewerColors.text,
+                                  ? CloudFilesViewerColors.accent
+                                  : CloudFilesViewerColors.text,
                               onPressed: _favoriteBusy || _deleting
                                   ? null
                                   : _toggleFavorite,
@@ -1488,13 +1488,13 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
                             _pillButton(
                               key: const ValueKey('viewer-rotate'),
                               tooltip: l10n.viewerRotateTooltip,
-                              glyph: OrbitGlyph.rotate,
+                              glyph: CloudFilesGlyph.rotate,
                               onPressed: _deleting ? null : _rotateImage,
                             ),
                             _pillButton(
                               key: const ValueKey('viewer-details'),
                               tooltip: l10n.actionDetails,
-                              glyph: OrbitGlyph.details,
+                              glyph: CloudFilesGlyph.details,
                               onPressed: _deleting
                                   ? null
                                   : () => _showDetails(_currentEntry),
@@ -1502,7 +1502,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
                             _pillButton(
                               key: const ValueKey('viewer-share'),
                               tooltip: l10n.actionShare,
-                              glyph: OrbitGlyph.share,
+                              glyph: CloudFilesGlyph.share,
                               onPressed: _deleting
                                   ? null
                                   : () => _shareOrOpen(
@@ -1513,7 +1513,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
                             _pillButton(
                               key: const ValueKey('viewer-delete'),
                               tooltip: l10n.actionDelete,
-                              glyph: OrbitGlyph.trash,
+                              glyph: CloudFilesGlyph.trash,
                               onPressed: _deleting ? null : _delete,
                               busy: _deleting,
                             ),
@@ -1534,10 +1534,10 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
   Widget _pillButton({
     Key? key,
     required String tooltip,
-    required OrbitGlyph glyph,
+    required CloudFilesGlyph glyph,
     required VoidCallback? onPressed,
     bool filled = false,
-    Color color = OrbitViewerColors.text,
+    Color color = CloudFilesViewerColors.text,
     bool busy = false,
   }) {
     return IconButton(
@@ -1556,10 +1556,10 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
               height: 20,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: OrbitViewerColors.text,
+                color: CloudFilesViewerColors.text,
               ),
             )
-          : OrbitIcon(
+          : CloudFilesIcon(
               glyph,
               size: 23,
               filled: filled,
@@ -1578,17 +1578,17 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
       label: l10n.viewerPageSemantics(current, total, _currentEntry.name),
       child: ExcludeSemantics(
         child: GlassSurface(
-          borderRadius: BorderRadius.circular(OrbitRadii.full),
+          borderRadius: BorderRadius.circular(CloudFilesRadii.full),
           blur: 8,
           tint: Colors.black,
           opacity: 0.42,
           border: Border.all(color: Colors.white.withOpacity(0.16)),
           padding: const EdgeInsets.symmetric(
-            horizontal: OrbitSpacing.two,
+            horizontal: CloudFilesSpacing.two,
             vertical: 2,
           ),
           child: AnimatedSwitcher(
-            duration: orbitFade(context),
+            duration: cloudfilesFade(context),
             switchInCurve: Curves.easeOut,
             switchOutCurve: Curves.easeIn,
             layoutBuilder: (currentChild, previousChildren) => Stack(
@@ -1611,7 +1611,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
             child: Text(
               l10n.viewerPageIndicator(current, total),
               key: ValueKey('viewer-page-$current-$total'),
-              style: orbitTabularStyle(
+              style: cloudfilesTabularStyle(
                 Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w600,
@@ -1633,7 +1633,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
     if (snapshot.hasError) {
       return _previewMessage(
         context,
-        OrbitGlyph.lock,
+        CloudFilesGlyph.lock,
         l10n.viewerOpenFailed,
         dark: _isImage,
       );
@@ -1681,7 +1681,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
       fit: BoxFit.contain,
       errorBuilder: (context, error, stack) => _previewMessage(
         context,
-        OrbitGlyph.image,
+        CloudFilesGlyph.image,
         context.l10n.viewerShowImageFailed,
         dark: true,
       ),
@@ -1767,7 +1767,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
   }
 
   void _animateZoom(TransformationController controller, Matrix4 target) {
-    final fade = orbitFade(context);
+    final fade = cloudfilesFade(context);
     if (fade == Duration.zero) {
       controller.value = target;
       return;
@@ -1795,7 +1795,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
     final gallery = _galleryActive;
     final entry = _currentEntry;
     final l10n = context.l10n;
-    final confirmed = await OrbitConfirmDialog.show(
+    final confirmed = await CloudFilesConfirmDialog.show(
       context,
       key: const ValueKey('viewer-delete-confirm'),
       confirmKey: const ValueKey('viewer-delete-confirm-action'),
@@ -1882,18 +1882,18 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
     String name,
     AppLocalizations l10n,
   ) async {
-    OrbitToast.showOn(
+    CloudFilesToast.showOn(
       messenger,
       l10n.actionRestore,
       duration: const Duration(minutes: 1),
     );
     try {
       await service.restoreNode(nodeId);
-      OrbitToast.showOn(messenger, l10n.libraryRestored(name));
+      CloudFilesToast.showOn(messenger, l10n.libraryRestored(name));
     } on VaultServiceException catch (error) {
-      OrbitToast.showOn(messenger, error.message);
+      CloudFilesToast.showOn(messenger, error.message);
     } on Object {
-      OrbitToast.showOn(messenger, l10n.viewerRestoreFailed);
+      CloudFilesToast.showOn(messenger, l10n.viewerRestoreFailed);
     }
   }
 }
@@ -1968,12 +1968,12 @@ class _RenameDialogState extends State<_RenameDialog> {
             onFieldSubmitted: (_) => unawaited(_submit()),
           ),
           if (_error != null) ...[
-            const SizedBox(height: OrbitSpacing.two),
+            const SizedBox(height: CloudFilesSpacing.two),
             Text(
               _error!,
               key: const ValueKey('rename-error'),
               style: theme.textTheme.bodySmall?.copyWith(
-                color: OrbitColors.danger,
+                color: CloudFilesColors.danger,
               ),
             ),
           ],
@@ -1985,7 +1985,7 @@ class _RenameDialogState extends State<_RenameDialog> {
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
           child: Text(l10n.actionCancel),
         ),
-        OrbitBusyButton(
+        CloudFilesBusyButton(
           key: const ValueKey('rename-save'),
           busy: _busy,
           onPressed: _submit,
@@ -2040,7 +2040,7 @@ class _PlaintextActionDialogState extends State<_PlaintextActionDialog> {
           onPressed: _busy ? null : () => Navigator.of(context).pop(false),
           child: Text(l10n.actionCancel),
         ),
-        OrbitBusyButton(
+        CloudFilesBusyButton(
           key: widget.confirmKey,
           busy: _busy,
           onPressed: _confirm,
@@ -2090,7 +2090,7 @@ class _DocumentBodyState extends State<_DocumentBody> {
         if (snapshot.hasError) {
           return _previewMessage(
             context,
-            OrbitGlyph.lock,
+            CloudFilesGlyph.lock,
             l10n.viewerReadFileFailed,
           );
         }
@@ -2111,25 +2111,25 @@ class _DocumentBodyState extends State<_DocumentBody> {
 
 Widget _previewMessage(
   BuildContext context,
-  OrbitGlyph icon,
+  CloudFilesGlyph icon,
   String title, {
   String? detail,
   bool dark = false,
 }) {
-  final foreground = dark ? Colors.white : OrbitColors.textSecondary;
+  final foreground = dark ? Colors.white : CloudFilesColors.textSecondary;
   return Center(
     child: Padding(
       padding: const EdgeInsets.fromLTRB(
-        OrbitSpacing.six,
+        CloudFilesSpacing.six,
         108,
-        OrbitSpacing.six,
-        OrbitSpacing.six,
+        CloudFilesSpacing.six,
+        CloudFilesSpacing.six,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          OrbitIcon(icon, size: 36, color: foreground),
-          const SizedBox(height: OrbitSpacing.three),
+          CloudFilesIcon(icon, size: 36, color: foreground),
+          const SizedBox(height: CloudFilesSpacing.three),
           Text(
             title,
             textAlign: TextAlign.center,
@@ -2138,7 +2138,7 @@ Widget _previewMessage(
                 ),
           ),
           if (detail != null) ...[
-            const SizedBox(height: OrbitSpacing.one),
+            const SizedBox(height: CloudFilesSpacing.one),
             Text(
               detail,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(

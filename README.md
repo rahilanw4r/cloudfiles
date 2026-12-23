@@ -18,19 +18,18 @@ CloudFiles combines the simplicity and familiarity of a modern Android file mana
 - **Familiar file manager experience**: Categories, recent files, folders, FTS5 search, favorites, hidden items, sorting, filtering, selection batch actions, sharing, Trash with Undo, storage dashboard, and folder rewind.
 - **Privacy by default**:
   - Zero analytics, telemetry, or crash-reporting SDKs.
-  - Zero silent startup update checks (update checks are manual-only in Settings).
+  - Zero silent startup update checks (manual-only in Settings).
   - Android cloud backup and device transfer are disabled (`android:allowBackup="false"`).
   - Optional App Lock (PIN/pattern/password/biometrics) and screenshot blocking.
 
-## Important limitations (honest disclosure)
+## Important limitations
 
 CloudFiles does **not** advertise "unlimited storage." Because storage uses your own Telegram account:
 
 - **File-size & part limits**: Telegram enforces per-file limits (approximately 2 GB for standard accounts, ~4 GB for Premium accounts). Large files are split into encrypted parts below those limits.
 - **Rate limits**: Telegram enforces `FLOOD_WAIT` throttling on heavy upload/download activity.
-- **Account & Terms risk**: CloudFiles is not affiliated with or endorsed by Telegram. See `docs/TELEGRAM_CONSTRAINTS.md` and `docs/adr/ADR-005-telegram-terms-risk.md`.
+- **Account & Terms**: CloudFiles is not affiliated with or endorsed by Telegram. See `docs/TELEGRAM_CONSTRAINTS.md`.
 - **Backup your recovery phrase**: Nobody can reset a lost 24-word phrase. Keep extra copies of irreplaceable files.
-- **Pre-release status**: CloudFiles has not yet undergone an independent third-party security audit.
 
 ## Architecture
 
@@ -45,9 +44,10 @@ flowchart LR
   Stream --> Player[Media3 / Photo / PDF / Doc Viewers]
 ```
 
-- **App package**: `com.bootscreen.cloudfiles` (`cloudfiles` in Dart)
+- **Android package**: `com.bootscreen.cloudfiles`
+- **Dart package**: `cloudfiles`
 - **Method channels**: `cloudfiles/*`
-- **Local temp directory**: `cloudfiles-tmp` (swept before next share and on startup)
+- **Temp directory**: `cloudfiles-tmp` (swept before next share and on startup)
 - **Build-time Telegram credentials** (never commit real secrets):
   - `--dart-define=CLOUDFILES_TELEGRAM_API_ID=<id>`
   - `--dart-define=CLOUDFILES_TELEGRAM_API_HASH=<hash>`
@@ -60,7 +60,7 @@ flutter pub get
 flutter gen-l10n
 flutter analyze
 flutter test --concurrency=1
-flutter build apk --debug
+flutter build apk --release
 ```
 
 Recovery CLI:
@@ -72,6 +72,6 @@ dart analyze
 dart test
 ```
 
-## License & Attribution
+## License
 
-CloudFiles is released under the [MIT License](LICENSE). It builds upon the open-source engineering foundation of [Orbit](https://github.com/SachinD6/orbit) by SachinD6. See [ATTRIBUTION.md](ATTRIBUTION.md) for details on what was reused and what CloudFiles changed.
+Released under the [MIT License](LICENSE).

@@ -36,7 +36,7 @@ class OnboardingScreen extends StatefulWidget {
 
 enum OnboardingStep { welcome, restore, telegramConfirm }
 
-const bool _orbitE2E = bool.fromEnvironment('CLOUDFILES_E2E') ||
+const bool _cloudfilesE2E = bool.fromEnvironment('CLOUDFILES_E2E') ||
     String.fromEnvironment('CLOUDFILES_E2E') == '1';
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
@@ -71,7 +71,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Future<TelegramSignInResult?> _pushTelegramSignIn() {
     return Navigator.of(context).push<TelegramSignInResult>(
-      OrbitPageRoute<TelegramSignInResult>(
+      CloudFilesPageRoute<TelegramSignInResult>(
         builder: (_) => TelegramSignInScreen(
           credentialStore:
               widget.telegramCredentialStore ?? TelegramCredentialStore(),
@@ -222,38 +222,38 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: orbitOverlayStyle(dark: OrbitColors.isDark),
+      value: cloudfilesOverlayStyle(dark: CloudFilesColors.isDark),
       child: Theme(
-        data: orbitOnboardingTheme(),
+        data: cloudfilesOnboardingTheme(),
         child: PopScope<Object?>(
           canPop: _step == OnboardingStep.welcome && !_saving,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) _back();
           },
           child: Scaffold(
-            backgroundColor: OrbitColors.background,
+            backgroundColor: CloudFilesColors.background,
             body: SafeArea(
               child: LayoutBuilder(
                 builder: (context, constraints) => SingleChildScrollView(
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: OrbitSpacing.five,
-                    vertical: OrbitSpacing.five,
+                    horizontal: CloudFilesSpacing.five,
+                    vertical: CloudFilesSpacing.five,
                   ),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
-                      minHeight: constraints.maxHeight - OrbitSpacing.five * 2,
+                      minHeight: constraints.maxHeight - CloudFilesSpacing.five * 2,
                       maxWidth: 520,
                     ),
                     child: IntrinsicHeight(
                       child: AnimatedSwitcher(
-                        duration: OrbitMotion.duration(
+                        duration: CloudFilesMotion.duration(
                           context,
-                          OrbitMotion.medium,
+                          CloudFilesMotion.medium,
                         ),
-                        switchInCurve: OrbitMotion.emphasizedDecelerate,
-                        switchOutCurve: OrbitMotion.emphasizedAccelerate,
+                        switchInCurve: CloudFilesMotion.emphasizedDecelerate,
+                        switchOutCurve: CloudFilesMotion.emphasizedAccelerate,
                         layoutBuilder: (current, previous) => Stack(
                           alignment: Alignment.topCenter,
                           children: [
@@ -294,7 +294,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         OnboardingStep.welcome => WelcomeStep(
             onTelegramSignIn: _openTelegramSignIn,
             onRestore: () => _goTo(OnboardingStep.restore, forward: true),
-            onCreateVault: _orbitE2E ? _startLocalCreate : null,
+            onCreateVault: _cloudfilesE2E ? _startLocalCreate : null,
             saving: _saving,
             error: _error,
           ),

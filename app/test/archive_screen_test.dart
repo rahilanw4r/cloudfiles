@@ -113,7 +113,7 @@ Widget _app(
 }) {
   return ProviderScope(
     child: MaterialApp(
-      theme: orbitTheme(dark: dark),
+      theme: cloudfilesTheme(dark: dark),
       home: ArchiveScreen(
         nodeId: 'zip-node',
         name: name,
@@ -125,7 +125,7 @@ Widget _app(
 }
 
 void main() {
-  tearDown(() => setOrbitDarkMode(false));
+  tearDown(() => setCloudFilesDarkMode(false));
 
   testWidgets('shows entries, extracts with progress, and reports results',
       (tester) async {

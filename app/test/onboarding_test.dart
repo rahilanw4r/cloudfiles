@@ -44,13 +44,13 @@ void main() {
     );
 
     expect(find.byKey(const ValueKey('welcome-logo')), findsOneWidget);
-    expect(find.text('Orbit'), findsOneWidget);
+    expect(find.text('CloudFiles'), findsOneWidget);
     expect(
       find.text('Save your files privately in your own Telegram account. '
           'Everything stays encrypted.'),
       findsOneWidget,
     );
-    expect(find.text('No Orbit account. No Orbit server.'), findsOneWidget);
+    expect(find.text('No CloudFiles account. No CloudFiles server.'), findsOneWidget);
     expect(find.byType(AppBar), findsNothing);
 
     final primary = find.byKey(const ValueKey('telegram-sign-in'));

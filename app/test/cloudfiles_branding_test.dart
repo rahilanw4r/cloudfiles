@@ -19,10 +19,10 @@ double _contrastRatio(Color a, Color b) {
 void main() {
   group('CloudFiles branding & identity', () {
     test('uses CloudFiles Telegram channel titles and temp directory', () {
-      expect(orbitVaultChannelTitle, 'CloudFiles Storage');
-      expect(orbitParityChannelTitle, 'CloudFiles Parity');
+      expect(cloudfilesVaultChannelTitle, 'CloudFiles Storage');
+      expect(cloudfilesParityChannelTitle, 'CloudFiles Parity');
       expect(shareTempDirectoryName, 'cloudfiles-tmp');
-      expect(orbitFontFamily, 'CloudFilesSans');
+      expect(cloudfilesFontFamily, 'CloudFilesSans');
     });
 
     test('uses CloudFiles updater channel and repository URL', () {
@@ -44,32 +44,32 @@ void main() {
     for (final dark in [false, true]) {
       final mode = dark ? 'dark' : 'light';
       test('$mode palette clears 4.5:1 contrast for text and accent', () {
-        setOrbitDynamicSeed(null);
-        setOrbitDarkMode(dark);
+        setCloudFilesDynamicSeed(null);
+        setCloudFilesDarkMode(dark);
         final surfaces = [
-          OrbitColors.background,
-          OrbitColors.surface,
-          OrbitColors.surfaceRaised,
+          CloudFilesColors.background,
+          CloudFilesColors.surface,
+          CloudFilesColors.surfaceRaised,
         ];
         for (final bg in surfaces) {
           expect(
-            _contrastRatio(OrbitColors.textPrimary, bg),
+            _contrastRatio(CloudFilesColors.textPrimary, bg),
             greaterThanOrEqualTo(4.5),
             reason: '$mode textPrimary vs $bg',
           );
           expect(
-            _contrastRatio(OrbitColors.textSecondary, bg),
+            _contrastRatio(CloudFilesColors.textSecondary, bg),
             greaterThanOrEqualTo(4.5),
             reason: '$mode textSecondary vs $bg',
           );
           expect(
-            _contrastRatio(OrbitColors.accent, bg),
+            _contrastRatio(CloudFilesColors.accent, bg),
             greaterThanOrEqualTo(4.5),
             reason: '$mode accent vs $bg',
           );
         }
         expect(
-          _contrastRatio(OrbitColors.onAccent, OrbitColors.accent),
+          _contrastRatio(CloudFilesColors.onAccent, CloudFilesColors.accent),
           greaterThanOrEqualTo(4.5),
           reason: '$mode onAccent vs accent',
         );

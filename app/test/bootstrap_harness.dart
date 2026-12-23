@@ -74,7 +74,7 @@ class TestVaultOpener {
 }
 
 Directory tempSupport() {
-  final dir = Directory.systemTemp.createTempSync('orbit-bootstrap-');
+  final dir = Directory.systemTemp.createTempSync('cloudfiles-bootstrap-');
   addTearDown(() {
     if (dir.existsSync()) dir.deleteSync(recursive: true);
   });
@@ -130,7 +130,7 @@ Future<void> stopApp(WidgetTester tester) async {
 
 VaultService readVaultService(WidgetTester tester) {
   final container = ProviderScope.containerOf(
-    tester.element(find.byType(OrbitApp)),
+    tester.element(find.byType(CloudFilesApp)),
     listen: false,
   );
   return container.read(vaultServiceProvider);

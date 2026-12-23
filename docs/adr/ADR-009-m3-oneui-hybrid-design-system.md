@@ -1,8 +1,8 @@
 # ADR-009 Material 3 x One UI hybrid design system
 
-Status. Accepted for Orbit v4.0.
+Status. Accepted for CloudFiles v4.0.
 
-Context. Orbit is an Android-first encrypted vault where calm readability,
+Context. CloudFiles is an Android-first encrypted vault where calm readability,
 one-handed reach, and reliable contrast across wallpapers matter more than
 decorative effects. The app is pinned to Flutter 3.24.5 and Dart 3.5.4 for CI
 and native TDLib build reproducibility. Earlier screens mixed ad-hoc radii,
@@ -14,44 +14,44 @@ engine with Samsung One UI's reachability ergonomics and focus-block layout.
 ## Material 3 engine
 
 - Tonal `ColorScheme` seeded from Android 12+ wallpaper colors over the
-  `orbit/dynamic_color` `MethodChannel`, falling back to Orbit blue
+  `cloudfiles/dynamic_color` `MethodChannel`, falling back to CloudFiles blue
   (`#0B57D0` light / `#8BB8FF` dark) when disabled or unavailable.
 - Deterministic WCAG AA contrast enforcement (`>= 4.5:1`) via HSL lightness
   stepping (`_ensureContrast`) across background, surface, raised surface,
   soft accent, and toast pairs so arbitrary wallpapers never break legibility.
-- Bundled static `OrbitSans` (Plus Jakarta Sans `400`/`500`/`600`/`700`, OFL)
+- Bundled static `CloudFilesSans` (Plus Jakarta Sans `400`/`500`/`600`/`700`, OFL)
   with `Noto Sans Devanagari` and `sans-serif` fallback, plus
-  `orbitTabularStyle` for sizes, counts, and timestamps.
-- Dual-state `OrbitIcon` family (outlined when unselected, filled when
+  `cloudfilesTabularStyle` for sizes, counts, and timestamps.
+- Dual-state `CloudFilesIcon` family (outlined when unselected, filled when
   selected) tinted via `ColorFilter.mode(tint, BlendMode.srcIn)`. Filled
   glyphs use `fill-rule="evenodd"` compound paths so cutouts remain crisp
   under single-color tinting.
 - M3 Emphasized curves (`emphasized`, `emphasizedDecelerate`,
   `emphasizedAccelerate`) and spring descriptions (`springSnappy`,
-  `springGentle`) in `OrbitMotion`. Every duration drops to zero when
+  `springGentle`) in `CloudFilesMotion`. Every duration drops to zero when
   `MediaQuery.disableAnimations` is true.
-- Core M3 widgets themed once in `orbitTheme`: `NavigationBar`,
+- Core M3 widgets themed once in `cloudfilesTheme`: `NavigationBar`,
   `NavigationRail`, `FilledButton`, `OutlinedButton`, `FilterChip`, `Switch`,
   `Slider`, `AlertDialog`, and modal bottom sheets.
 
 ## One UI ergonomics
 
-- Viewing vs Interaction split via binary-snap `OrbitExpandableHeader` and
-  `OrbitExpandableHeaderSnap`. Expansion is disabled on screens shorter than
+- Viewing vs Interaction split via binary-snap `CloudFilesExpandableHeader` and
+  `CloudFilesExpandableHeaderSnap`. Expansion is disabled on screens shorter than
   `580dp`, in landscape orientation, and under reduced motion.
 - Quiet `#F3F5F9` light canvas and true-dark `#080808` OLED canvas paired
-  with elevated `26dp` focus blocks (`OrbitCard` / `OrbitColors.surfaceRaised`).
-- Consistent radius ramp: `26dp` focus blocks (`OrbitRadii.large`), `18dp`
-  inner controls (`OrbitRadii.medium`), `12dp` list tiles (`OrbitRadii.tile`),
-  `10dp` photo grid tiles (`OrbitRadii.gridTile`), `28dp` sheets and dialogs,
+  with elevated `26dp` focus blocks (`CloudFilesCard` / `CloudFilesColors.surfaceRaised`).
+- Consistent radius ramp: `26dp` focus blocks (`CloudFilesRadii.large`), `18dp`
+  inner controls (`CloudFilesRadii.medium`), `12dp` list tiles (`CloudFilesRadii.tile`),
+  `10dp` photo grid tiles (`CloudFilesRadii.gridTile`), `28dp` sheets and dialogs,
   and `999dp` pills.
-- Bottom-anchored `OrbitConfirmDialog` on compact phones (`width < 600dp`),
+- Bottom-anchored `CloudFilesConfirmDialog` on compact phones (`width < 600dp`),
   sliding up gently with `emphasizedDecelerate`; centered dialog capped at
   `400dp` width on larger screens.
 - `13sp` readability floor across body, label, and navigation text (only
   uppercase `SectionHeading` sits at `12sp`).
 - Drag-up-for-details photo viewer and scroll-hidden floating selection bar
-  (`OrbitScrollVisibility` + `OrbitScrollActivityTracker`).
+  (`CloudFilesScrollVisibility` + `CloudFilesScrollActivityTracker`).
 
 ## Single surface philosophy
 
@@ -71,8 +71,8 @@ engine with Samsung One UI's reachability ergonomics and focus-block layout.
 
 Consequences.
 
-- New screens reuse `OrbitCard`, `OrbitMotion`, `OrbitIcon`, and
-  `OrbitConfirmDialog` from `app/lib/ui/` without introducing duplicate color
+- New screens reuse `CloudFilesCard`, `CloudFilesMotion`, `CloudFilesIcon`, and
+  `CloudFilesConfirmDialog` from `app/lib/ui/` without introducing duplicate color
   or feedback helpers.
 - Dynamic wallpaper seed tests verify WCAG AA contrast against extreme seed
   colors in both light and dark themes.

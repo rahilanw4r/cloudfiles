@@ -97,7 +97,7 @@ class LibraryViewStore {
 
   static const String settingsKey = 'library_view_v1';
 
-  final OrbitDatabase _db;
+  final CloudFilesDatabase _db;
 
   Future<LibraryViewSettings> load() async {
     final raw = await readSetting(_db, settingsKey);
@@ -146,7 +146,7 @@ void rememberThumbnailAspect(WidgetRef ref, String nodeId, double ratio) {
 /// Live, non-deleted folder path leading to [folderId]. Returns an empty path
 /// when the folder (or any ancestor) is gone.
 Future<List<FolderPathEntry>> liveFolderPath(
-  OrbitDatabase db,
+  CloudFilesDatabase db,
   String? folderId,
 ) async {
   if (folderId == null) return const [];
@@ -154,7 +154,7 @@ Future<List<FolderPathEntry>> liveFolderPath(
   final seen = <String>{};
   String? current = folderId;
   while (current != null && seen.add(current)) {
-    final node = await db.orbitNodeById(current);
+    final node = await db.cloudfilesNodeById(current);
     if (node == null || node.isDeleted || node.kind != NodeKind.folder) {
       return const [];
     }

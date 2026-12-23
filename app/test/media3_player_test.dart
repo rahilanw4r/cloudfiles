@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cloudfiles/viewer/media_tracks.dart';
-import 'package:cloudfiles/viewer/orbit_player.dart';
+import 'package:cloudfiles/viewer/cloudfiles_player.dart';
 
-const MethodChannel _channel = MethodChannel(orbitMedia3ChannelName);
+const MethodChannel _channel = MethodChannel(cloudfilesMedia3ChannelName);
 
 Map<String, Object?> _tracksMap() {
   return <String, Object?>{
@@ -88,7 +88,7 @@ Future<void> _emitEvent(Map<String, Object?> event) async {
   final data = const StandardMethodCodec()
       .encodeMethodCall(MethodCall('onMediaEvent', event));
   await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .handlePlatformMessage(orbitMedia3ChannelName, data, (ByteData? _) {});
+      .handlePlatformMessage(cloudfilesMedia3ChannelName, data, (ByteData? _) {});
 }
 
 void main() {
@@ -143,7 +143,7 @@ void main() {
   test('missing plugin is handled gracefully', () async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, null);
-    final player = OrbitMedia3Player(channel: _channel, isAndroid: true);
+    final player = CloudFilesMedia3Player(channel: _channel, isAndroid: true);
     expect(await player.create(), isNull);
     expect(player.available, isFalse);
     expect(player.textureId, isNull);
@@ -155,7 +155,7 @@ void main() {
 
   test('non-Android platform is unavailable and never calls the channel',
       () async {
-    final player = OrbitMedia3Player(channel: _channel, isAndroid: false);
+    final player = CloudFilesMedia3Player(channel: _channel, isAndroid: false);
     expect(player.available, isFalse);
     expect(await player.create(), isNull);
     expect(await player.play(), isFalse);
@@ -170,7 +170,7 @@ void main() {
   });
 
   test('create returns the texture id and is idempotent', () async {
-    final player = OrbitMedia3Player(channel: _channel, isAndroid: true);
+    final player = CloudFilesMedia3Player(channel: _channel, isAndroid: true);
     var notifications = 0;
     player.addListener(() => notifications++);
 
@@ -186,7 +186,7 @@ void main() {
   });
 
   test('open and transport methods send the expected arguments', () async {
-    final player = OrbitMedia3Player(channel: _channel, isAndroid: true);
+    final player = CloudFilesMedia3Player(channel: _channel, isAndroid: true);
     await player.create();
 
     expect(
@@ -257,7 +257,7 @@ void main() {
 
   test('track listing, selection and subtitle toggling send correct args',
       () async {
-    final player = OrbitMedia3Player(channel: _channel, isAndroid: true);
+    final player = CloudFilesMedia3Player(channel: _channel, isAndroid: true);
     await player.create();
     await player.open('https://example.test/v.mp4');
     await _emitEvent(_event(
@@ -354,7 +354,7 @@ void main() {
   });
 
   test('onMediaEvent updates state, cues, tracks, error and pip', () async {
-    final player = OrbitMedia3Player(channel: _channel, isAndroid: true);
+    final player = CloudFilesMedia3Player(channel: _channel, isAndroid: true);
     await player.create();
     await player.open('https://example.test/v.mp4');
     var notifications = 0;
@@ -435,12 +435,12 @@ void main() {
 
   test('buffering and ended fall back to playbackState when flags are absent',
       () {
-    final buffering = OrbitPlayerState.fromEvent(<Object?, Object?>{
+    final buffering = CloudFilesPlayerState.fromEvent(<Object?, Object?>{
       'playbackState': 2,
     });
     expect(buffering.isBuffering, isTrue);
     expect(buffering.ended, isFalse);
-    final ended = OrbitPlayerState.fromEvent(<Object?, Object?>{
+    final ended = CloudFilesPlayerState.fromEvent(<Object?, Object?>{
       'playbackState': 4,
     });
     expect(ended.isBuffering, isFalse);
@@ -448,7 +448,7 @@ void main() {
   });
 
   test('platform errors are recorded and sanitized', () async {
-    final player = OrbitMedia3Player(channel: _channel, isAndroid: true);
+    final player = CloudFilesMedia3Player(channel: _channel, isAndroid: true);
     await player.create();
     respond = (call) async {
       if (call.method == 'play') {
@@ -470,7 +470,7 @@ void main() {
   });
 
   test('pip and background commands forward to the channel', () async {
-    final player = OrbitMedia3Player(channel: _channel, isAndroid: true);
+    final player = CloudFilesMedia3Player(channel: _channel, isAndroid: true);
     await player.create();
     expect(await player.enterPip(), isTrue);
     expect(calls.last.method, 'enterPip');
@@ -484,7 +484,7 @@ void main() {
   });
 
   test('release resets state and dispose releases once', () async {
-    final player = OrbitMedia3Player(channel: _channel, isAndroid: true);
+    final player = CloudFilesMedia3Player(channel: _channel, isAndroid: true);
     await player.create();
     await _emitEvent(_event(
       playing: true,
@@ -517,13 +517,13 @@ void main() {
   });
 
   test('dispose without create does not send release', () async {
-    final player = OrbitMedia3Player(channel: _channel, isAndroid: true);
+    final player = CloudFilesMedia3Player(channel: _channel, isAndroid: true);
     player.dispose();
     await Future<void>.delayed(Duration.zero);
     expect(calls, isEmpty);
   });
 
-  testWidgets('OrbitVideoSurface renders a Texture with the texture id',
+  testWidgets('CloudFilesVideoSurface renders a Texture with the texture id',
       (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -531,7 +531,7 @@ void main() {
           child: SizedBox(
             width: 320,
             height: 180,
-            child: OrbitVideoSurface(textureId: 11, aspectRatio: 16 / 9),
+            child: CloudFilesVideoSurface(textureId: 11, aspectRatio: 16 / 9),
           ),
         ),
       ),

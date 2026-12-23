@@ -42,8 +42,8 @@ class HybridClock implements Comparable<HybridClock> {
 
 enum NodeKind { folder, fileNode }
 
-class OrbitNode {
-  OrbitNode({
+class CloudFilesNode {
+  CloudFilesNode({
     required this.id,
     required this.parentId,
     required this.name,
@@ -122,8 +122,8 @@ enum OpKind {
   purge,
 }
 
-class OrbitOp {
-  const OrbitOp({
+class CloudFilesOp {
+  const CloudFilesOp({
     required this.id,
     required this.clock,
     required this.deviceId,

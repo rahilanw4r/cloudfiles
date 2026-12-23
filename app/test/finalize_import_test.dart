@@ -64,7 +64,7 @@ class _FinalizeHarness {
   final Directory root;
   final Directory dataDirectory;
   final Directory appDirectory;
-  final OrbitDatabase db;
+  final CloudFilesDatabase db;
   final LocalGateway gateway;
   final LocalMetadataGateway metadata;
   final VaultSession session;
@@ -73,13 +73,13 @@ class _FinalizeHarness {
 }
 
 Future<_FinalizeHarness> _harness({TelegramGateway? serviceGateway}) async {
-  final root = Directory.systemTemp.createTempSync('orbit-finalize-');
+  final root = Directory.systemTemp.createTempSync('cloudfiles-finalize-');
   addTearDown(() => root.deleteSync(recursive: true));
   final dataDirectory = Directory(p.join(root.path, 'data'))
     ..createSync(recursive: true);
   final appDirectory = Directory(p.join(root.path, 'app'))
     ..createSync(recursive: true);
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   final gateway = await LocalGateway.open(dataDirectory);
   final metadata = LocalMetadataGateway(dataDirectory);
@@ -141,13 +141,13 @@ Future<UploadResult> _uploadFor(
 void main() {
   test('finalizeImport saves node, version, putVersion op, and snapshot',
       () async {
-    final root = Directory.systemTemp.createTempSync('orbit-finalize-');
+    final root = Directory.systemTemp.createTempSync('cloudfiles-finalize-');
     addTearDown(() => root.deleteSync(recursive: true));
     final dataDirectory = Directory(p.join(root.path, 'data'))
       ..createSync(recursive: true);
     final appDirectory = Directory(p.join(root.path, 'app'))
       ..createSync(recursive: true);
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final gateway = await LocalGateway.open(dataDirectory);
     final metadataGateway = LocalMetadataGateway(dataDirectory);
@@ -215,7 +215,7 @@ void main() {
     expect(puts.single.name, 'streamed.bin');
     expect(puts.single.parentId, isNull);
 
-    final restoredDb = OrbitDatabase.memory();
+    final restoredDb = CloudFilesDatabase.memory();
     addTearDown(restoredDb.close);
     await VaultService.restore(
       restoredDb,
@@ -251,9 +251,9 @@ void main() {
 
   test('importFile rejects a corrupt single-part upload and saves nothing',
       () async {
-    final root = Directory.systemTemp.createTempSync('orbit-import-bad-');
+    final root = Directory.systemTemp.createTempSync('cloudfiles-import-bad-');
     addTearDown(() => root.deleteSync(recursive: true));
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final local = await LocalGateway.open(root);
     final session = VaultSession.fromMasterKey(

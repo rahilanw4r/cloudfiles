@@ -12,8 +12,8 @@ import '../main.dart';
 import '../sharing/share_service.dart';
 import '../ui/components.dart';
 import '../ui/format.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 import '../vault/vault_service.dart';
 import 'archive_screen.dart';
@@ -51,7 +51,7 @@ void _toast(
   double bottomOffset = 0,
 }) {
   if (messenger == null || !messenger.mounted) return;
-  OrbitToast.showOn(
+  CloudFilesToast.showOn(
     messenger,
     message,
     actionLabel: actionLabel,
@@ -70,7 +70,7 @@ Future<String> locationForParent(
   final seen = <String>{};
   String? id = parentId;
   while (id != null && seen.add(id)) {
-    final node = await db.orbitNodeById(id);
+    final node = await db.cloudfilesNodeById(id);
     if (node == null) break;
     names.insert(0, node.name);
     id = node.parentId;
@@ -203,10 +203,10 @@ class _FileActionSheet extends StatelessWidget {
         child: SingleChildScrollView(
           key: const ValueKey('file-action-sheet'),
           padding: const EdgeInsets.fromLTRB(
-            OrbitSpacing.four,
-            OrbitSpacing.four,
-            OrbitSpacing.four,
-            OrbitSpacing.four,
+            CloudFilesSpacing.four,
+            CloudFilesSpacing.four,
+            CloudFilesSpacing.four,
+            CloudFilesSpacing.four,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -223,7 +223,7 @@ class _FileActionSheet extends StatelessWidget {
                       size: 52,
                       loadThumbnail: loadThumbnail,
                     ),
-                  const SizedBox(width: OrbitSpacing.three),
+                  const SizedBox(width: CloudFilesSpacing.three),
                   Expanded(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -241,26 +241,26 @@ class _FileActionSheet extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall
-                              ?.copyWith(color: OrbitColors.textSecondary),
+                              ?.copyWith(color: CloudFilesColors.textSecondary),
                         ),
                         Text(
                           location,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall
-                              ?.copyWith(color: OrbitColors.textSecondary),
+                              ?.copyWith(color: CloudFilesColors.textSecondary),
                         ),
                       ],
                     ),
                   ),
                 ],
               ),
-              const Divider(height: OrbitSpacing.four),
+              const Divider(height: CloudFilesSpacing.four),
               if (file)
                 _tile(
                   context,
                   key: ValueKey('action-open-with-${row.id}'),
-                  glyph: OrbitGlyph.openInNew,
+                  glyph: CloudFilesGlyph.openInNew,
                   label: l10n.actionOpenWith,
                   action: FileAction.openWith,
                 ),
@@ -268,14 +268,14 @@ class _FileActionSheet extends StatelessWidget {
                 _tile(
                   context,
                   key: ValueKey('action-share-${row.id}'),
-                  glyph: OrbitGlyph.share,
+                  glyph: CloudFilesGlyph.share,
                   label: l10n.actionShare,
                   action: FileAction.share,
                 ),
               _tile(
                 context,
                 key: ValueKey('action-favorite-${row.id}'),
-                glyph: OrbitGlyph.star,
+                glyph: CloudFilesGlyph.star,
                 label: favorite ? l10n.favoriteRemove : l10n.favoriteAdd,
                 action: FileAction.favorite,
                 filled: favorite,
@@ -284,28 +284,28 @@ class _FileActionSheet extends StatelessWidget {
                 _tile(
                   context,
                   key: ValueKey('menu-save-copy-${row.id}'),
-                  glyph: OrbitGlyph.download,
+                  glyph: CloudFilesGlyph.download,
                   label: l10n.librarySaveCopy,
                   action: FileAction.saveCopy,
                 ),
               _tile(
                 context,
                 key: ValueKey('menu-rename-${row.id}'),
-                glyph: OrbitGlyph.edit,
+                glyph: CloudFilesGlyph.edit,
                 label: l10n.actionRename,
                 action: FileAction.rename,
               ),
               _tile(
                 context,
                 key: ValueKey('menu-details-${row.id}'),
-                glyph: OrbitGlyph.info,
+                glyph: CloudFilesGlyph.info,
                 label: l10n.actionDetails,
                 action: FileAction.details,
               ),
               _tile(
                 context,
                 key: ValueKey('action-history-${row.id}'),
-                glyph: OrbitGlyph.history,
+                glyph: CloudFilesGlyph.history,
                 label: l10n.actionHistory,
                 action: FileAction.history,
               ),
@@ -313,21 +313,21 @@ class _FileActionSheet extends StatelessWidget {
                 _tile(
                   context,
                   key: ValueKey('action-archive-${row.id}'),
-                  glyph: OrbitGlyph.archive,
+                  glyph: CloudFilesGlyph.archive,
                   label: l10n.libraryBrowseArchive,
                   action: FileAction.archive,
                 ),
               _tile(
                 context,
                 key: ValueKey('action-hide-${row.id}'),
-                glyph: OrbitGlyph.visibilityOff,
+                glyph: CloudFilesGlyph.visibilityOff,
                 label: l10n.libraryHideFromLibrary,
                 action: FileAction.hide,
               ),
               _tile(
                 context,
                 key: ValueKey('menu-delete-${row.id}'),
-                glyph: OrbitGlyph.trash,
+                glyph: CloudFilesGlyph.trash,
                 label: l10n.actionDelete,
                 action: FileAction.delete,
                 danger: true,
@@ -342,18 +342,18 @@ class _FileActionSheet extends StatelessWidget {
   Widget _tile(
     BuildContext context, {
     required Key key,
-    required OrbitGlyph glyph,
+    required CloudFilesGlyph glyph,
     required String label,
     required FileAction action,
     bool danger = false,
     bool filled = false,
   }) {
-    final color = danger ? OrbitColors.danger : null;
+    final color = danger ? CloudFilesColors.danger : null;
     return ListTile(
       key: key,
       dense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: OrbitSpacing.two),
-      leading: OrbitIcon(glyph, size: 21, color: color, filled: filled),
+      contentPadding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.two),
+      leading: CloudFilesIcon(glyph, size: 21, color: color, filled: filled),
       title: Text(label, style: TextStyle(color: color)),
       onTap: () => Navigator.of(context).pop(action),
     );
@@ -464,14 +464,14 @@ class _BatchRenameDialogState extends State<_BatchRenameDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l10n.batchSelected(widget.count)),
-            const SizedBox(height: OrbitSpacing.three),
+            const SizedBox(height: CloudFilesSpacing.three),
             TextFormField(
               key: const ValueKey('batch-rename-prefix'),
               controller: _prefix,
               autofocus: true,
               decoration: InputDecoration(labelText: l10n.batchPrefixLabel),
             ),
-            const SizedBox(height: OrbitSpacing.two),
+            const SizedBox(height: CloudFilesSpacing.two),
             TextFormField(
               key: const ValueKey('batch-rename-suffix'),
               controller: _suffix,
@@ -613,32 +613,32 @@ class _DetailsSheet extends StatelessWidget {
     final folder = row.kind == NodeKind.folder.index;
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final rows = <(OrbitGlyph, String, String)>[
+    final rows = <(CloudFilesGlyph, String, String)>[
       (
-        folder ? OrbitGlyph.folder : OrbitGlyph.file,
+        folder ? CloudFilesGlyph.folder : CloudFilesGlyph.file,
         l10n.detailsType,
         folder ? l10n.commonFolder : _fileTypeLabel(row.name, l10n),
       ),
       (
-        OrbitGlyph.pieChart,
+        CloudFilesGlyph.pieChart,
         l10n.detailsSize,
         folder
             ? (itemCount == null ? '—' : l10n.itemsCount(itemCount!))
             : (size == null ? '—' : formatBytes(size!)),
       ),
-      (OrbitGlyph.folder, l10n.detailsLocation, location),
+      (CloudFilesGlyph.folder, l10n.detailsLocation, location),
       (
-        OrbitGlyph.add,
+        CloudFilesGlyph.add,
         l10n.detailsCreated,
         formatFullDate(row.createdPhysical, l10n: l10n),
       ),
       (
-        OrbitGlyph.recent,
+        CloudFilesGlyph.recent,
         l10n.detailsModified,
         formatFullDate(row.updatedPhysical, l10n: l10n),
       ),
       (
-        OrbitGlyph.lock,
+        CloudFilesGlyph.lock,
         l10n.detailsStored,
         l10n.detailsEncryptedBeforeStorage,
       ),
@@ -648,17 +648,17 @@ class _DetailsSheet extends StatelessWidget {
       child: SingleChildScrollView(
         key: const ValueKey('details-sheet'),
         padding: const EdgeInsets.fromLTRB(
-          OrbitSpacing.four,
+          CloudFilesSpacing.four,
           0,
-          OrbitSpacing.four,
-          OrbitSpacing.six,
+          CloudFilesSpacing.four,
+          CloudFilesSpacing.six,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l10n.actionDetails, style: theme.textTheme.titleLarge),
-            const SizedBox(height: OrbitSpacing.four),
+            const SizedBox(height: CloudFilesSpacing.four),
             Row(
               children: [
                 if (folder)
@@ -670,7 +670,7 @@ class _DetailsSheet extends StatelessWidget {
                     size: 48,
                     loadThumbnail: loadThumbnail,
                   ),
-                const SizedBox(width: OrbitSpacing.three),
+                const SizedBox(width: CloudFilesSpacing.three),
                 Expanded(
                   child: Text(
                     row.name,
@@ -681,17 +681,17 @@ class _DetailsSheet extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: OrbitSpacing.four),
+            const SizedBox(height: CloudFilesSpacing.four),
             Container(
               padding: const EdgeInsets.symmetric(
-                horizontal: OrbitSpacing.three,
-                vertical: OrbitSpacing.one,
+                horizontal: CloudFilesSpacing.three,
+                vertical: CloudFilesSpacing.one,
               ),
               decoration: BoxDecoration(
-                color: OrbitColors.surface,
-                borderRadius: BorderRadius.circular(OrbitRadii.large),
+                color: CloudFilesColors.surface,
+                borderRadius: BorderRadius.circular(CloudFilesRadii.large),
                 border: Border.all(
-                  color: OrbitColors.hairline.withOpacity(0.6),
+                  color: CloudFilesColors.hairline.withOpacity(0.6),
                 ),
               ),
               child: Column(
@@ -699,24 +699,24 @@ class _DetailsSheet extends StatelessWidget {
                   for (final entry in rows)
                     Padding(
                       padding: const EdgeInsets.symmetric(
-                        vertical: OrbitSpacing.two + 2,
+                        vertical: CloudFilesSpacing.two + 2,
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          OrbitIcon(
+                          CloudFilesIcon(
                             entry.$1,
                             size: 20,
-                            color: OrbitColors.accent,
+                            color: CloudFilesColors.accent,
                           ),
-                          const SizedBox(width: OrbitSpacing.three),
+                          const SizedBox(width: CloudFilesSpacing.three),
                           Text(
                             entry.$2,
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: OrbitColors.textSecondary,
+                              color: CloudFilesColors.textSecondary,
                             ),
                           ),
-                          const SizedBox(width: OrbitSpacing.four),
+                          const SizedBox(width: CloudFilesSpacing.four),
                           Expanded(
                             child: Text(
                               entry.$3,
@@ -800,7 +800,7 @@ Future<bool> confirmDeleteNodes(
 ) async {
   if (rows.isEmpty) return false;
   final l10n = context.l10n;
-  return OrbitConfirmDialog.show(
+  return CloudFilesConfirmDialog.show(
     context,
     key: const ValueKey('delete-confirm-dialog'),
     confirmKey: const ValueKey('delete-confirm'),
@@ -995,7 +995,7 @@ Future<bool> _confirmOutbound(
   required int count,
 }) async {
   final l10n = context.l10n;
-  return OrbitConfirmDialog.show(
+  return CloudFilesConfirmDialog.show(
     context,
     key: const ValueKey('outbound-dialog'),
     confirmKey: const ValueKey('outbound-confirm'),
@@ -1271,7 +1271,7 @@ class _NewFolderDialogState extends State<_NewFolderDialog> {
             onPressed: _busy ? null : () => Navigator.of(context).pop(false),
             child: Text(l10n.actionCancel),
           ),
-          OrbitBusyButton(
+          CloudFilesBusyButton(
             key: const ValueKey('new-folder-create'),
             busy: _busy,
             onPressed: _submit,

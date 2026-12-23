@@ -36,11 +36,11 @@ final Uint8List _masterKey =
 
 Future<void> main(List<String> args) async {
   final quick = args.contains('--quick') ||
-      Platform.environment['ORBIT_BENCH_QUICK'] == '1';
+      Platform.environment['CLOUDFILES_BENCH_QUICK'] == '1';
   final scale = _scaleArg(args);
   final driftNodes = scale ?? (quick ? 20000 : 200000);
   stdout.writeln(
-    '# orbit benchmark surface=$_surface mode=${quick ? 'quick' : 'default'}'
+    '# cloudfiles benchmark surface=$_surface mode=${quick ? 'quick' : 'default'}'
     ' drift_nodes=$driftNodes',
   );
   _benchCrypto(quick ? 4 << 20 : 64 << 20);
@@ -166,7 +166,7 @@ void _benchIndex(int nodeCount, int queryCount) {
     fanOut: 32,
     seed: 42,
   );
-  final index = OrbitIndex();
+  final index = CloudFilesIndex();
   for (final node in nodes) {
     index.addNode(node);
   }
@@ -227,8 +227,8 @@ Future<void> _benchRangeServer(int requestCount) async {
   final upload = await uploadFile(
     plaintext: plain,
     fileKey: _fileKey,
-    wrappingKey: deriveOrbitKey(_masterKey, 'filewrap'),
-    dedupSecret: deriveOrbitKey(_masterKey, 'dedup'),
+    wrappingKey: deriveCloudFilesKey(_masterKey, 'filewrap'),
+    dedupSecret: deriveCloudFilesKey(_masterKey, 'dedup'),
     blockSize: blockSize,
     partBlockCount: partBlockCount,
     uploadId: 'bench-stream',
@@ -366,13 +366,13 @@ Future<void> _benchDrift(int nodeCount, {required int fanOut}) async {
     );
     return;
   }
-  final dir = await Directory.systemTemp.createTemp('orbit-bench-drift');
+  final dir = await Directory.systemTemp.createTemp('cloudfiles-bench-drift');
   final file = File('${dir.path}/bench.sqlite');
   final keyHex = databaseKeyFor(_masterKey);
-  OrbitDatabase? db;
+  CloudFilesDatabase? db;
   DriftSeedResult? seed;
   try {
-    db = OrbitDatabase.at(file, databaseKeyHex: keyHex);
+    db = CloudFilesDatabase.at(file, databaseKeyHex: keyHex);
     seed = await seedDriftDatabase(
       db,
       nodeCount: nodeCount,
@@ -393,7 +393,7 @@ Future<void> _benchDrift(int nodeCount, {required int fanOut}) async {
     await db.close();
     db = null;
     final coldWatch = Stopwatch()..start();
-    final reopened = OrbitDatabase.at(file, databaseKeyHex: keyHex);
+    final reopened = CloudFilesDatabase.at(file, databaseKeyHex: keyHex);
     final coldRows = await reopened.childrenOf(benchRootId);
     coldWatch.stop();
     _metricDrift('drift_cold_open', <String, Object>{
@@ -417,7 +417,7 @@ Future<void> _benchDrift(int nodeCount, {required int fanOut}) async {
   );
 }
 
-Future<void> _benchDriftQueries(OrbitDatabase db, DriftSeedResult seed) async {
+Future<void> _benchDriftQueries(CloudFilesDatabase db, DriftSeedResult seed) async {
   final base = <String, Object>{
     'nodes': seed.inserted,
     'fanout': seed.fanOut,
@@ -537,7 +537,7 @@ Future<void> _benchDriftQueries(OrbitDatabase db, DriftSeedResult seed) async {
 }
 
 // The real DAO watch. Its first emission is the cost the Recent tab pays.
-Future<int> _recentLimit100(OrbitDatabase db) async {
+Future<int> _recentLimit100(CloudFilesDatabase db) async {
   final rows = await db.watchRecentFiles().first;
   return rows.length;
 }
@@ -545,7 +545,7 @@ Future<int> _recentLimit100(OrbitDatabase db) async {
 // Bench-only LIMIT/OFFSET form of the childrenOf ordering. The DAO has no
 // paging, so this measures the paged SQL shape, not an app scroll path.
 Future<int> _childrenPage100(
-  OrbitDatabase db,
+  CloudFilesDatabase db,
   String parentId,
   int offset,
 ) async {

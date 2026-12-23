@@ -39,7 +39,7 @@ import kotlin.math.roundToInt
  * fetches the range from Telegram. Keep the player's read timeout above the
  * gateway's 60 second download timeout so slow remote ranges do not fail early.
  */
-internal fun orbitStreamMediaSourceFactory(): DefaultMediaSourceFactory {
+internal fun cloudfilesStreamMediaSourceFactory(): DefaultMediaSourceFactory {
     val httpFactory = DefaultHttpDataSource.Factory()
         .setConnectTimeoutMs(15_000)
         .setReadTimeoutMs(120_000)
@@ -223,7 +223,7 @@ class CloudFilesMedia3Bridge(
                 .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
                 .build()
             val exo = ExoPlayer.Builder(appContext)
-                .setMediaSourceFactory(orbitStreamMediaSourceFactory())
+                .setMediaSourceFactory(cloudfilesStreamMediaSourceFactory())
                 .setAudioAttributes(attributes, true)
                 .setHandleAudioBecomingNoisy(true)
                 .build()

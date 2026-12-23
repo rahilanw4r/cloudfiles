@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/l10n.dart';
 import '../ui/format.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 import 'update_controller.dart';
 import 'update_service.dart';
@@ -215,10 +215,10 @@ class UpdateSheet extends ConsumerWidget {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              OrbitSpacing.four,
+              CloudFilesSpacing.four,
               0,
-              OrbitSpacing.four,
-              OrbitSpacing.four,
+              CloudFilesSpacing.four,
+              CloudFilesSpacing.four,
             ),
             child: Column(
               key: const ValueKey('update-sheet'),
@@ -237,11 +237,11 @@ class UpdateSheet extends ConsumerWidget {
                       key: const ValueKey('update-sheet-close'),
                       tooltip: l10n.actionClose,
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const OrbitIcon(OrbitGlyph.close, size: 21),
+                      icon: const CloudFilesIcon(CloudFilesGlyph.close, size: 21),
                     ),
                   ],
                 ),
-                const SizedBox(height: OrbitSpacing.two),
+                const SizedBox(height: CloudFilesSpacing.two),
                 if (release == null)
                   _NoReleaseBody(state: state, controller: controller)
                 else ...[
@@ -255,13 +255,13 @@ class UpdateSheet extends ConsumerWidget {
                             key: const ValueKey('update-versions'),
                             style: theme.textTheme.titleSmall,
                           ),
-                          const SizedBox(height: OrbitSpacing.four),
+                          const SizedBox(height: CloudFilesSpacing.four),
                           if (notesText.isNotEmpty) ...[
                             Text(
                               l10n.updateWhatsNew,
                               style: theme.textTheme.labelLarge,
                             ),
-                            const SizedBox(height: OrbitSpacing.two),
+                            const SizedBox(height: CloudFilesSpacing.two),
                             Text(
                               notesText,
                               key: const ValueKey('update-notes'),
@@ -269,13 +269,13 @@ class UpdateSheet extends ConsumerWidget {
                                 height: 1.48,
                               ),
                             ),
-                            const SizedBox(height: OrbitSpacing.four),
+                            const SizedBox(height: CloudFilesSpacing.four),
                           ],
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: OrbitSpacing.four),
+                  const SizedBox(height: CloudFilesSpacing.four),
                   _UpdateActions(state: state, controller: controller),
                 ],
               ],
@@ -294,7 +294,7 @@ class UpdateSheet extends ConsumerWidget {
     final current = state.currentVersion;
     if (current == null) return l10n.updateVersionOnly(release.version);
     return l10n.updateVersionFrom(
-      displayOrbitVersion(current),
+      displayCloudFilesVersion(current),
       release.version,
     );
   }
@@ -321,22 +321,22 @@ class _NoReleaseBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (state.phase == UpdatePhase.checking)
-          OrbitLoadingBlock(
+          CloudFilesLoadingBlock(
             label: message,
-            padding: const EdgeInsets.symmetric(vertical: OrbitSpacing.three),
+            padding: const EdgeInsets.symmetric(vertical: CloudFilesSpacing.three),
           )
         else
           Text(message, style: theme.textTheme.bodyMedium),
-        const SizedBox(height: OrbitSpacing.four),
+        const SizedBox(height: CloudFilesSpacing.four),
         if (state.phase == UpdatePhase.error)
-          OrbitBusyButton(
+          CloudFilesBusyButton(
             key: const ValueKey('update-retry'),
             busy: false,
             onPressed: () => controller.retry(),
             child: Text(l10n.actionRetry),
           )
         else if (state.phase != UpdatePhase.checking)
-          OrbitBusyButton(
+          CloudFilesBusyButton(
             key: const ValueKey('update-check'),
             busy: false,
             onPressed: () => controller.checkForUpdate(),
@@ -361,7 +361,7 @@ class _UpdateActions extends StatelessWidget {
       case UpdatePhase.idle:
       case UpdatePhase.checking:
       case UpdatePhase.upToDate:
-        return OrbitBusyButton(
+        return CloudFilesBusyButton(
           key: const ValueKey('update-check'),
           busy: state.phase == UpdatePhase.checking,
           onPressed: () => controller.checkForUpdate(),
@@ -383,8 +383,8 @@ class _UpdateActions extends StatelessWidget {
               l10n.updateReadyToInstall,
               style: theme.textTheme.bodyMedium,
             ),
-            const SizedBox(height: OrbitSpacing.three),
-            OrbitBusyButton(
+            const SizedBox(height: CloudFilesSpacing.three),
+            CloudFilesBusyButton(
               key: const ValueKey('update-install'),
               busy: false,
               onPressed: () => controller.installDownloaded(),
@@ -401,7 +401,7 @@ class _UpdateActions extends StatelessWidget {
               key: const ValueKey('update-permission-message'),
               style: theme.textTheme.bodyMedium,
             ),
-            const SizedBox(height: OrbitSpacing.three),
+            const SizedBox(height: CloudFilesSpacing.three),
             OutlinedButton(
               key: const ValueKey('update-permission-settings'),
               onPressed: () => controller.openPermissionSettings(),
@@ -413,11 +413,11 @@ class _UpdateActions extends StatelessWidget {
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            OrbitIcon(
-              OrbitGlyph.download,
-              color: OrbitColors.accent,
+            CloudFilesIcon(
+              CloudFilesGlyph.download,
+              color: CloudFilesColors.accent,
             ),
-            const SizedBox(width: OrbitSpacing.three),
+            const SizedBox(width: CloudFilesSpacing.three),
             Expanded(
               child: Text(
                 l10n.updateInstalling,
@@ -435,10 +435,10 @@ class _UpdateActions extends StatelessWidget {
               state.error ?? l10n.updateErrorFallback,
               key: const ValueKey('update-error'),
               style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: OrbitColors.danger),
+                  ?.copyWith(color: CloudFilesColors.danger),
             ),
-            const SizedBox(height: OrbitSpacing.three),
-            OrbitBusyButton(
+            const SizedBox(height: CloudFilesSpacing.three),
+            CloudFilesBusyButton(
               key: const ValueKey('update-retry'),
               busy: false,
               onPressed: () => controller.retry(),
@@ -457,7 +457,7 @@ class _AvailableActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OrbitBusyButton(
+    return CloudFilesBusyButton(
       key: const ValueKey('update-download'),
       busy: false,
       onPressed: () => controller.startUpdate(),
@@ -492,14 +492,14 @@ class _DownloadProgress extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(OrbitRadii.full),
+          borderRadius: BorderRadius.circular(CloudFilesRadii.full),
           child: LinearProgressIndicator(
             key: const ValueKey('update-progress'),
             value: progress ?? 0,
             minHeight: 5,
           ),
         ),
-        const SizedBox(height: OrbitSpacing.two),
+        const SizedBox(height: CloudFilesSpacing.two),
         Text(
           label,
           key: const ValueKey('update-progress-label'),

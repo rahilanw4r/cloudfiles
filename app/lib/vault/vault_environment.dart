@@ -69,7 +69,7 @@ class VaultEnvironment {
 
   final VaultSession session;
   final Directory root;
-  final OrbitDatabase db;
+  final CloudFilesDatabase db;
   final TelegramGateway gateway;
   final MetadataGateway metadata;
 
@@ -95,11 +95,11 @@ class VaultEnvironment {
     VaultOpenIntent intent = VaultOpenIntent.reopen,
   }) async {
     final root = Directory(
-      p.join(support.path, 'orbit', session.vaultId),
+      p.join(support.path, 'cloudfiles', session.vaultId),
     );
     await root.create(recursive: true);
-    final db = OrbitDatabase.at(
-      File(p.join(root.path, 'orbit.sqlite')),
+    final db = CloudFilesDatabase.at(
+      File(p.join(root.path, 'cloudfiles.sqlite')),
       databaseKeyHex: databaseKeyFor(session.masterKey),
     );
     TelegramGatewayBundle? bundle;
@@ -196,7 +196,7 @@ class VaultEnvironment {
   /// authenticates the parity chat against this vault and primary channel.
   /// The optional mode never blocks opening the vault.
   static Future<TelegramGateway?> _resolveParityGateway({
-    required OrbitDatabase db,
+    required CloudFilesDatabase db,
     required VaultSession session,
     required TelegramCredentialStore store,
     required String primaryChatId,
@@ -322,7 +322,7 @@ class VaultEnvironment {
     required TelegramGatewayBundle bundle,
     required VaultSession session,
     required TelegramCredentialStore store,
-    required OrbitDatabase db,
+    required CloudFilesDatabase db,
     required String? storedChatId,
     required VaultOpenIntent intent,
   }) async {

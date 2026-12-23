@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cloudfiles/library/selection_bar.dart';
-import 'package:cloudfiles/ui/orbit_icons.dart';
+import 'package:cloudfiles/ui/cloudfiles_icons.dart';
 import 'package:cloudfiles/ui/theme.dart';
 
 void main() {
@@ -18,7 +18,7 @@ void main() {
       SelectionAction(
         key: const ValueKey('action-move'),
         icon: Icons.drive_file_move_outlined,
-        glyph: OrbitGlyph.folder,
+        glyph: CloudFilesGlyph.folder,
         label: 'Move',
         onTap: () => taps.add('move'),
       ),
@@ -31,21 +31,21 @@ void main() {
       SelectionAction(
         key: const ValueKey('action-rename'),
         icon: Icons.edit_outlined,
-        glyph: OrbitGlyph.edit,
+        glyph: CloudFilesGlyph.edit,
         label: 'Rename',
         onTap: () => taps.add('rename'),
       ),
       SelectionAction(
         key: const ValueKey('action-share'),
         icon: Icons.ios_share_rounded,
-        glyph: OrbitGlyph.share,
+        glyph: CloudFilesGlyph.share,
         label: 'Share',
         onTap: () => taps.add('share'),
       ),
       SelectionAction(
         key: const ValueKey('action-favorite'),
         icon: Icons.star_border_rounded,
-        glyph: OrbitGlyph.heart,
+        glyph: CloudFilesGlyph.heart,
         label: 'Favorite',
         onTap: () => taps.add('favorite'),
       ),
@@ -64,7 +64,7 @@ void main() {
       SelectionAction(
         key: const ValueKey('action-delete'),
         icon: Icons.delete_outline,
-        glyph: OrbitGlyph.trash,
+        glyph: CloudFilesGlyph.trash,
         label: 'Delete',
         danger: true,
         onTap: () => taps.add('delete'),
@@ -72,7 +72,7 @@ void main() {
     ];
     await tester.pumpWidget(
       MaterialApp(
-        theme: orbitTheme(),
+        theme: cloudfilesTheme(),
         home: Scaffold(
           body: const SizedBox.expand(),
           bottomNavigationBar: FileSelectionBar(actions: actions),
@@ -88,7 +88,7 @@ void main() {
     expect(rect.top, greaterThanOrEqualTo(0));
     expect(rect.right, lessThanOrEqualTo(320));
     expect(rect.bottom, lessThanOrEqualTo(640));
-    expect(find.byType(OrbitIcon), findsNWidgets(5));
+    expect(find.byType(CloudFilesIcon), findsNWidgets(5));
 
     await tester.tap(find.byKey(const ValueKey('action-delete')));
     expect(taps, ['delete']);
@@ -103,7 +103,7 @@ void main() {
     var taps = 0;
     await tester.pumpWidget(
       MaterialApp(
-        theme: orbitTheme(),
+        theme: cloudfilesTheme(),
         home: Scaffold(
           body: const SizedBox.expand(),
           bottomNavigationBar: FileSelectionBar(
@@ -112,7 +112,7 @@ void main() {
               SelectionAction(
                 key: const ValueKey('action-rename'),
                 icon: Icons.edit_outlined,
-                glyph: OrbitGlyph.edit,
+                glyph: CloudFilesGlyph.edit,
                 label: 'Rename',
                 onTap: () => taps++,
               ),
@@ -129,7 +129,7 @@ void main() {
     );
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.byType(OrbitIcon), findsNothing);
+    expect(find.byType(CloudFilesIcon), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('action-rename')));
     await tester.tap(find.byKey(const ValueKey('action-share')));

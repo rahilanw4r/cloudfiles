@@ -26,14 +26,14 @@ int _socketFdCount() {
 
 void main() {
   test('failed openMediaStream setup stops its loopback server', () async {
-    final root = Directory.systemTemp.createTempSync('orbit-media-leak-');
+    final root = Directory.systemTemp.createTempSync('cloudfiles-media-leak-');
     addTearDown(() {
       if (root.existsSync()) root.deleteSync(recursive: true);
     });
     final appDirectory = Directory(p.join(root.path, 'app'))
       ..createSync(recursive: true);
     final gateway = await LocalGateway.open(root);
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final session = VaultSession.fromMasterKey(
       Uint8List.fromList(List<int>.generate(32, (i) => i + 1)),

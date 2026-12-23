@@ -49,12 +49,12 @@ UpdateHttpResponse jsonResponse(Map<String, dynamic> json) {
 
 Map<String, dynamic> releaseJson({
   String tag = 'v0.19.0',
-  String name = 'Orbit 0.19.0',
-  String body = '# Orbit 0.19.0\n\n- Faster sync',
+  String name = 'CloudFiles 0.19.0',
+  String body = '# CloudFiles 0.19.0\n\n- Faster sync',
   String digest =
       'sha256:0000000000000000000000000000000000000000000000000000000000000000',
   String downloadUrl =
-      'https://github.com/rahilanw4r/cloudfiles/releases/download/v0.19.0/Orbit.apk',
+      'https://github.com/rahilanw4r/cloudfiles/releases/download/v0.19.0/CloudFiles.apk',
   List<Map<String, dynamic>>? assets,
 }) {
   return {
@@ -64,7 +64,7 @@ Map<String, dynamic> releaseJson({
     'assets': assets ??
         [
           {
-            'name': 'Orbit.apk',
+            'name': 'CloudFiles.apk',
             'browser_download_url': downloadUrl,
             'size': 4,
             'digest': digest,
@@ -75,16 +75,16 @@ Map<String, dynamic> releaseJson({
 
 UpdateRelease makeRelease({
   String version = '0.19.0',
-  String body = '# Orbit 0.19.0\n\n- Faster sync',
+  String body = '# CloudFiles 0.19.0\n\n- Faster sync',
 }) {
   return UpdateRelease(
     version: version,
     tagName: 'v$version',
-    name: 'Orbit $version',
+    name: 'CloudFiles $version',
     body: body,
-    assetName: 'Orbit.apk',
+    assetName: 'CloudFiles.apk',
     downloadUrl: Uri.parse(
-      'https://github.com/rahilanw4r/cloudfiles/releases/download/v$version/Orbit.apk',
+      'https://github.com/rahilanw4r/cloudfiles/releases/download/v$version/CloudFiles.apk',
     ),
     expectedSha256: 'a' * 64,
     assetSize: 100,
@@ -110,8 +110,8 @@ class FakeUpdateService extends UpdateService {
   bool allowed;
   String? _filePath;
   String get filePath => _filePath ??= p.join(
-        Directory.systemTemp.createTempSync('orbit-update-fake-').path,
-        'Orbit-0.19.0.apk',
+        Directory.systemTemp.createTempSync('cloudfiles-update-fake-').path,
+        'CloudFiles-0.19.0.apk',
       );
   int checkCalls = 0;
   int downloadCalls = 0;
@@ -170,25 +170,25 @@ void main() {
 
   group('version parsing and comparison', () {
     test('accepts v prefix and ignores build metadata', () {
-      final older = OrbitVersion.parse('0.18.0')!;
-      final newer = OrbitVersion.parse('v0.19.0')!;
+      final older = CloudFilesVersion.parse('0.18.0')!;
+      final newer = CloudFilesVersion.parse('v0.19.0')!;
       expect(newer > older, isTrue);
       expect(older.compareTo(newer), lessThan(0));
       expect(
-        OrbitVersion.parse('0.19.0+abc123'),
-        equals(OrbitVersion.parse('v0.19.0')),
+        CloudFilesVersion.parse('0.19.0+abc123'),
+        equals(CloudFilesVersion.parse('v0.19.0')),
       );
       expect(
-        OrbitVersion.parse('0.19.0-beta')!
-            .compareTo(OrbitVersion.parse('0.19.0')!),
+        CloudFilesVersion.parse('0.19.0-beta')!
+            .compareTo(CloudFilesVersion.parse('0.19.0')!),
         lessThan(0),
       );
-      expect(OrbitVersion.parse('nightly'), isNull);
-      expect(OrbitVersion.parse('1.2'), isNull);
+      expect(CloudFilesVersion.parse('nightly'), isNull);
+      expect(CloudFilesVersion.parse('1.2'), isNull);
     });
 
     test('rejects unsafe pre-release strings', () {
-      expect(OrbitVersion.parse('0.19.0-rc.1')?.canonical, '0.19.0-rc.1');
+      expect(CloudFilesVersion.parse('0.19.0-rc.1')?.canonical, '0.19.0-rc.1');
       for (final value in [
         '0.19.0-../escape',
         '0.19.0-..',
@@ -198,7 +198,7 @@ void main() {
         '0.19.0-a..b',
         '0.19.0-${'a' * 65}',
       ]) {
-        expect(OrbitVersion.parse(value), isNull, reason: value);
+        expect(CloudFilesVersion.parse(value), isNull, reason: value);
       }
     });
   });
@@ -217,21 +217,21 @@ void main() {
       expect(release!.version, '0.19.0');
       expect(release.tagName, 'v0.19.0');
       expect(release.expectedSha256, digest.toLowerCase());
-      expect(release.assetName, 'Orbit.apk');
+      expect(release.assetName, 'CloudFiles.apk');
       expect(client.requests.single.toString(), updateLatestReleaseUrl);
       expect(
         client.requestHeaders.single['Accept'],
         'application/vnd.github+json',
       );
-      expect(client.requestHeaders.single['User-Agent'], 'Orbit');
+      expect(client.requestHeaders.single['User-Agent'], 'CloudFiles');
     });
 
-    test('falls back to body sha256 and selects Orbit.apk', () async {
+    test('falls back to body sha256 and selects CloudFiles.apk', () async {
       final digest = 'b' * 64;
       final client = FakeHttpClient(
         (uri, headers) async => jsonResponse(
           releaseJson(
-            body: '# Orbit 0.19.0\n\nSHA-256 of `Orbit.apk`. `$digest`',
+            body: '# CloudFiles 0.19.0\n\nSHA-256 of `CloudFiles.apk`. `$digest`',
             assets: [
               {
                 'name': 'Other.apk',
@@ -240,9 +240,9 @@ void main() {
                 'size': 10,
               },
               {
-                'name': 'Orbit.apk',
+                'name': 'CloudFiles.apk',
                 'browser_download_url':
-                    'https://github.com/rahilanw4r/cloudfiles/releases/download/v0.19.0/Orbit.apk',
+                    'https://github.com/rahilanw4r/cloudfiles/releases/download/v0.19.0/CloudFiles.apk',
                 'size': 20,
               },
             ],
@@ -252,10 +252,10 @@ void main() {
       final release =
           await UpdateService(httpClient: client).checkForUpdate('0.18.0');
       expect(release!.expectedSha256, digest);
-      expect(release.assetName, 'Orbit.apk');
+      expect(release.assetName, 'CloudFiles.apk');
       expect(
         release.downloadUrl.toString(),
-        'https://github.com/rahilanw4r/cloudfiles/releases/download/v0.19.0/Orbit.apk',
+        'https://github.com/rahilanw4r/cloudfiles/releases/download/v0.19.0/CloudFiles.apk',
       );
     });
 
@@ -299,9 +299,9 @@ void main() {
       );
 
       for (final url in [
-        'http://github.com/SachinD6/orbit/releases/download/v0.19.0/Orbit.apk',
-        'https://example.test/Orbit.apk',
-        'https://github.com.evil.test/Orbit.apk',
+        'http://github.com/rahilanw4r/cloudfiles/releases/download/v0.19.0/CloudFiles.apk',
+        'https://example.test/CloudFiles.apk',
+        'https://github.com.evil.test/CloudFiles.apk',
       ]) {
         final badHost = FakeHttpClient(
           (uri, headers) async => jsonResponse(releaseJson(downloadUrl: url)),
@@ -401,9 +401,9 @@ void main() {
         (uri, headers) async => throw StateError('unexpected request'),
       );
       for (final url in const [
-        'http://api.github.com/repos/SachinD6/orbit/releases/latest',
+        'http://api.github.com/repos/rahilanw4r/cloudfiles/releases/latest',
         'https://evil.example/releases/latest',
-        'https://user:pass@api.github.com/repos/SachinD6/orbit/releases/latest',
+        'https://user:pass@api.github.com/repos/rahilanw4r/cloudfiles/releases/latest',
         'not a valid uri :::',
       ]) {
         await expectLater(
@@ -422,12 +422,12 @@ void main() {
       final mismatchClient = FakeHttpClient(
         (uri, headers) async => jsonResponse(
           releaseJson(
-            body: 'SHA-256 of `Orbit.apk`: `$otherDigest`',
+            body: 'SHA-256 of `CloudFiles.apk`: `$otherDigest`',
             assets: [
               {
-                'name': 'Orbit-arm64.apk',
+                'name': 'CloudFiles-arm64.apk',
                 'browser_download_url':
-                    'https://github.com/rahilanw4r/cloudfiles/releases/download/v0.19.0/Orbit-arm64.apk',
+                    'https://github.com/rahilanw4r/cloudfiles/releases/download/v0.19.0/CloudFiles-arm64.apk',
                 'size': 10,
               },
             ],
@@ -443,12 +443,12 @@ void main() {
         (uri, headers) async => jsonResponse(
           releaseJson(
             body:
-                'SHA-256 of `Orbit.apk`: `$otherDigest`\nSHA-256 of `Orbit-arm64.apk`: `$selectedDigest`',
+                'SHA-256 of `CloudFiles.apk`: `$otherDigest`\nSHA-256 of `CloudFiles-arm64.apk`: `$selectedDigest`',
             assets: [
               {
-                'name': 'Orbit-arm64.apk',
+                'name': 'CloudFiles-arm64.apk',
                 'browser_download_url':
-                    'https://github.com/rahilanw4r/cloudfiles/releases/download/v0.19.0/Orbit-arm64.apk',
+                    'https://github.com/rahilanw4r/cloudfiles/releases/download/v0.19.0/CloudFiles-arm64.apk',
                 'size': 10,
               },
             ],
@@ -457,7 +457,7 @@ void main() {
       );
       final release = await UpdateService(httpClient: matchingClient)
           .checkForUpdate('0.18.0');
-      expect(release!.assetName, 'Orbit-arm64.apk');
+      expect(release!.assetName, 'CloudFiles-arm64.apk');
       expect(release.expectedSha256, selectedDigest);
     });
   });
@@ -470,15 +470,15 @@ void main() {
       bool omitSha = false,
       String? expectedSha256,
       String downloadUrl =
-          'https://github.com/rahilanw4r/cloudfiles/releases/download/v0.19.0/Orbit.apk',
+          'https://github.com/rahilanw4r/cloudfiles/releases/download/v0.19.0/CloudFiles.apk',
       int? assetSize = 100,
     }) {
       return UpdateRelease(
         version: version,
         tagName: 'v$version',
-        name: 'Orbit $version',
+        name: 'CloudFiles $version',
         body: '',
-        assetName: 'Orbit.apk',
+        assetName: 'CloudFiles.apk',
         downloadUrl: Uri.parse(downloadUrl),
         expectedSha256: omitSha ? null : (expectedSha256 ?? 'a' * 64),
         assetSize: assetSize,
@@ -486,7 +486,7 @@ void main() {
     }
 
     setUp(() {
-      temp = Directory.systemTemp.createTempSync('orbit-update-test-');
+      temp = Directory.systemTemp.createTempSync('cloudfiles-update-test-');
     });
 
     tearDown(() {
@@ -528,7 +528,7 @@ void main() {
 
       expect(
         file.path,
-        p.join(temp.path, 'updates', 'Orbit-0.19.0.apk'),
+        p.join(temp.path, 'updates', 'CloudFiles-0.19.0.apk'),
       );
       expect(await file.readAsBytes(), bytes);
       expect(received, [40000, 80000, bytes.length]);
@@ -560,7 +560,7 @@ void main() {
         service.download(release),
         throwsA(isA<UpdateException>()),
       );
-      final target = File(p.join(temp.path, 'updates', 'Orbit-0.19.0.apk'));
+      final target = File(p.join(temp.path, 'updates', 'CloudFiles-0.19.0.apk'));
       expect(target.existsSync(), isFalse);
       expect(File('${target.path}.part').existsSync(), isFalse);
     });
@@ -579,13 +579,13 @@ void main() {
         buildRelease(expectedSha256: 'not-a-sha'),
         buildRelease(
           downloadUrl:
-              'http://github.com/SachinD6/orbit/releases/download/v0.19.0/Orbit.apk',
+              'http://github.com/rahilanw4r/cloudfiles/releases/download/v0.19.0/CloudFiles.apk',
         ),
         buildRelease(
-          downloadUrl: 'https://example.test/Orbit.apk',
+          downloadUrl: 'https://example.test/CloudFiles.apk',
         ),
         buildRelease(
-          downloadUrl: 'https://github.com.evil.test/Orbit.apk',
+          downloadUrl: 'https://github.com.evil.test/CloudFiles.apk',
         ),
         buildRelease(version: '0.19.0-../escape'),
         buildRelease(version: '0.19.0-..'),
@@ -607,7 +607,7 @@ void main() {
     test('rejects oversized, mismatched, and timed out downloads', () async {
       final bytes = List<int>.generate(100, (i) => i % 97);
       final digest = sha256.convert(bytes).toString();
-      final target = File(p.join(temp.path, 'updates', 'Orbit-0.19.0.apk'));
+      final target = File(p.join(temp.path, 'updates', 'CloudFiles-0.19.0.apk'));
 
       final metadataClient = FakeHttpClient(
         (uri, headers) async => throw StateError('unexpected request'),
@@ -730,7 +730,7 @@ void main() {
       });
       final received = await HttpOverrides.runWithHttpOverrides(() async {
         final response = await const IoUpdateHttpClient().get(
-          Uri.parse('http://127.0.0.1:${server.port}/Orbit.apk'),
+          Uri.parse('http://127.0.0.1:${server.port}/CloudFiles.apk'),
         );
         try {
           expect(response.statusCode, 200);
@@ -754,14 +754,14 @@ void main() {
         request.response.statusCode = 302;
         request.response.headers.set(
           HttpHeaders.locationHeader,
-          'https://evil.example/Orbit.apk',
+          'https://evil.example/CloudFiles.apk',
         );
         await request.response.close();
       });
       await expectLater(
         HttpOverrides.runWithHttpOverrides(
           () => const IoUpdateHttpClient().get(
-            Uri.parse('http://127.0.0.1:${server.port}/Orbit.apk'),
+            Uri.parse('http://127.0.0.1:${server.port}/CloudFiles.apk'),
           ),
           _RealHttpOverrides(),
         ),
@@ -1031,18 +1031,18 @@ void main() {
 
     test('release notes strip light markdown and keep text', () {
       final plain = plainReleaseNotes(
-        '# Orbit 0.19.0\n\n- **Faster** `sync` [docs](https://x.test)',
+        '# CloudFiles 0.19.0\n\n- **Faster** `sync` [docs](https://x.test)',
       );
-      expect(plain, contains('Orbit 0.19.0'));
+      expect(plain, contains('CloudFiles 0.19.0'));
       expect(plain, contains('Faster sync docs'));
       expect(plain, isNot(contains('**')));
     });
 
     test('friendly notes hide verification, hashes, tests, and code lines', () {
       final notes = friendlyReleaseNotes('''
-# Orbit 0.29.3
+# CloudFiles 0.29.3
 
-Orbit 0.29.3 makes first-run onboarding simpler.
+CloudFiles 0.29.3 makes first-run onboarding simpler.
 
 ## What changed
 
@@ -1055,15 +1055,15 @@ Orbit 0.29.3 makes first-run onboarding simpler.
 ## Verification
 
 - Release APK: 55,733,071 bytes, versionCode 37, arm64-v8a.
-- SHA-256 of `Orbit.apk`: a1a36e1aeb8ce9170142401d7489b54151d03f48c301cd54a4b39590d98176c9
+- SHA-256 of `CloudFiles.apk`: a1a36e1aeb8ce9170142401d7489b54151d03f48c301cd54a4b39590d98176c9
 - Full app suite: 847 tests pass, 2 skipped by design.
 ''');
       expect(notes, contains('Simpler onboarding'));
       expect(
         notes,
-        contains('Orbit 0.29.3 makes first-run onboarding simpler.'),
+        contains('CloudFiles 0.29.3 makes first-run onboarding simpler.'),
       );
-      expect(notes, isNot(contains('# Orbit 0.29.3')));
+      expect(notes, isNot(contains('# CloudFiles 0.29.3')));
       expect(
         notes,
         contains('• Sign in with Telegram is now the primary action.'),
@@ -1089,7 +1089,7 @@ Orbit 0.29.3 makes first-run onboarding simpler.
       await tester.pumpAndSettle();
       expect(service.checkCalls, 1);
       expect(find.byKey(const ValueKey('update-banner')), findsOneWidget);
-      expect(find.text('Orbit 0.19.0 is available'), findsOneWidget);
+      expect(find.text('CloudFiles 0.19.0 is available'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('update-dismiss')));
       await tester.pumpAndSettle();
@@ -1119,7 +1119,7 @@ Orbit 0.29.3 makes first-run onboarding simpler.
         (tester) async {
       final service = FakeUpdateService(
         release: makeRelease(
-          body: '# Orbit 0.19.0\n\n- **Faster** sync',
+          body: '# CloudFiles 0.19.0\n\n- **Faster** sync',
         ),
       );
       await startUi(
@@ -1178,13 +1178,13 @@ Orbit 0.29.3 makes first-run onboarding simpler.
       final service = FakeUpdateService(
         release: makeRelease(
           body: '''
-# Orbit 0.19.0
+# CloudFiles 0.19.0
 
 - **Faster** sync and a calmer viewer.
 
 ## Verification
 
-- SHA-256 of `Orbit.apk`: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+- SHA-256 of `CloudFiles.apk`: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 - Full app suite: 900 tests pass, 2 skipped.
 ''',
         ),
@@ -1206,7 +1206,7 @@ Orbit 0.29.3 makes first-run onboarding simpler.
 
       final technicalOnly = FakeUpdateService(
         release: makeRelease(
-          body: '## Verification\n\n- SHA-256 of Orbit.apk: ${'a' * 64}',
+          body: '## Verification\n\n- SHA-256 of CloudFiles.apk: ${'a' * 64}',
         ),
       );
       await startUi(

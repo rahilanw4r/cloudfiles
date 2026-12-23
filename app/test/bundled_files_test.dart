@@ -68,7 +68,7 @@ class _Harness {
   final Directory appDirectory;
   final Directory dataDirectory;
   final Directory stagingRoot;
-  final OrbitDatabase db;
+  final CloudFilesDatabase db;
   final LocalGateway gateway;
   final VaultSession session;
   final VaultService vault;
@@ -96,14 +96,14 @@ class _Harness {
 }
 
 Future<_Harness> _openHarness() async {
-  final root = Directory.systemTemp.createTempSync('orbit-bundle-');
+  final root = Directory.systemTemp.createTempSync('cloudfiles-bundle-');
   addTearDown(() => root.deleteSync(recursive: true));
   final appDirectory = Directory(p.join(root.path, 'app'))
     ..createSync(recursive: true);
   final dataDirectory = Directory(p.join(root.path, 'data'))
     ..createSync(recursive: true);
   final gateway = await LocalGateway.open(dataDirectory);
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   final session = VaultSession.fromMasterKey(
     Uint8List.fromList(List<int>.generate(32, (i) => i + 1)),
@@ -148,7 +148,7 @@ File _writeSource(_Harness harness, String name, List<int> bytes) {
   return file;
 }
 
-Future<void> _waitAllComplete(OrbitDatabase db, List<String> ids) async {
+Future<void> _waitAllComplete(CloudFilesDatabase db, List<String> ids) async {
   await db.watchJobs().firstWhere(
         (rows) => ids.every(
           (id) => rows.any(
@@ -252,7 +252,7 @@ void main() {
     await _waitAllComplete(harness.db, jobIds);
 
     // Fresh install. Same phrase, same data folder, empty database.
-    final freshDb = OrbitDatabase.memory();
+    final freshDb = CloudFilesDatabase.memory();
     addTearDown(freshDb.close);
     await VaultService.restore(
       freshDb,

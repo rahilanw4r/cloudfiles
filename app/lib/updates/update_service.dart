@@ -42,8 +42,8 @@ class UpdateException implements Exception {
 }
 
 /// Semver value with build metadata ignored and pre-release precedence.
-class OrbitVersion implements Comparable<OrbitVersion> {
-  const OrbitVersion(this.major, this.minor, this.patch,
+class CloudFilesVersion implements Comparable<CloudFilesVersion> {
+  const CloudFilesVersion(this.major, this.minor, this.patch,
       [this.preRelease = '']);
 
   final int major;
@@ -55,7 +55,7 @@ class OrbitVersion implements Comparable<OrbitVersion> {
   static final RegExp _preReleasePattern =
       RegExp(r'^[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*$');
 
-  static OrbitVersion? parse(String input) {
+  static CloudFilesVersion? parse(String input) {
     var value = input.trim();
     if (value.startsWith('v') || value.startsWith('V')) {
       value = value.substring(1);
@@ -78,14 +78,14 @@ class OrbitVersion implements Comparable<OrbitVersion> {
     final minor = int.tryParse(match.group(2)!);
     final patch = int.tryParse(match.group(3)!);
     if (major == null || minor == null || patch == null) return null;
-    return OrbitVersion(major, minor, patch, preRelease);
+    return CloudFilesVersion(major, minor, patch, preRelease);
   }
 
   String get canonical =>
       '$major.$minor.$patch${preRelease.isEmpty ? '' : '-$preRelease'}';
 
   @override
-  int compareTo(OrbitVersion other) {
+  int compareTo(CloudFilesVersion other) {
     if (major != other.major) return major.compareTo(other.major);
     if (minor != other.minor) return minor.compareTo(other.minor);
     if (patch != other.patch) return patch.compareTo(other.patch);
@@ -115,11 +115,11 @@ class OrbitVersion implements Comparable<OrbitVersion> {
     return left.length.compareTo(right.length);
   }
 
-  bool operator >(OrbitVersion other) => compareTo(other) > 0;
+  bool operator >(CloudFilesVersion other) => compareTo(other) > 0;
 
   @override
   bool operator ==(Object other) =>
-      other is OrbitVersion && compareTo(other) == 0;
+      other is CloudFilesVersion && compareTo(other) == 0;
 
   @override
   int get hashCode => Object.hash(major, minor, patch, preRelease);
@@ -164,7 +164,7 @@ class UpdateRelease {
     }
     Map<String, dynamic>? asset;
     for (final candidate in assets) {
-      if (_string(candidate['name']) == 'Orbit.apk') {
+      if (_string(candidate['name']) == 'CloudFiles.apk') {
         asset = candidate;
         break;
       }
@@ -209,14 +209,14 @@ class UpdateRelease {
 
   static String _string(Object? value) => value is String ? value.trim() : '';
 
-  static OrbitVersion? _versionFrom(String text) {
+  static CloudFilesVersion? _versionFrom(String text) {
     if (text.isEmpty) return null;
-    final direct = OrbitVersion.parse(text);
+    final direct = CloudFilesVersion.parse(text);
     if (direct != null) return direct;
     final match = RegExp(
       r'[vV]?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)',
     ).firstMatch(text);
-    return match == null ? null : OrbitVersion.parse(match.group(1)!);
+    return match == null ? null : CloudFilesVersion.parse(match.group(1)!);
   }
 
   static String? _shaFromDigest(Object? raw) {
@@ -232,7 +232,7 @@ class UpdateRelease {
     final trimmedName = assetName?.trim();
     final target = (trimmedName != null && trimmedName.isNotEmpty)
         ? RegExp.escape(trimmedName)
-        : r'Orbit\.apk';
+        : r'CloudFiles\.apk';
     final match = RegExp(
       'SHA-256 of\\s+`$target`\\s*[:.]?\\s*`?([0-9a-fA-F]{64})`?',
       caseSensitive: false,
@@ -404,7 +404,7 @@ class UpdateService {
   }
 
   Future<UpdateRelease?> checkForUpdate(String currentVersion) async {
-    final current = OrbitVersion.parse(currentVersion);
+    final current = CloudFilesVersion.parse(currentVersion);
     if (current == null) {
       throw const UpdateException('Current app version is not valid.');
     }
@@ -433,7 +433,7 @@ class UpdateService {
         throw const UpdateException('Release response is not valid.');
       }
       final release = UpdateRelease.parse(Map<String, dynamic>.from(decoded));
-      final releaseVersion = OrbitVersion.parse(release.version);
+      final releaseVersion = CloudFilesVersion.parse(release.version);
       if (releaseVersion == null) {
         throw const UpdateException('Release version could not be read.');
       }
@@ -470,7 +470,7 @@ class UpdateService {
     if (!_isAllowedUpdateUri(release.downloadUrl)) {
       throw const UpdateException('Update download link is not allowed.');
     }
-    final version = OrbitVersion.parse(release.version);
+    final version = CloudFilesVersion.parse(release.version);
     if (version == null) {
       throw const UpdateException('Update version is not valid.');
     }
@@ -482,7 +482,7 @@ class UpdateService {
     final directory = Directory(p.join(root.path, 'updates'));
     await directory.create(recursive: true);
     final target =
-        File(p.join(directory.path, 'Orbit-${version.canonical}.apk'));
+        File(p.join(directory.path, 'CloudFiles-${version.canonical}.apk'));
     if (!p.isWithin(
       p.canonicalize(directory.path),
       p.canonicalize(target.path),

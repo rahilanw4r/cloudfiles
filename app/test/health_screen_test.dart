@@ -19,8 +19,8 @@ HybridClock _clock() => const HybridClock(
       deviceId: 'health-ui',
     );
 
-Future<(OrbitDatabase, VaultSession, FakeGateway, UploadResult)> _seed() async {
-  final db = OrbitDatabase.memory();
+Future<(CloudFilesDatabase, VaultSession, FakeGateway, UploadResult)> _seed() async {
+  final db = CloudFilesDatabase.memory();
   final session = VaultSession.fromMasterKey(
     List<int>.generate(32, (index) => 100 - index),
   );
@@ -41,7 +41,7 @@ Future<(OrbitDatabase, VaultSession, FakeGateway, UploadResult)> _seed() async {
     clockFactory: _clock,
   );
   await db.saveNode(
-    OrbitNode(
+    CloudFilesNode(
       id: 'node-health-ui',
       parentId: null,
       name: 'health.bin',
@@ -94,7 +94,7 @@ class _MissingGateway implements TelegramGateway {
 
 Future<void> _pump(
   WidgetTester tester, {
-  required OrbitDatabase db,
+  required CloudFilesDatabase db,
   required VaultSession session,
   required TelegramGateway gateway,
 }) async {
@@ -108,7 +108,7 @@ Future<void> _pump(
         telegramGatewayProvider.overrideWithValue(gateway),
         vaultSessionProvider.overrideWith((ref) => session),
       ],
-      child: MaterialApp(theme: orbitTheme(), home: const HealthScreen()),
+      child: MaterialApp(theme: cloudfilesTheme(), home: const HealthScreen()),
     ),
   );
   await tester.pumpAndSettle();
@@ -145,7 +145,7 @@ void main() {
     expect(find.text('1 part needs attention.'), findsOneWidget);
     expect(find.text('health.bin'), findsOneWidget);
     expect(find.text('Missing'), findsOneWidget);
-    expect(find.textContaining('Orbit stores parity'), findsOneWidget);
+    expect(find.textContaining('CloudFiles stores parity'), findsOneWidget);
     expect(find.byKey(const ValueKey('health-repair')), findsOneWidget);
 
     // The seed has no parity rows, so repair must fail honestly.
@@ -157,7 +157,7 @@ void main() {
   });
 
   testWidgets('an empty vault reports nothing to check', (tester) async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final session = VaultSession.fromMasterKey(
       List<int>.generate(32, (index) => index + 1),

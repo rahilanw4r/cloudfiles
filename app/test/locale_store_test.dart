@@ -5,7 +5,7 @@ import 'package:cloudfiles/ui/locale_store.dart';
 void main() {
   test('locale preference defaults to system and round trips every value',
       () async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final store = LocaleStore(db);
 
@@ -31,7 +31,7 @@ void main() {
   });
 
   test('watch emits when the saved locale changes', () async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final store = LocaleStore(db);
     final seen = <String>[];

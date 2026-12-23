@@ -119,7 +119,7 @@ class ExportManifest {
 /// [exportAll] writes plaintext into a folder the user picked.
 class VaultService {
   VaultService({
-    required OrbitDatabase db,
+    required CloudFilesDatabase db,
     required TelegramGateway gateway,
     required MetadataGateway metadataGateway,
     required VaultSession session,
@@ -148,7 +148,7 @@ class VaultService {
     }
   }
 
-  final OrbitDatabase _db;
+  final CloudFilesDatabase _db;
   final TelegramGateway _gateway;
   final TelegramGateway? _parityGateway;
   final VaultSession _session;
@@ -186,8 +186,8 @@ class VaultService {
   ) {
     if (appDirectory == null) return null;
     return ThumbnailCache(
-      Directory(p.join(appDirectory.path, 'orbit', session.vaultId)),
-      deriveOrbitKey(session.masterKey, 'thumb'),
+      Directory(p.join(appDirectory.path, 'cloudfiles', session.vaultId)),
+      deriveCloudFilesKey(session.masterKey, 'thumb'),
     );
   }
 
@@ -196,7 +196,7 @@ class VaultService {
     Directory? appDirectory,
   ) {
     if (appDirectory == null) return null;
-    return Directory(p.join(appDirectory.path, 'orbit', session.vaultId));
+    return Directory(p.join(appDirectory.path, 'cloudfiles', session.vaultId));
   }
 
   /// Vault root holding gateway parts and parity files, when known.
@@ -211,7 +211,7 @@ class VaultService {
 
   /// Rebuilds the local database from the encrypted metadata channel.
   static Future<RestoreResult> restore(
-    OrbitDatabase db,
+    CloudFilesDatabase db,
     VaultSession session,
     TelegramGateway gateway,
     MetadataGateway metadataGateway,
@@ -246,7 +246,7 @@ class VaultService {
     final clock = _clock();
     final id = _randomHex(16);
     await _db.saveNode(
-      OrbitNode(
+      CloudFilesNode(
         id: id,
         parentId: parentId,
         name: folderName,
@@ -294,7 +294,7 @@ class VaultService {
     );
     await _generateParity(upload.version, upload.parts);
     await _db.saveNode(
-      OrbitNode(
+      CloudFilesNode(
         id: nodeId,
         parentId: parentId,
         name: fileName,
@@ -345,7 +345,7 @@ class VaultService {
       rethrow;
     }
     await _db.saveNode(
-      OrbitNode(
+      CloudFilesNode(
         id: nodeId,
         parentId: parentId,
         name: fileName,
@@ -449,7 +449,7 @@ class VaultService {
       for (var i = 0; i < members.length; i++) {
         final clock = memberClocks[i];
         await _db.saveNode(
-          OrbitNode(
+          CloudFilesNode(
             id: memberNodeIds[i],
             parentId: members[i].parentId,
             name: names[i],
@@ -913,7 +913,7 @@ class VaultService {
 
   /// Every decrypted op, in log order. Rewind replays this without a local
   /// history table.
-  Future<List<OrbitOp>> operations() => _sync.loadOps();
+  Future<List<CloudFilesOp>> operations() => _sync.loadOps();
 
   Future<void> rename(String nodeId, String name) async {
     final node = await _nodeById(nodeId);
@@ -1160,7 +1160,7 @@ class VaultService {
   }
 
   /// Encrypted metadata ops touching [nodeId], oldest first.
-  Future<List<OrbitOp>> nodeHistory(String nodeId) async {
+  Future<List<CloudFilesOp>> nodeHistory(String nodeId) async {
     final ops = await _sync.loadOps();
     return [
       for (final op in ops)
@@ -1172,10 +1172,10 @@ class VaultService {
 
   /// Deleted nodes that are the root of a deleted subtree. Purging a root
   /// removes its whole subtree, so nested tombstones are not listed.
-  Future<List<OrbitNode>> trash([String? parentId]) async {
+  Future<List<CloudFilesNode>> trash([String? parentId]) async {
     final nodes = await _db.allNodes();
     final byId = {for (final node in nodes) node.id: node};
-    final roots = <OrbitNode>[];
+    final roots = <CloudFilesNode>[];
     for (final node in nodes) {
       if (!node.isDeleted) continue;
       if (parentId != null && node.parentId != parentId) continue;
@@ -1232,7 +1232,7 @@ class VaultService {
 
   Future<void> _purgeSubtrees(
     Set<String> rootIds,
-    List<OrbitNode> nodes,
+    List<CloudFilesNode> nodes,
   ) async {
     if (rootIds.isEmpty) return;
     final subtree = <String>{};
@@ -1597,7 +1597,7 @@ class VaultService {
       await parent.create(recursive: true);
     }
     final temp = File(
-      p.join(parent.path, '.orbit-export-${_randomHex(8)}.tmp'),
+      p.join(parent.path, '.cloudfiles-export-${_randomHex(8)}.tmp'),
     );
     IOSink? sink;
     try {
@@ -1762,7 +1762,7 @@ class VaultService {
     final targetPath = _canonicalPath(target.path);
     if (p.equals(appPath, targetPath) || p.isWithin(appPath, targetPath)) {
       throw const VaultServiceException(
-        'Choose an export folder outside the Orbit app data.',
+        'Choose an export folder outside the CloudFiles app data.',
       );
     }
   }
@@ -1794,7 +1794,7 @@ class VaultService {
   Future<VersionWithParts?> _currentVersion(String nodeId) =>
       _db.currentVersionWithParts(nodeId);
 
-  Future<OrbitNode?> _nodeById(String nodeId) => _db.orbitNodeById(nodeId);
+  Future<CloudFilesNode?> _nodeById(String nodeId) => _db.cloudfilesNodeById(nodeId);
 
   Future<T> _withMetadataLock<T>(Future<T> Function() action) async {
     final previous = _metadataLock;
@@ -1884,7 +1884,7 @@ class VaultService {
     await _ensureAppliedOpIdsLoaded();
     final id = _randomHex(16);
     await _sync.appendOp(
-      OrbitOp(
+      CloudFilesOp(
         id: id,
         clock: clock,
         deviceId: clock.deviceId,
@@ -1952,12 +1952,12 @@ class VaultService {
     return ops.length;
   }
 
-  OrbitNode? _nearestAncestor(OrbitNode node, Map<String, OrbitNode> byId) {
+  CloudFilesNode? _nearestAncestor(CloudFilesNode node, Map<String, CloudFilesNode> byId) {
     final parentId = node.parentId;
     return parentId == null ? null : byId[parentId];
   }
 
-  Set<String> _subtreeIds(String rootId, List<OrbitNode> nodes) {
+  Set<String> _subtreeIds(String rootId, List<CloudFilesNode> nodes) {
     final children = <String, List<String>>{};
     for (final node in nodes) {
       final parentId = node.parentId;
@@ -1975,7 +1975,7 @@ class VaultService {
     return ids;
   }
 
-  String _pathOf(OrbitNode node, Map<String, OrbitNode> byId) {
+  String _pathOf(CloudFilesNode node, Map<String, CloudFilesNode> byId) {
     final names = <String>[_safeName(node.name)];
     var parent = _nearestAncestor(node, byId);
     while (parent != null) {
@@ -2022,7 +2022,7 @@ class VaultService {
   }
 
   Future<void> _validateDestination(
-    OrbitNode source,
+    CloudFilesNode source,
     String? newParentId,
   ) async {
     if (newParentId == null) return;
@@ -2040,7 +2040,7 @@ class VaultService {
       );
     }
     if (source.kind != NodeKind.folder) return;
-    OrbitNode? current = destination;
+    CloudFilesNode? current = destination;
     final seen = <String>{};
     while (current != null && seen.add(current.id)) {
       if (current.id == source.id) {
@@ -2087,7 +2087,7 @@ class VaultService {
   }
 
   Future<String> _copySubtreeLocal(
-    OrbitNode source,
+    CloudFilesNode source,
     String? newParentId,
     String copyName,
     HybridClock clock,
@@ -2096,7 +2096,7 @@ class VaultService {
   ) async {
     final newId = _randomHex(16);
     await _db.saveNode(
-      OrbitNode(
+      CloudFilesNode(
         id: newId,
         parentId: newParentId,
         name: copyName,
@@ -2245,7 +2245,7 @@ class VaultService {
   }
 
   Future<({bool renamed, List<_PendingOp> ops})> _restoreLocal(
-    OrbitNode node,
+    CloudFilesNode node,
   ) async {
     final siblings = await _db.childrenOf(node.parentId);
     final used = {for (final sibling in siblings) sibling.name};

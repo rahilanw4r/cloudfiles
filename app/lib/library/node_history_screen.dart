@@ -6,11 +6,11 @@ import '../l10n/l10n.dart';
 import '../main.dart';
 import '../ui/components.dart';
 import '../ui/format.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 
-String historyOpLabel(OrbitOp op, AppLocalizations l10n) {
+String historyOpLabel(CloudFilesOp op, AppLocalizations l10n) {
   switch (op.kind) {
     case OpKind.createFolder:
       return l10n.historyOpFolderCreated;
@@ -31,14 +31,14 @@ String historyOpLabel(OrbitOp op, AppLocalizations l10n) {
   }
 }
 
-OrbitGlyph historyOpIcon(OpKind kind) => switch (kind) {
-      OpKind.createFolder => OrbitGlyph.folderPlus,
-      OpKind.putVersion => OrbitGlyph.upload,
-      OpKind.rename => OrbitGlyph.edit,
-      OpKind.move => OrbitGlyph.move,
-      OpKind.deleteTombstone => OrbitGlyph.trash,
-      OpKind.restore => OrbitGlyph.restore,
-      OpKind.purge => OrbitGlyph.trash,
+CloudFilesGlyph historyOpIcon(OpKind kind) => switch (kind) {
+      OpKind.createFolder => CloudFilesGlyph.folderPlus,
+      OpKind.putVersion => CloudFilesGlyph.upload,
+      OpKind.rename => CloudFilesGlyph.edit,
+      OpKind.move => CloudFilesGlyph.move,
+      OpKind.deleteTombstone => CloudFilesGlyph.trash,
+      OpKind.restore => CloudFilesGlyph.restore,
+      OpKind.purge => CloudFilesGlyph.trash,
     };
 
 /// Per-node metadata history read from the encrypted op log.
@@ -57,7 +57,7 @@ class NodeHistoryScreen extends ConsumerStatefulWidget {
 }
 
 class _NodeHistoryScreenState extends ConsumerState<NodeHistoryScreen> {
-  late Future<List<OrbitOp>> _future;
+  late Future<List<CloudFilesOp>> _future;
 
   @override
   void initState() {
@@ -71,11 +71,11 @@ class _NodeHistoryScreenState extends ConsumerState<NodeHistoryScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       key: const ValueKey('history-screen'),
-      backgroundColor: OrbitColors.background,
+      backgroundColor: CloudFilesColors.background,
       appBar: AppBar(
         leading: IconButton(
           tooltip: l10n.actionBack,
-          icon: const OrbitIcon(OrbitGlyph.back),
+          icon: const CloudFilesIcon(CloudFilesGlyph.back),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text(
@@ -86,15 +86,15 @@ class _NodeHistoryScreenState extends ConsumerState<NodeHistoryScreen> {
       ),
       body: SafeArea(
         top: false,
-        child: FutureBuilder<List<OrbitOp>>(
+        child: FutureBuilder<List<CloudFilesOp>>(
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: OrbitLoadingBlock());
+              return const Center(child: CloudFilesLoadingBlock());
             }
             if (snapshot.hasError) {
-              return OrbitEmptyState(
-                glyph: OrbitGlyph.alert,
+              return CloudFilesEmptyState(
+                glyph: CloudFilesGlyph.alert,
                 title: l10n.historyLoadFailedTitle,
                 body: l10n.searchFailedBody,
                 primaryLabel: l10n.actionTryAgain,
@@ -106,38 +106,38 @@ class _NodeHistoryScreenState extends ConsumerState<NodeHistoryScreen> {
             }
             final ops = [...?snapshot.data].reversed.toList();
             if (ops.isEmpty) {
-              return OrbitEmptyState(
-                glyph: OrbitGlyph.history,
+              return CloudFilesEmptyState(
+                glyph: CloudFilesGlyph.history,
                 title: l10n.historyEmptyTitle,
                 body: l10n.historyEmptyBody,
               );
             }
             return ListView.separated(
               padding: const EdgeInsets.fromLTRB(
-                OrbitSpacing.two,
-                OrbitSpacing.three,
-                OrbitSpacing.two,
-                OrbitSpacing.six,
+                CloudFilesSpacing.two,
+                CloudFilesSpacing.three,
+                CloudFilesSpacing.two,
+                CloudFilesSpacing.six,
               ),
               itemCount: ops.length,
               separatorBuilder: (context, index) =>
-                  const OrbitRowDivider(indent: 56),
+                  const CloudFilesRowDivider(indent: 56),
               itemBuilder: (context, index) {
                 final op = ops[index];
                 return Padding(
                   key: ValueKey('history-op-$index'),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: OrbitSpacing.two,
-                    vertical: OrbitSpacing.three - 2,
+                    horizontal: CloudFilesSpacing.two,
+                    vertical: CloudFilesSpacing.three - 2,
                   ),
                   child: Row(
                     children: [
                       IconBadge(
                         glyph: historyOpIcon(op.kind),
-                        color: OrbitColors.accent,
+                        color: CloudFilesColors.accent,
                         size: 36,
                       ),
-                      const SizedBox(width: OrbitSpacing.three),
+                      const SizedBox(width: CloudFilesSpacing.three),
                       Expanded(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,

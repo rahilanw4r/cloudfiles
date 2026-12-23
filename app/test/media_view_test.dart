@@ -6,7 +6,7 @@ import 'package:cloudfiles/core_models/models.dart';
 import 'package:cloudfiles/db/database.dart';
 import 'package:cloudfiles/main.dart';
 import 'package:cloudfiles/telegram_gateway/fake_gateway.dart';
-import 'package:cloudfiles/ui/orbit_icons.dart';
+import 'package:cloudfiles/ui/cloudfiles_icons.dart';
 import 'package:cloudfiles/ui/theme.dart';
 import 'package:cloudfiles/vault/metadata_sync.dart';
 import 'package:cloudfiles/vault/playback_store.dart';
@@ -14,7 +14,7 @@ import 'package:cloudfiles/vault/secret_store.dart';
 import 'package:cloudfiles/vault/vault_service.dart';
 import 'package:cloudfiles/viewer/media_tracks.dart';
 import 'package:cloudfiles/viewer/media_view.dart';
-import 'package:cloudfiles/viewer/orbit_player.dart';
+import 'package:cloudfiles/viewer/cloudfiles_player.dart';
 import 'package:cloudfiles/viewer/screen_brightness_service.dart';
 import 'package:cloudfiles/viewer/viewer_screen.dart';
 
@@ -27,7 +27,7 @@ class _FakeStreamService extends VaultService {
     required super.clockFactory,
   }) : super(db: database);
 
-  final OrbitDatabase database;
+  final CloudFilesDatabase database;
   int streamOpens = 0;
   int stopCalls = 0;
   String? lastNodeId;
@@ -51,8 +51,8 @@ class _FakeStreamService extends VaultService {
   }
 }
 
-OrbitPlayerState _copyState(
-  OrbitPlayerState s, {
+CloudFilesPlayerState _copyState(
+  CloudFilesPlayerState s, {
   bool? playing,
   int? playbackState,
   bool? isBuffering,
@@ -68,7 +68,7 @@ OrbitPlayerState _copyState(
   List<String>? cues,
   MediaTracks? tracks,
 }) {
-  return OrbitPlayerState(
+  return CloudFilesPlayerState(
     playing: playing ?? s.playing,
     playbackState: playbackState ?? s.playbackState,
     isBuffering: isBuffering ?? s.isBuffering,
@@ -86,10 +86,10 @@ OrbitPlayerState _copyState(
   );
 }
 
-OrbitPlayerState _initialPlayerState({
+CloudFilesPlayerState _initialPlayerState({
   MediaTracks tracks = MediaTracks.empty,
 }) {
-  return OrbitPlayerState(
+  return CloudFilesPlayerState(
     duration: const Duration(seconds: 90),
     videoWidth: 1920,
     videoHeight: 1080,
@@ -127,15 +127,15 @@ MediaTrack _withSelected(MediaTrack track, bool selected) {
   );
 }
 
-class _FakeMedia3Player extends OrbitMedia3Player {
+class _FakeMedia3Player extends CloudFilesMedia3Player {
   _FakeMedia3Player({
-    OrbitPlayerState? initial,
+    CloudFilesPlayerState? initial,
     this.pipSupported = true,
     this.failOpenMessage,
   })  : _fakeState = initial ?? _initialPlayerState(),
         super(isAndroid: false);
 
-  OrbitPlayerState _fakeState;
+  CloudFilesPlayerState _fakeState;
   final bool pipSupported;
   final String? failOpenMessage;
   bool created = false;
@@ -167,9 +167,9 @@ class _FakeMedia3Player extends OrbitMedia3Player {
   int? get textureId => created && !disposed ? _textureId : null;
 
   @override
-  OrbitPlayerState get state => _fakeState;
+  CloudFilesPlayerState get state => _fakeState;
 
-  void emit(OrbitPlayerState state) {
+  void emit(CloudFilesPlayerState state) {
     if (disposed) return;
     _fakeState = state;
     notifyListeners();
@@ -364,7 +364,7 @@ class _FakeBrightnessService implements ScreenBrightnessService {
 }
 
 _FakeStreamService _service() {
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   return _FakeStreamService(
     database: db,
@@ -382,7 +382,7 @@ _FakeStreamService _service() {
 Widget _app(Widget home, _FakeStreamService service) {
   return ProviderScope(
     overrides: [vaultServiceProvider.overrideWithValue(service)],
-    child: MaterialApp(theme: orbitTheme(), home: home),
+    child: MaterialApp(theme: cloudfilesTheme(), home: home),
   );
 }
 
@@ -499,7 +499,7 @@ void main() {
     expect(find.text('song.mp3'), findsOneWidget);
     expect(
       find.byWidgetPredicate(
-        (widget) => widget is OrbitIcon && widget.glyph == OrbitGlyph.musicNote,
+        (widget) => widget is CloudFilesIcon && widget.glyph == CloudFilesGlyph.musicNote,
       ),
       findsOneWidget,
     );
@@ -535,7 +535,7 @@ void main() {
     await tester.pumpWidget(_videoApp(service, player));
     await tester.pumpAndSettle();
 
-    expect(find.byType(OrbitVideoSurface), findsOneWidget);
+    expect(find.byType(CloudFilesVideoSurface), findsOneWidget);
     expect(find.byType(Slider), findsOneWidget);
     expect(find.byTooltip('Pause'), findsOneWidget);
     expect(find.byTooltip('Mute'), findsOneWidget);
@@ -651,7 +651,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(OrbitVideoSurface), findsOneWidget, reason: name);
+      expect(find.byType(CloudFilesVideoSurface), findsOneWidget, reason: name);
       expect(find.byKey(const ValueKey('media-error')), findsNothing,
           reason: name);
       expect(find.byType(Slider), findsOneWidget, reason: name);
@@ -1076,7 +1076,7 @@ void main() {
     await tester.pumpWidget(_videoApp(service, player));
     await tester.pumpAndSettle();
 
-    expect(find.byType(OrbitVideoSurface), findsOneWidget);
+    expect(find.byType(CloudFilesVideoSurface), findsOneWidget);
     expect(find.byType(Slider), findsOneWidget);
     expect(find.byKey(const ValueKey('media-play')), findsOneWidget);
     expect(find.byKey(const ValueKey('media-mute')), findsOneWidget);
@@ -1229,7 +1229,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(player.enterPipCalls, 1);
     expect(player.state.pip, isTrue);
-    expect(find.byType(OrbitVideoSurface), findsOneWidget);
+    expect(find.byType(CloudFilesVideoSurface), findsOneWidget);
     expect(find.byType(Slider), findsNothing);
     expect(find.byKey(const ValueKey('media-lock')), findsNothing);
     expect(find.byKey(const ValueKey('media-tracks')), findsNothing);
@@ -1492,13 +1492,13 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Future<void> expectOrientationGlyph(OrbitGlyph glyph) async {
+    Future<void> expectOrientationGlyph(CloudFilesGlyph glyph) async {
       await _openMore(tester);
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('media-orientation')),
           matching: find.byWidgetPredicate(
-            (widget) => widget is OrbitIcon && widget.glyph == glyph,
+            (widget) => widget is CloudFilesIcon && widget.glyph == glyph,
           ),
         ),
         findsOneWidget,
@@ -1509,18 +1509,18 @@ void main() {
     await choose('portrait');
     expect(lastOrientations(), ['DeviceOrientation.portraitUp']);
     expect(find.text('Orientation: Portrait'), findsOneWidget);
-    await expectOrientationGlyph(OrbitGlyph.portrait);
+    await expectOrientationGlyph(CloudFilesGlyph.portrait);
 
     await choose('landscape');
     expect(lastOrientations(), [
       'DeviceOrientation.landscapeLeft',
       'DeviceOrientation.landscapeRight',
     ]);
-    await expectOrientationGlyph(OrbitGlyph.landscape);
+    await expectOrientationGlyph(CloudFilesGlyph.landscape);
 
     await choose('auto');
     expect(lastOrientations(), isEmpty);
-    await expectOrientationGlyph(OrbitGlyph.rotate);
+    await expectOrientationGlyph(CloudFilesGlyph.rotate);
 
     await choose('portrait');
     expect(lastOrientations(), ['DeviceOrientation.portraitUp']);
@@ -1680,9 +1680,9 @@ void main() {
     expect(
       find.byWidgetPredicate(
         (widget) =>
-            widget is OrbitIcon &&
-            (widget.glyph == OrbitGlyph.replay10 ||
-                widget.glyph == OrbitGlyph.forward10),
+            widget is CloudFilesIcon &&
+            (widget.glyph == CloudFilesGlyph.replay10 ||
+                widget.glyph == CloudFilesGlyph.forward10),
       ),
       findsNothing,
     );

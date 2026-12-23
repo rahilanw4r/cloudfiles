@@ -7,7 +7,7 @@ import 'tokens.dart';
 
 /// Material 3 emphasized easing, spring physics, and the shared durations.
 /// Every helper drops to zero when the system asks for reduced motion.
-abstract final class OrbitMotion {
+abstract final class CloudFilesMotion {
   static const Curve emphasized = Cubic(0.2, 0.0, 0.0, 1.0);
   static const Curve emphasizedDecelerate = Cubic(0.05, 0.7, 0.1, 1.0);
   static const Curve emphasizedAccelerate = Cubic(0.3, 0.0, 0.8, 0.15);
@@ -28,8 +28,8 @@ abstract final class OrbitMotion {
 
 /// Resolved header heights after text scaling.
 @immutable
-class OrbitHeaderMetrics {
-  const OrbitHeaderMetrics({
+class CloudFilesHeaderMetrics {
+  const CloudFilesHeaderMetrics({
     required this.canExpand,
     required this.collapsedHeight,
     required this.expandedHeight,
@@ -47,7 +47,7 @@ class OrbitHeaderMetrics {
   final double expandedHeight;
 
   /// Scroll distance between expanded and collapsed. Zero when the header
-  /// cannot expand. Pass this to [OrbitExpandableHeaderSnap.collapseExtent].
+  /// cannot expand. Pass this to [CloudFilesExpandableHeaderSnap.collapseExtent].
   double get collapseExtent => expandedHeight - collapsedHeight;
 }
 
@@ -57,9 +57,9 @@ class OrbitHeaderMetrics {
 /// and reduced motion get the compact pinned toolbar only.
 ///
 /// This is a sliver. Place it first in a [CustomScrollView], and wrap the
-/// scroll view in [OrbitExpandableHeaderSnap] for the binary snap.
-class OrbitExpandableHeader extends StatelessWidget {
-  const OrbitExpandableHeader({
+/// scroll view in [CloudFilesExpandableHeaderSnap] for the binary snap.
+class CloudFilesExpandableHeader extends StatelessWidget {
+  const CloudFilesExpandableHeader({
     super.key,
     required this.title,
     this.subtitle,
@@ -72,7 +72,7 @@ class OrbitExpandableHeader extends StatelessWidget {
     this.forceCollapsed = false,
     this.centerExpanded = false,
     this.showBottomBorder = true,
-    this.horizontalTitlePadding = OrbitSpacing.page,
+    this.horizontalTitlePadding = CloudFilesSpacing.page,
     this.automaticallyImplyLeading = true,
   });
 
@@ -109,7 +109,7 @@ class OrbitExpandableHeader extends StatelessWidget {
 
   /// Heights after text scaling. Large text grows the bars instead of
   /// clipping or overflowing the title.
-  static OrbitHeaderMetrics metricsFor(
+  static CloudFilesHeaderMetrics metricsFor(
     BuildContext context, {
     double expandedHeight = 148.0,
     double collapsedHeight = 60.0,
@@ -121,7 +121,7 @@ class OrbitExpandableHeader extends StatelessWidget {
     final collapsed = math.max(collapsedHeight, compactTitle + 20);
     final canExpand = canExpandFor(context, forceCollapsed: forceCollapsed);
     if (!canExpand) {
-      return OrbitHeaderMetrics(
+      return CloudFilesHeaderMetrics(
         canExpand: false,
         collapsedHeight: collapsed,
         expandedHeight: collapsed,
@@ -131,7 +131,7 @@ class OrbitExpandableHeader extends StatelessWidget {
     final detail = hasSubtitle ? scaler.scale(13.5) * 1.35 + 4 : 0.0;
     final grown = collapsed + largeTitle + detail + 24;
     final expanded = math.max(expandedHeight, grown);
-    return OrbitHeaderMetrics(
+    return CloudFilesHeaderMetrics(
       canExpand: true,
       collapsedHeight: collapsed,
       expandedHeight: math.max(expanded, collapsed + 1),
@@ -154,7 +154,7 @@ class OrbitExpandableHeader extends StatelessWidget {
       height: 1.2,
       fontWeight: FontWeight.w700,
       letterSpacing: -0.3,
-      color: OrbitColors.textPrimary,
+      color: CloudFilesColors.textPrimary,
     );
 
     if (!metrics.canExpand) {
@@ -162,7 +162,7 @@ class OrbitExpandableHeader extends StatelessWidget {
         pinned: true,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: OrbitColors.background,
+        backgroundColor: CloudFilesColors.background,
         surfaceTintColor: Colors.transparent,
         automaticallyImplyLeading: automaticallyImplyLeading,
         leading: leading,
@@ -181,7 +181,7 @@ class OrbitExpandableHeader extends StatelessWidget {
           ),
         ),
         shape: showBottomBorder
-            ? Border(bottom: BorderSide(color: OrbitColors.hairline))
+            ? Border(bottom: BorderSide(color: CloudFilesColors.hairline))
             : null,
       );
     }
@@ -190,7 +190,7 @@ class OrbitExpandableHeader extends StatelessWidget {
       pinned: true,
       elevation: 0,
       scrolledUnderElevation: 0,
-      backgroundColor: OrbitColors.background,
+      backgroundColor: CloudFilesColors.background,
       surfaceTintColor: Colors.transparent,
       automaticallyImplyLeading: automaticallyImplyLeading,
       leading: leading,
@@ -225,7 +225,7 @@ class OrbitExpandableHeader extends StatelessWidget {
 double _expandProgress(
   BuildContext context,
   double currentExtent,
-  OrbitHeaderMetrics metrics,
+  CloudFilesHeaderMetrics metrics,
   double bottomHeight,
 ) {
   final settings =
@@ -264,7 +264,7 @@ class _CompactTitle extends StatelessWidget {
   final String title;
   final Key? titleKey;
   final TextStyle? style;
-  final OrbitHeaderMetrics metrics;
+  final CloudFilesHeaderMetrics metrics;
   final double bottomHeight;
 
   @override
@@ -303,7 +303,7 @@ class _ViewingArea extends StatelessWidget {
   final String title;
   final String? subtitle;
   final Key? titleKey;
-  final OrbitHeaderMetrics metrics;
+  final CloudFilesHeaderMetrics metrics;
   final double bottomHeight;
   final bool centered;
   final bool showBottomBorder;
@@ -363,7 +363,7 @@ class _ViewingArea extends StatelessWidget {
                                 height: 1.18,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: -0.8,
-                                color: OrbitColors.textPrimary,
+                                color: CloudFilesColors.textPrimary,
                               ),
                             ),
                           ),
@@ -378,7 +378,7 @@ class _ViewingArea extends StatelessWidget {
                                 fontSize: 13.5,
                                 height: 1.35,
                                 fontWeight: FontWeight.w500,
-                                color: OrbitColors.textSecondary,
+                                color: CloudFilesColors.textSecondary,
                               ),
                             ),
                           ],
@@ -395,7 +395,7 @@ class _ViewingArea extends StatelessWidget {
                 bottom: 0,
                 height: 1,
                 child: ColoredBox(
-                  color: OrbitColors.hairline.withOpacity(borderOpacity),
+                  color: CloudFilesColors.hairline.withOpacity(borderOpacity),
                 ),
               ),
           ],
@@ -405,11 +405,11 @@ class _ViewingArea extends StatelessWidget {
   }
 }
 
-/// Binary snap for [OrbitExpandableHeader]. When the user lets go with the
+/// Binary snap for [CloudFilesExpandableHeader]. When the user lets go with the
 /// header half open, the list settles fully expanded or fully collapsed.
 /// A new drag cancels the snap, and reduced motion skips it.
-class OrbitExpandableHeaderSnap extends StatefulWidget {
-  const OrbitExpandableHeaderSnap({
+class CloudFilesExpandableHeaderSnap extends StatefulWidget {
+  const CloudFilesExpandableHeaderSnap({
     super.key,
     required this.controller,
     required this.collapseExtent,
@@ -419,16 +419,16 @@ class OrbitExpandableHeaderSnap extends StatefulWidget {
   final ScrollController controller;
 
   /// Distance between expanded and collapsed, usually
-  /// [OrbitHeaderMetrics.collapseExtent]. Zero or less disables snapping.
+  /// [CloudFilesHeaderMetrics.collapseExtent]. Zero or less disables snapping.
   final double collapseExtent;
   final Widget child;
 
   @override
-  State<OrbitExpandableHeaderSnap> createState() =>
-      _OrbitExpandableHeaderSnapState();
+  State<CloudFilesExpandableHeaderSnap> createState() =>
+      _CloudFilesExpandableHeaderSnapState();
 }
 
-class _OrbitExpandableHeaderSnapState extends State<OrbitExpandableHeaderSnap> {
+class _CloudFilesExpandableHeaderSnapState extends State<CloudFilesExpandableHeaderSnap> {
   static const _snapDuration = Duration(milliseconds: 220);
 
   var _snapping = false;
@@ -480,7 +480,7 @@ class _OrbitExpandableHeaderSnapState extends State<OrbitExpandableHeaderSnap> {
           .animateTo(
             target,
             duration: _snapDuration,
-            curve: OrbitMotion.emphasizedDecelerate,
+            curve: CloudFilesMotion.emphasizedDecelerate,
           )
           .whenComplete(() => _snapping = false);
     });
@@ -497,8 +497,8 @@ class _OrbitExpandableHeaderSnapState extends State<OrbitExpandableHeaderSnap> {
 
 /// Slides a floating bottom bar out of the way while hidden, such as the
 /// selection bar during an active drag. Hidden bars ignore taps.
-class OrbitScrollVisibility extends StatefulWidget {
-  const OrbitScrollVisibility({
+class CloudFilesScrollVisibility extends StatefulWidget {
+  const CloudFilesScrollVisibility({
     super.key,
     required this.visible,
     required this.child,
@@ -508,10 +508,10 @@ class OrbitScrollVisibility extends StatefulWidget {
   final Widget child;
 
   @override
-  State<OrbitScrollVisibility> createState() => _OrbitScrollVisibilityState();
+  State<CloudFilesScrollVisibility> createState() => _CloudFilesScrollVisibilityState();
 }
 
-class _OrbitScrollVisibilityState extends State<OrbitScrollVisibility>
+class _CloudFilesScrollVisibilityState extends State<CloudFilesScrollVisibility>
     with SingleTickerProviderStateMixin {
   static const _showDuration = Duration(milliseconds: 220);
   static const _hideDuration = Duration(milliseconds: 180);
@@ -524,8 +524,8 @@ class _OrbitScrollVisibilityState extends State<OrbitScrollVisibility>
   );
   late final CurvedAnimation _curve = CurvedAnimation(
     parent: _controller,
-    curve: OrbitMotion.emphasizedDecelerate,
-    reverseCurve: OrbitMotion.emphasizedAccelerate,
+    curve: CloudFilesMotion.emphasizedDecelerate,
+    reverseCurve: CloudFilesMotion.emphasizedAccelerate,
   );
   late final Animation<Offset> _slide = Tween<Offset>(
     begin: const Offset(0, 1.2),
@@ -533,7 +533,7 @@ class _OrbitScrollVisibilityState extends State<OrbitScrollVisibility>
   ).animate(_curve);
 
   @override
-  void didUpdateWidget(OrbitScrollVisibility oldWidget) {
+  void didUpdateWidget(CloudFilesScrollVisibility oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.visible == widget.visible) return;
     if (MediaQuery.of(context).disableAnimations) {
@@ -568,10 +568,10 @@ class _OrbitScrollVisibilityState extends State<OrbitScrollVisibility>
 }
 
 /// Reports when the user starts and stops dragging a scrollable below it.
-/// Pair with [OrbitScrollVisibility] to hold the selection bar back until
+/// Pair with [CloudFilesScrollVisibility] to hold the selection bar back until
 /// the drag ends.
-class OrbitScrollActivityTracker extends StatelessWidget {
-  const OrbitScrollActivityTracker({
+class CloudFilesScrollActivityTracker extends StatelessWidget {
+  const CloudFilesScrollActivityTracker({
     super.key,
     required this.onDraggingChanged,
     required this.child,

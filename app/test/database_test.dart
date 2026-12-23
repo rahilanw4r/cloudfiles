@@ -18,14 +18,14 @@ HybridClock _clock() {
   );
 }
 
-OrbitNode _node(
+CloudFilesNode _node(
   String id,
   String name, {
   String? parentId,
   NodeKind kind = NodeKind.folder,
 }) {
   final clock = _clock();
-  return OrbitNode(
+  return CloudFilesNode(
     id: id,
     parentId: parentId,
     name: name,
@@ -37,10 +37,10 @@ OrbitNode _node(
 
 void main() {
   ensureHostSqlCipherForTests();
-  late OrbitDatabase db;
+  late CloudFilesDatabase db;
 
   setUp(() {
-    db = OrbitDatabase.memory();
+    db = CloudFilesDatabase.memory();
   });
 
   tearDown(() async {
@@ -152,17 +152,17 @@ void main() {
   });
 
   test('a file database keeps its FTS index across close and reopen', () async {
-    final dir = await Directory.systemTemp.createTemp('orbit-db-test');
-    final file = File('${dir.path}/orbit.sqlite');
+    final dir = await Directory.systemTemp.createTemp('cloudfiles-db-test');
+    final file = File('${dir.path}/cloudfiles.sqlite');
     final keyHex =
         databaseKeyFor(Uint8List.fromList(List.generate(32, (i) => i + 1)));
     try {
-      final first = OrbitDatabase.at(file, databaseKeyHex: keyHex);
+      final first = CloudFilesDatabase.at(file, databaseKeyHex: keyHex);
       await first.saveNode(_node('photos', 'Photos'));
       expect(await first.searchByName('pho'), hasLength(1));
       await first.close();
 
-      final reopened = OrbitDatabase.at(file, databaseKeyHex: keyHex);
+      final reopened = CloudFilesDatabase.at(file, databaseKeyHex: keyHex);
       final rows = await reopened.searchByName('pho');
       expect(rows.map((row) => row.name), ['Photos']);
       expect(
@@ -180,7 +180,7 @@ void main() {
           counter: physical,
           deviceId: 'summary-test',
         );
-    OrbitNode node(
+    CloudFilesNode node(
       String id,
       String name,
       NodeKind kind, {
@@ -189,7 +189,7 @@ void main() {
       bool deleted = false,
     }) {
       final clock = at(physical);
-      return OrbitNode(
+      return CloudFilesNode(
         id: id,
         parentId: parentId,
         name: name,
@@ -279,8 +279,8 @@ void main() {
           counter: physical,
           deviceId: 'recent-test',
         );
-    final nodes = <OrbitNode>[
-      OrbitNode(
+    final nodes = <CloudFilesNode>[
+      CloudFilesNode(
         id: 'trash',
         parentId: null,
         name: 'Trash',
@@ -289,7 +289,7 @@ void main() {
         updatedClock: clock(1),
         deletedClock: clock(5000),
       ),
-      OrbitNode(
+      CloudFilesNode(
         id: 'ancient',
         parentId: null,
         name: 'ancient.txt',
@@ -298,7 +298,7 @@ void main() {
         updatedClock: clock(1000),
       ),
       for (var i = 0; i < 1005; i++)
-        OrbitNode(
+        CloudFilesNode(
           id: 'hidden-$i',
           parentId: 'trash',
           name: 'hidden-$i.txt',
@@ -340,7 +340,7 @@ void main() {
       deviceId: 'size-test',
     );
     await db.saveNode(
-      OrbitNode(
+      CloudFilesNode(
         id: 'sized',
         parentId: null,
         name: 'sized.bin',
@@ -377,7 +377,7 @@ void main() {
     const total = 520;
     final parentIds = <String>[];
     final fileIds = <String>[];
-    final nodes = <OrbitNode>[];
+    final nodes = <CloudFilesNode>[];
     for (var i = 0; i < total; i++) {
       final pid = 'folder-$i';
       final fid = 'file-$i';

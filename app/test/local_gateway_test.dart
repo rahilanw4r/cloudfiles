@@ -8,7 +8,7 @@ import 'package:cloudfiles/telegram_gateway/local_gateway.dart';
 import 'package:path/path.dart' as p;
 
 Directory _tempRoot() {
-  final directory = Directory.systemTemp.createTempSync('orbit-local-gateway-');
+  final directory = Directory.systemTemp.createTempSync('cloudfiles-local-gateway-');
   addTearDown(() => directory.deleteSync(recursive: true));
   return directory;
 }

@@ -37,7 +37,7 @@ void main() {
 
   testWidgets('design gallery renders tokens and components in dark at 200%',
       (tester) async {
-    addTearDown(() => setOrbitDarkMode(false));
+    addTearDown(() => setCloudFilesDarkMode(false));
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -46,15 +46,15 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: orbitTheme(dark: true),
+        theme: cloudfilesTheme(dark: true),
         home: const DesignGalleryScreen(),
       ),
     );
     await tester.pumpAndSettle();
-    expect(OrbitColors.isDark, isTrue);
+    expect(CloudFilesColors.isDark, isTrue);
     expect(find.text('Design gallery'), findsOneWidget);
     expect(find.text('COLOUR'), findsOneWidget);
-    expect(find.byType(OrbitCard), findsWidgets);
+    expect(find.byType(CloudFilesCard), findsWidgets);
     expect(tester.takeException(), isNull);
 
     final scrollable = find.descendant(
@@ -92,7 +92,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
-        theme: orbitTheme(),
+        theme: cloudfilesTheme(),
         home: const DesignGalleryScreen(),
       ),
     );

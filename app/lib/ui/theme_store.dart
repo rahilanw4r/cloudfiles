@@ -26,7 +26,7 @@ bool decodeDynamicColor(String? value) => value != 'false';
 class ThemeModeStore {
   ThemeModeStore(this._db);
 
-  final OrbitDatabase _db;
+  final CloudFilesDatabase _db;
 
   Future<ThemeMode> load() async {
     final row = await (_db.select(_db.settings)
@@ -60,7 +60,7 @@ class ThemeModeStore {
 class DynamicColorStore {
   DynamicColorStore(this._db);
 
-  final OrbitDatabase _db;
+  final CloudFilesDatabase _db;
 
   Future<bool> load() async {
     final row = await (_db.select(_db.settings)
@@ -88,7 +88,7 @@ class DynamicColorStore {
 }
 
 /// Reads the system wallpaper seed color on Android 12+ via platform channel.
-abstract final class OrbitDynamicColorBridge {
+abstract final class CloudFilesDynamicColorBridge {
   static const MethodChannel _channel = MethodChannel('cloudfiles/dynamic_color');
 
   /// Returns the ARGB wallpaper seed color, or `null` when unavailable.

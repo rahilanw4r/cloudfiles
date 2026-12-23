@@ -10,17 +10,17 @@ import 'package:path/path.dart' as p;
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../ui/liquid_glass.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 import '../vault/playback_store.dart';
 import '../vault/vault_service.dart';
 import 'media_tracks.dart';
-import 'orbit_player.dart';
+import 'cloudfiles_player.dart';
 import 'screen_brightness_service.dart';
 
 /// Builds the platform player for a loopback URL. Tests can swap it out.
-typedef Media3PlayerFactory = OrbitMedia3Player Function();
+typedef Media3PlayerFactory = CloudFilesMedia3Player Function();
 
 enum _MediaStage { loading, ready, error }
 
@@ -55,10 +55,10 @@ extension on _VideoOrientation {
         _VideoOrientation.landscape => l10n.mediaOrientationLandscape,
       };
 
-  OrbitGlyph get icon => switch (this) {
-        _VideoOrientation.auto => OrbitGlyph.rotate,
-        _VideoOrientation.portrait => OrbitGlyph.portrait,
-        _VideoOrientation.landscape => OrbitGlyph.landscape,
+  CloudFilesGlyph get icon => switch (this) {
+        _VideoOrientation.auto => CloudFilesGlyph.rotate,
+        _VideoOrientation.portrait => CloudFilesGlyph.portrait,
+        _VideoOrientation.landscape => CloudFilesGlyph.landscape,
       };
 
   List<DeviceOrientation> get preferredOrientations => switch (this) {
@@ -192,9 +192,9 @@ class _MediaViewState extends ConsumerState<MediaView>
 
   _MediaStage _stage = _MediaStage.loading;
   MediaStreamHandle? _handle;
-  OrbitMedia3Player? _player;
-  final ValueNotifier<OrbitPlayerState> _playerState =
-      ValueNotifier(const OrbitPlayerState());
+  CloudFilesMedia3Player? _player;
+  final ValueNotifier<CloudFilesPlayerState> _playerState =
+      ValueNotifier(const CloudFilesPlayerState());
   final ValueNotifier<({bool playing, bool buffering})> _transport =
       ValueNotifier((playing: false, buffering: false));
   final ValueNotifier<List<String>> _cues = ValueNotifier(const <String>[]);
@@ -338,17 +338,17 @@ class _MediaViewState extends ConsumerState<MediaView>
     }
   }
 
-  OrbitMedia3Player _createPlayer() {
+  CloudFilesMedia3Player _createPlayer() {
     final factory = widget.media3PlayerFactory;
     if (factory != null) return factory();
-    return OrbitMedia3Player();
+    return CloudFilesMedia3Player();
   }
 
   Future<void> _open({bool retry = false}) async {
     final attempt = ++_attempt;
     if (retry) _resetForRetry();
     MediaStreamHandle? handle;
-    OrbitMedia3Player? player;
+    CloudFilesMedia3Player? player;
     try {
       handle = await ref.read(vaultServiceProvider).openMediaStream(
             widget.nodeId,
@@ -449,7 +449,7 @@ class _MediaViewState extends ConsumerState<MediaView>
     }
   }
 
-  void _syncPlayerState(OrbitPlayerState state) {
+  void _syncPlayerState(CloudFilesPlayerState state) {
     _playerState.value = state;
     final transport = (playing: state.playing, buffering: state.isBuffering);
     if (_transport.value != transport) _transport.value = transport;
@@ -468,7 +468,7 @@ class _MediaViewState extends ConsumerState<MediaView>
   void _resetForRetry() {
     _seekDraft.value = null;
     _hud.value = null;
-    _syncPlayerState(const OrbitPlayerState());
+    _syncPlayerState(const CloudFilesPlayerState());
     _cancelAutoHide();
     _cancelHint();
     _playbackSaveTimer?.cancel();
@@ -655,7 +655,7 @@ class _MediaViewState extends ConsumerState<MediaView>
     _inPip = false;
   }
 
-  Future<void> _abandonPlayer(OrbitMedia3Player player) async {
+  Future<void> _abandonPlayer(CloudFilesMedia3Player player) async {
     if (identical(_player, player)) {
       try {
         player.removeListener(_onPlayerChanged);
@@ -673,7 +673,7 @@ class _MediaViewState extends ConsumerState<MediaView>
     await _disposePlayerQuietly(player);
   }
 
-  Future<void> _disposePlayerQuietly(OrbitMedia3Player player) async {
+  Future<void> _disposePlayerQuietly(CloudFilesMedia3Player player) async {
     try {
       player.dispose();
     } on Object {
@@ -988,7 +988,7 @@ class _MediaViewState extends ConsumerState<MediaView>
     if (!mounted) return;
     final landscape =
         MediaQuery.orientationOf(context) == Orientation.landscape;
-    OrbitToast.show(
+    CloudFilesToast.show(
       context,
       message,
       duration: const Duration(seconds: 2),
@@ -1003,10 +1003,10 @@ class _MediaViewState extends ConsumerState<MediaView>
     _cancelAutoHide();
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: OrbitColors.surfaceRaised,
+      backgroundColor: CloudFilesColors.surfaceRaised,
       showDragHandle: true,
       builder: (sheetContext) {
-        return ValueListenableBuilder<OrbitPlayerState>(
+        return ValueListenableBuilder<CloudFilesPlayerState>(
           valueListenable: _playerState,
           builder: (context, state, _) {
             final audioTracks = state.audioTracks;
@@ -1015,10 +1015,10 @@ class _MediaViewState extends ConsumerState<MediaView>
               top: false,
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
-                  OrbitSpacing.four,
+                  CloudFilesSpacing.four,
                   0,
-                  OrbitSpacing.four,
-                  OrbitSpacing.four,
+                  CloudFilesSpacing.four,
+                  CloudFilesSpacing.four,
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -1043,7 +1043,7 @@ class _MediaViewState extends ConsumerState<MediaView>
                       ],
                     ),
                     if (audioTracks.isNotEmpty) ...[
-                      const SizedBox(height: OrbitSpacing.two),
+                      const SizedBox(height: CloudFilesSpacing.two),
                       Text(
                         l10n.filterAudio,
                         style: Theme.of(context).textTheme.labelLarge,
@@ -1053,13 +1053,13 @@ class _MediaViewState extends ConsumerState<MediaView>
                           key: ValueKey('media-audio-track-$i'),
                           contentPadding: EdgeInsets.zero,
                           title: Text(audioTracks[i].displayName),
-                          leading: OrbitIcon(
+                          leading: CloudFilesIcon(
                             _sameSelection(
                               audioTracks[i],
                               state.selectedAudio,
                             )
-                                ? OrbitGlyph.radioSelected
-                                : OrbitGlyph.radioUnselected,
+                                ? CloudFilesGlyph.radioSelected
+                                : CloudFilesGlyph.radioUnselected,
                             size: 22,
                           ),
                           selected: _sameSelection(
@@ -1071,7 +1071,7 @@ class _MediaViewState extends ConsumerState<MediaView>
                           ),
                         ),
                     ],
-                    const SizedBox(height: OrbitSpacing.two),
+                    const SizedBox(height: CloudFilesSpacing.two),
                     Text(
                       l10n.mediaSubtitles,
                       style: Theme.of(context).textTheme.labelLarge,
@@ -1080,10 +1080,10 @@ class _MediaViewState extends ConsumerState<MediaView>
                       key: const ValueKey('media-subtitle-off'),
                       contentPadding: EdgeInsets.zero,
                       title: Text(l10n.mediaTracksOff),
-                      leading: OrbitIcon(
+                      leading: CloudFilesIcon(
                         state.selectedText == null
-                            ? OrbitGlyph.radioSelected
-                            : OrbitGlyph.radioUnselected,
+                            ? CloudFilesGlyph.radioSelected
+                            : CloudFilesGlyph.radioUnselected,
                         size: 22,
                       ),
                       selected: state.selectedText == null,
@@ -1094,13 +1094,13 @@ class _MediaViewState extends ConsumerState<MediaView>
                         key: ValueKey('media-subtitle-track-$i'),
                         contentPadding: EdgeInsets.zero,
                         title: Text(subtitleTracks[i].displayName),
-                        leading: OrbitIcon(
+                        leading: CloudFilesIcon(
                           _sameSelection(
                             subtitleTracks[i],
                             state.selectedText,
                           )
-                              ? OrbitGlyph.radioSelected
-                              : OrbitGlyph.radioUnselected,
+                              ? CloudFilesGlyph.radioSelected
+                              : CloudFilesGlyph.radioUnselected,
                           size: 22,
                         ),
                         selected: _sameSelection(
@@ -1113,7 +1113,7 @@ class _MediaViewState extends ConsumerState<MediaView>
                       ),
                     if (audioTracks.isEmpty && subtitleTracks.isEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(top: OrbitSpacing.two),
+                        padding: const EdgeInsets.only(top: CloudFilesSpacing.two),
                         child: Text(
                           l10n.mediaNoEmbeddedTracks,
                           style: Theme.of(context).textTheme.bodySmall,
@@ -1135,13 +1135,13 @@ class _MediaViewState extends ConsumerState<MediaView>
     _cancelAutoHide();
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: OrbitViewerColors.menu,
+      backgroundColor: CloudFilesViewerColors.menu,
       elevation: 0,
       showDragHandle: false,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(OrbitRadii.sheet),
+          top: Radius.circular(CloudFilesRadii.sheet),
         ),
       ),
       builder: (sheetContext) {
@@ -1152,10 +1152,10 @@ class _MediaViewState extends ConsumerState<MediaView>
           child: SingleChildScrollView(
             key: const ValueKey('media-more-sheet'),
             padding: const EdgeInsets.fromLTRB(
-              OrbitSpacing.four,
-              OrbitSpacing.two,
-              OrbitSpacing.four,
-              OrbitSpacing.four,
+              CloudFilesSpacing.four,
+              CloudFilesSpacing.two,
+              CloudFilesSpacing.four,
+              CloudFilesSpacing.four,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1166,12 +1166,12 @@ class _MediaViewState extends ConsumerState<MediaView>
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: OrbitViewerColors.text.withOpacity(0.24),
-                      borderRadius: BorderRadius.circular(OrbitRadii.full),
+                      color: CloudFilesViewerColors.text.withOpacity(0.24),
+                      borderRadius: BorderRadius.circular(CloudFilesRadii.full),
                     ),
                   ),
                 ),
-                const SizedBox(height: OrbitSpacing.four),
+                const SizedBox(height: CloudFilesSpacing.four),
                 Row(
                   children: [
                     Expanded(
@@ -1181,7 +1181,7 @@ class _MediaViewState extends ConsumerState<MediaView>
                             .textTheme
                             .titleLarge
                             ?.copyWith(
-                              color: OrbitViewerColors.text,
+                              color: CloudFilesViewerColors.text,
                               fontWeight: FontWeight.w700,
                             ),
                       ),
@@ -1190,17 +1190,17 @@ class _MediaViewState extends ConsumerState<MediaView>
                       key: const ValueKey('media-more-done'),
                       onPressed: close,
                       style: TextButton.styleFrom(
-                        foregroundColor: OrbitViewerColors.accent,
+                        foregroundColor: CloudFilesViewerColors.accent,
                       ),
                       child: Text(l10n.actionDone),
                     ),
                   ],
                 ),
-                const SizedBox(height: OrbitSpacing.one),
+                const SizedBox(height: CloudFilesSpacing.one),
                 _moreActionRow(
                   rowKey: const ValueKey('media-fit'),
                   semanticsId: 'media-fit',
-                  glyph: OrbitGlyph.fit,
+                  glyph: CloudFilesGlyph.fit,
                   label: l10n.mediaVideoFitTooltip(_videoFitLabel(_fit, l10n)),
                   onTap: () {
                     close();
@@ -1212,8 +1212,8 @@ class _MediaViewState extends ConsumerState<MediaView>
                   rowKey: const ValueKey('media-background'),
                   semanticsId: 'media-background',
                   glyph: _backgroundActive
-                      ? OrbitGlyph.stopCircle
-                      : OrbitGlyph.headphones,
+                      ? CloudFilesGlyph.stopCircle
+                      : CloudFilesGlyph.headphones,
                   label: _backgroundActive
                       ? l10n.mediaStopBackground
                       : l10n.mediaPlayInBackground,
@@ -1226,7 +1226,7 @@ class _MediaViewState extends ConsumerState<MediaView>
                   _moreActionRow(
                     rowKey: const ValueKey('media-pip'),
                     semanticsId: 'media-pip',
-                    glyph: OrbitGlyph.pip,
+                    glyph: CloudFilesGlyph.pip,
                     label: l10n.mediaPictureInPicture,
                     onTap: () {
                       close();
@@ -1236,7 +1236,7 @@ class _MediaViewState extends ConsumerState<MediaView>
                 _moreActionRow(
                   rowKey: const ValueKey('media-lock'),
                   semanticsId: 'media-lock',
-                  glyph: OrbitGlyph.lock,
+                  glyph: CloudFilesGlyph.lock,
                   label: l10n.mediaLockControls,
                   onTap: () {
                     close();
@@ -1247,8 +1247,8 @@ class _MediaViewState extends ConsumerState<MediaView>
                   rowKey: const ValueKey('media-fullscreen'),
                   semanticsId: 'media-fullscreen',
                   glyph: _fullscreen
-                      ? OrbitGlyph.fullscreenExit
-                      : OrbitGlyph.fullscreen,
+                      ? CloudFilesGlyph.fullscreenExit
+                      : CloudFilesGlyph.fullscreen,
                   label: _fullscreen
                       ? l10n.mediaExitFullscreen
                       : l10n.mediaFullscreen,
@@ -1270,7 +1270,7 @@ class _MediaViewState extends ConsumerState<MediaView>
   Widget _moreActionRow({
     required Key rowKey,
     required String semanticsId,
-    required OrbitGlyph glyph,
+    required CloudFilesGlyph glyph,
     required String label,
     required VoidCallback onTap,
   }) {
@@ -1282,7 +1282,7 @@ class _MediaViewState extends ConsumerState<MediaView>
         child: InkWell(
           key: rowKey,
           onTap: onTap,
-          borderRadius: BorderRadius.circular(OrbitRadii.medium),
+          borderRadius: BorderRadius.circular(CloudFilesRadii.medium),
           child: _moreRowBody(glyph: glyph, label: label),
         ),
       ),
@@ -1297,10 +1297,10 @@ class _MediaViewState extends ConsumerState<MediaView>
       child: PopupMenuButton<_VideoOrientation>(
         key: const ValueKey('media-orientation'),
         tooltip: l10n.mediaOrientationTooltip,
-        color: OrbitViewerColors.menuRaised,
+        color: CloudFilesViewerColors.menuRaised,
         padding: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(OrbitRadii.medium),
+          borderRadius: BorderRadius.circular(CloudFilesRadii.medium),
         ),
         onSelected: (mode) {
           onClose();
@@ -1316,23 +1316,23 @@ class _MediaViewState extends ConsumerState<MediaView>
                   SizedBox(
                     width: 22,
                     child: mode == _orientation
-                        ? const OrbitIcon(
-                            OrbitGlyph.check,
+                        ? const CloudFilesIcon(
+                            CloudFilesGlyph.check,
                             size: 17,
-                            color: OrbitViewerColors.text,
+                            color: CloudFilesViewerColors.text,
                           )
                         : null,
                   ),
-                  const SizedBox(width: OrbitSpacing.one),
-                  OrbitIcon(
+                  const SizedBox(width: CloudFilesSpacing.one),
+                  CloudFilesIcon(
                     mode.icon,
                     size: 20,
-                    color: OrbitViewerColors.text,
+                    color: CloudFilesViewerColors.text,
                   ),
-                  const SizedBox(width: OrbitSpacing.one),
+                  const SizedBox(width: CloudFilesSpacing.one),
                   Text(
                     mode.label(l10n),
-                    style: const TextStyle(color: OrbitViewerColors.text),
+                    style: const TextStyle(color: CloudFilesViewerColors.text),
                   ),
                 ],
               ),
@@ -1348,7 +1348,7 @@ class _MediaViewState extends ConsumerState<MediaView>
   }
 
   Widget _moreRowBody({
-    required OrbitGlyph glyph,
+    required CloudFilesGlyph glyph,
     required String label,
     String? trailing,
   }) {
@@ -1357,8 +1357,8 @@ class _MediaViewState extends ConsumerState<MediaView>
       constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: OrbitSpacing.three,
-          vertical: OrbitSpacing.two,
+          horizontal: CloudFilesSpacing.three,
+          vertical: CloudFilesSpacing.two,
         ),
         child: Row(
           children: [
@@ -1366,13 +1366,13 @@ class _MediaViewState extends ConsumerState<MediaView>
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: OrbitViewerColors.text.withOpacity(0.08),
-                borderRadius: BorderRadius.circular(OrbitRadii.small),
+                color: CloudFilesViewerColors.text.withOpacity(0.08),
+                borderRadius: BorderRadius.circular(CloudFilesRadii.small),
               ),
               alignment: Alignment.center,
-              child: OrbitIcon(glyph, size: 20, color: OrbitViewerColors.text),
+              child: CloudFilesIcon(glyph, size: 20, color: CloudFilesViewerColors.text),
             ),
-            const SizedBox(width: OrbitSpacing.three),
+            const SizedBox(width: CloudFilesSpacing.three),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1381,7 +1381,7 @@ class _MediaViewState extends ConsumerState<MediaView>
                   Text(
                     label,
                     style: theme.textTheme.titleMedium?.copyWith(
-                      color: OrbitViewerColors.text,
+                      color: CloudFilesViewerColors.text,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1390,7 +1390,7 @@ class _MediaViewState extends ConsumerState<MediaView>
                     Text(
                       trailing,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: OrbitViewerColors.textMuted,
+                        color: CloudFilesViewerColors.textMuted,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -1398,11 +1398,11 @@ class _MediaViewState extends ConsumerState<MediaView>
                 ],
               ),
             ),
-            const SizedBox(width: OrbitSpacing.one),
-            const OrbitIcon(
-              OrbitGlyph.chevronRight,
+            const SizedBox(width: CloudFilesSpacing.one),
+            const CloudFilesIcon(
+              CloudFilesGlyph.chevronRight,
               size: 18,
-              color: OrbitViewerColors.textMuted,
+              color: CloudFilesViewerColors.textMuted,
             ),
           ],
         ),
@@ -1700,7 +1700,7 @@ class _MediaViewState extends ConsumerState<MediaView>
   }
 
   Future<void> _applyVolume(
-    OrbitMedia3Player player,
+    CloudFilesMedia3Player player,
     double volume,
   ) async {
     try {
@@ -1873,10 +1873,10 @@ class _MediaViewState extends ConsumerState<MediaView>
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
-              OrbitSpacing.six,
+              CloudFilesSpacing.six,
               108,
-              OrbitSpacing.six,
-              OrbitSpacing.six,
+              CloudFilesSpacing.six,
+              CloudFilesSpacing.six,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1891,13 +1891,13 @@ class _MediaViewState extends ConsumerState<MediaView>
                       color: Colors.white.withOpacity(0.18),
                     ),
                   ),
-                  child: const OrbitIcon(
-                    OrbitGlyph.videoOff,
+                  child: const CloudFilesIcon(
+                    CloudFilesGlyph.videoOff,
                     size: 32,
                     color: Colors.white,
                   ),
                 ),
-                const SizedBox(height: OrbitSpacing.four),
+                const SizedBox(height: CloudFilesSpacing.four),
                 Text(
                   l10n.mediaCannotPlay,
                   key: const ValueKey('media-error'),
@@ -1907,7 +1907,7 @@ class _MediaViewState extends ConsumerState<MediaView>
                         fontWeight: FontWeight.w700,
                       ),
                 ),
-                const SizedBox(height: OrbitSpacing.one),
+                const SizedBox(height: CloudFilesSpacing.one),
                 Text(
                   l10n.viewerFileStillSafeInVault,
                   textAlign: TextAlign.center,
@@ -1915,12 +1915,12 @@ class _MediaViewState extends ConsumerState<MediaView>
                         color: Colors.white70,
                       ),
                 ),
-                const SizedBox(height: OrbitSpacing.four),
+                const SizedBox(height: CloudFilesSpacing.four),
                 Wrap(
                   alignment: WrapAlignment.center,
                   crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: OrbitSpacing.two,
-                  runSpacing: OrbitSpacing.two,
+                  spacing: CloudFilesSpacing.two,
+                  runSpacing: CloudFilesSpacing.two,
                   children: [
                     OutlinedButton(
                       key: const ValueKey('media-retry'),
@@ -2021,11 +2021,11 @@ class _MediaViewState extends ConsumerState<MediaView>
     final sizedPlayer = SizedBox(
       width: width,
       height: height,
-      child: OrbitVideoSurface(textureId: textureId),
+      child: CloudFilesVideoSurface(textureId: textureId),
     );
     return switch (_fit) {
       _VideoFit.contain => Center(
-          child: OrbitVideoSurface(textureId: textureId, aspectRatio: aspect),
+          child: CloudFilesVideoSurface(textureId: textureId, aspectRatio: aspect),
         ),
       _VideoFit.cover => ClipRect(
           key: const ValueKey('media-surface-fit'),
@@ -2106,7 +2106,7 @@ class _MediaViewState extends ConsumerState<MediaView>
     final landscape =
         MediaQuery.orientationOf(context) == Orientation.landscape;
     final bottom = _locked || !_controlsVisible
-        ? OrbitSpacing.six
+        ? CloudFilesSpacing.six
         : (landscape ? 76.0 : 148.0);
     return Positioned.fill(
       child: IgnorePointer(
@@ -2118,8 +2118,8 @@ class _MediaViewState extends ConsumerState<MediaView>
               top: false,
               child: Padding(
                 padding: EdgeInsets.only(
-                  left: OrbitSpacing.four,
-                  right: OrbitSpacing.four,
+                  left: CloudFilesSpacing.four,
+                  right: CloudFilesSpacing.four,
                   bottom: bottom,
                 ),
                 child: Align(
@@ -2128,12 +2128,12 @@ class _MediaViewState extends ConsumerState<MediaView>
                     key: const ValueKey('media-cue'),
                     constraints: const BoxConstraints(maxWidth: 680),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: OrbitSpacing.three,
-                      vertical: OrbitSpacing.one + 2,
+                      horizontal: CloudFilesSpacing.three,
+                      vertical: CloudFilesSpacing.one + 2,
                     ),
                     decoration: BoxDecoration(
                       color: Colors.black.withOpacity(0.76),
-                      borderRadius: BorderRadius.circular(OrbitRadii.small),
+                      borderRadius: BorderRadius.circular(CloudFilesRadii.small),
                     ),
                     child: Text(
                       cues.join('\n'),
@@ -2193,14 +2193,14 @@ class _MediaViewState extends ConsumerState<MediaView>
                 scale: 0.96,
                 child: GlassSurface(
                   key: const ValueKey('media-scrub-preview'),
-                  borderRadius: BorderRadius.circular(OrbitRadii.large),
+                  borderRadius: BorderRadius.circular(CloudFilesRadii.large),
                   blur: 0,
                   tint: const Color(0xFF0B0D18),
                   opacity: 0.8,
                   border: Border.all(color: Colors.white.withOpacity(0.18)),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: OrbitSpacing.four,
-                    vertical: OrbitSpacing.two,
+                    horizontal: CloudFilesSpacing.four,
+                    vertical: CloudFilesSpacing.two,
                   ),
                   child: Text(
                     _formatMediaTime(Duration(milliseconds: draft.round())),
@@ -2220,19 +2220,19 @@ class _MediaViewState extends ConsumerState<MediaView>
     );
   }
 
-  OrbitGlyph _hudIcon(_GestureHud hud) {
+  CloudFilesGlyph _hudIcon(_GestureHud hud) {
     return switch (hud.kind) {
-      _GestureHudKind.seekBack => OrbitGlyph.replay10,
-      _GestureHudKind.seekForward => OrbitGlyph.forward10,
+      _GestureHudKind.seekBack => CloudFilesGlyph.replay10,
+      _GestureHudKind.seekForward => CloudFilesGlyph.forward10,
       _GestureHudKind.volume => hud.level != null && hud.level! <= 0.001
-          ? OrbitGlyph.volumeOff
-          : OrbitGlyph.volume,
-      _GestureHudKind.brightness => OrbitGlyph.brightness,
-      _GestureHudKind.play => OrbitGlyph.play,
-      _GestureHudKind.pause => OrbitGlyph.pause,
-      _GestureHudKind.speed => OrbitGlyph.fastForward,
-      _GestureHudKind.fit => OrbitGlyph.fit,
-      _GestureHudKind.info => OrbitGlyph.rotate,
+          ? CloudFilesGlyph.volumeOff
+          : CloudFilesGlyph.volume,
+      _GestureHudKind.brightness => CloudFilesGlyph.brightness,
+      _GestureHudKind.play => CloudFilesGlyph.play,
+      _GestureHudKind.pause => CloudFilesGlyph.pause,
+      _GestureHudKind.speed => CloudFilesGlyph.fastForward,
+      _GestureHudKind.fit => CloudFilesGlyph.fit,
+      _GestureHudKind.info => CloudFilesGlyph.rotate,
     };
   }
 
@@ -2263,21 +2263,21 @@ class _MediaViewState extends ConsumerState<MediaView>
     final level = hud.level?.clamp(0.0, 1.0).toDouble();
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: OrbitSpacing.four),
+        padding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.four),
         child: Align(
           alignment: alignment,
           child: _OneShotTransition(
             scale: 0.96,
             child: GlassSurface(
               key: const ValueKey('media-gesture-hud'),
-              borderRadius: BorderRadius.circular(OrbitRadii.full),
+              borderRadius: BorderRadius.circular(CloudFilesRadii.full),
               blur: 0,
               tint: const Color(0xFF0B0D18),
               opacity: 0.78,
               border: Border.all(color: Colors.white.withOpacity(0.18)),
               padding: const EdgeInsets.symmetric(
-                horizontal: OrbitSpacing.four,
-                vertical: OrbitSpacing.two,
+                horizontal: CloudFilesSpacing.four,
+                vertical: CloudFilesSpacing.two,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -2285,8 +2285,8 @@ class _MediaViewState extends ConsumerState<MediaView>
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      OrbitIcon(_hudIcon(hud), color: Colors.white, size: 22),
-                      const SizedBox(width: OrbitSpacing.two),
+                      CloudFilesIcon(_hudIcon(hud), color: Colors.white, size: 22),
+                      const SizedBox(width: CloudFilesSpacing.two),
                       Flexible(
                         child: MediaQuery.withClampedTextScaling(
                           maxScaleFactor: 1.25,
@@ -2304,7 +2304,7 @@ class _MediaViewState extends ConsumerState<MediaView>
                     ],
                   ),
                   if (level != null) ...[
-                    const SizedBox(height: OrbitSpacing.one),
+                    const SizedBox(height: CloudFilesSpacing.one),
                     SizedBox(
                       width: 96,
                       height: 4,
@@ -2314,7 +2314,7 @@ class _MediaViewState extends ConsumerState<MediaView>
                           value: level,
                           backgroundColor: Colors.white.withOpacity(0.22),
                           valueColor: AlwaysStoppedAnimation<Color>(
-                            OrbitColors.accent,
+                            CloudFilesColors.accent,
                           ),
                         ),
                       ),
@@ -2335,9 +2335,9 @@ class _MediaViewState extends ConsumerState<MediaView>
       right: 0,
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(OrbitSpacing.three),
+          padding: const EdgeInsets.all(CloudFilesSpacing.three),
           child: GlassSurface(
-            borderRadius: BorderRadius.circular(OrbitRadii.full),
+            borderRadius: BorderRadius.circular(CloudFilesRadii.full),
             blur: 0,
             tint: const Color(0xFF0B0D18),
             opacity: 0.55,
@@ -2346,8 +2346,8 @@ class _MediaViewState extends ConsumerState<MediaView>
               key: const ValueKey('media-unlock'),
               tooltip: context.l10n.mediaUnlockControls,
               onPressed: _unlockControls,
-              icon: const OrbitIcon(
-                OrbitGlyph.lockOpen,
+              icon: const CloudFilesIcon(
+                CloudFilesGlyph.lockOpen,
                 color: Colors.white,
               ),
             ),
@@ -2380,8 +2380,8 @@ class _MediaViewState extends ConsumerState<MediaView>
             end: Alignment.topCenter,
             stops: landscape ? const [0.0, 0.72, 1.0] : const [0.0, 0.5, 1.0],
             colors: [
-              OrbitViewerColors.chrome.withOpacity(0.94),
-              OrbitViewerColors.chrome.withOpacity(0.58),
+              CloudFilesViewerColors.chrome.withOpacity(0.94),
+              CloudFilesViewerColors.chrome.withOpacity(0.58),
               Colors.transparent,
             ],
           ),
@@ -2404,7 +2404,7 @@ class _MediaViewState extends ConsumerState<MediaView>
       mainAxisSize: MainAxisSize.min,
       children: [
         _videoSeekRow(context),
-        const SizedBox(height: OrbitSpacing.one),
+        const SizedBox(height: CloudFilesSpacing.one),
         Center(child: _primaryCluster(context)),
       ],
     );
@@ -2416,9 +2416,9 @@ class _MediaViewState extends ConsumerState<MediaView>
       children: [
         _videoPlayToggle(),
         _muteButton(context),
-        const SizedBox(width: OrbitSpacing.one),
+        const SizedBox(width: CloudFilesSpacing.one),
         Expanded(child: _videoSeekRow(context, compact: true)),
-        const SizedBox(width: OrbitSpacing.one),
+        const SizedBox(width: CloudFilesSpacing.one),
         _speedMenu(context, onDark: true, clustered: true, compact: true),
         _tracksButton(context),
         _moreButton(context),
@@ -2428,7 +2428,7 @@ class _MediaViewState extends ConsumerState<MediaView>
 
   TextStyle? _timeStyle(BuildContext context, {required bool onDark}) {
     return Theme.of(context).textTheme.labelSmall?.copyWith(
-      color: onDark ? OrbitViewerColors.textMuted : OrbitColors.textSecondary,
+      color: onDark ? CloudFilesViewerColors.textMuted : CloudFilesColors.textSecondary,
       fontWeight: FontWeight.w600,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
@@ -2438,11 +2438,11 @@ class _MediaViewState extends ConsumerState<MediaView>
     final textStyle = _timeStyle(context, onDark: true);
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: compact ? 0 : OrbitSpacing.one,
+        horizontal: compact ? 0 : CloudFilesSpacing.one,
       ),
       child: Row(
         children: [
-          ValueListenableBuilder<OrbitPlayerState>(
+          ValueListenableBuilder<CloudFilesPlayerState>(
             valueListenable: _playerState,
             builder: (context, state, _) => ValueListenableBuilder<double?>(
               valueListenable: _seekDraft,
@@ -2453,10 +2453,10 @@ class _MediaViewState extends ConsumerState<MediaView>
               ),
             ),
           ),
-          const SizedBox(width: OrbitSpacing.one),
+          const SizedBox(width: CloudFilesSpacing.one),
           Expanded(child: _liveSeekBar(context, onDark: true, compact: true)),
-          const SizedBox(width: OrbitSpacing.one),
-          ValueListenableBuilder<OrbitPlayerState>(
+          const SizedBox(width: CloudFilesSpacing.one),
+          ValueListenableBuilder<CloudFilesPlayerState>(
             valueListenable: _playerState,
             builder: (context, state, _) => _clampedText(
               context,
@@ -2478,7 +2478,7 @@ class _MediaViewState extends ConsumerState<MediaView>
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
             children: [
-              ValueListenableBuilder<OrbitPlayerState>(
+              ValueListenableBuilder<CloudFilesPlayerState>(
                 valueListenable: _playerState,
                 builder: (context, state, _) => ValueListenableBuilder<double?>(
                   valueListenable: _seekDraft,
@@ -2490,7 +2490,7 @@ class _MediaViewState extends ConsumerState<MediaView>
                 ),
               ),
               const Spacer(),
-              ValueListenableBuilder<OrbitPlayerState>(
+              ValueListenableBuilder<CloudFilesPlayerState>(
                 valueListenable: _playerState,
                 builder: (context, state, _) => _clampedText(
                   context,
@@ -2510,7 +2510,7 @@ class _MediaViewState extends ConsumerState<MediaView>
     bool onDark = false,
     bool compact = false,
   }) {
-    return ValueListenableBuilder<OrbitPlayerState>(
+    return ValueListenableBuilder<CloudFilesPlayerState>(
       valueListenable: _playerState,
       builder: (context, value, _) => ValueListenableBuilder<double?>(
         valueListenable: _seekDraft,
@@ -2531,10 +2531,10 @@ class _MediaViewState extends ConsumerState<MediaView>
                 ? l10n.transferPause
                 : l10n.mediaPlay;
         final glyph = _completed
-            ? OrbitGlyph.replay
+            ? CloudFilesGlyph.replay
             : transport.playing
-                ? OrbitGlyph.pause
-                : OrbitGlyph.play;
+                ? CloudFilesGlyph.pause
+                : CloudFilesGlyph.play;
         return _semanticControl(
           identifier: 'media-play',
           label: tooltip,
@@ -2543,17 +2543,17 @@ class _MediaViewState extends ConsumerState<MediaView>
             tooltip: tooltip,
             onPressed: _completed ? _replay : _togglePlay,
             style: IconButton.styleFrom(
-              backgroundColor: OrbitViewerColors.text,
-              foregroundColor: OrbitViewerColors.menu,
+              backgroundColor: CloudFilesViewerColors.text,
+              foregroundColor: CloudFilesViewerColors.menu,
               fixedSize: const Size.square(48),
               padding: EdgeInsets.zero,
               shape: const CircleBorder(),
             ),
             iconSize: 28,
-            icon: OrbitIcon(
+            icon: CloudFilesIcon(
               glyph,
               size: 26,
-              color: OrbitViewerColors.menu,
+              color: CloudFilesViewerColors.menu,
             ),
           ),
         );
@@ -2564,11 +2564,11 @@ class _MediaViewState extends ConsumerState<MediaView>
   Widget _primaryCluster(BuildContext context) {
     return Container(
       key: const ValueKey('media-controls-cluster'),
-      padding: const EdgeInsets.all(OrbitSpacing.one),
+      padding: const EdgeInsets.all(CloudFilesSpacing.one),
       decoration: BoxDecoration(
-        color: OrbitViewerColors.menu.withOpacity(0.78),
-        borderRadius: BorderRadius.circular(OrbitRadii.full),
-        border: Border.all(color: OrbitViewerColors.divider),
+        color: CloudFilesViewerColors.menu.withOpacity(0.78),
+        borderRadius: BorderRadius.circular(CloudFilesRadii.full),
+        border: Border.all(color: CloudFilesViewerColors.divider),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -2591,7 +2591,7 @@ class _MediaViewState extends ConsumerState<MediaView>
         key: const ValueKey('media-mute'),
         semanticsId: 'media-mute',
         tooltip: muted ? l10n.mediaUnmute : l10n.mediaMute,
-        glyph: muted ? OrbitGlyph.volumeOff : OrbitGlyph.volume,
+        glyph: muted ? CloudFilesGlyph.volumeOff : CloudFilesGlyph.volume,
         iconSize: 22,
         size: 48,
         glass: false,
@@ -2605,7 +2605,7 @@ class _MediaViewState extends ConsumerState<MediaView>
       key: const ValueKey('media-tracks'),
       semanticsId: 'media-tracks',
       tooltip: context.l10n.mediaTracksTitle,
-      glyph: OrbitGlyph.subtitles,
+      glyph: CloudFilesGlyph.subtitles,
       iconSize: 22,
       size: 48,
       glass: false,
@@ -2618,7 +2618,7 @@ class _MediaViewState extends ConsumerState<MediaView>
       key: const ValueKey('media-more'),
       semanticsId: 'media-more',
       tooltip: context.l10n.viewerMoreTooltip,
-      glyph: OrbitGlyph.more,
+      glyph: CloudFilesGlyph.more,
       iconSize: 22,
       size: 48,
       glass: false,
@@ -2645,7 +2645,7 @@ class _MediaViewState extends ConsumerState<MediaView>
     Key? key,
     String? semanticsId,
     required String tooltip,
-    required OrbitGlyph glyph,
+    required CloudFilesGlyph glyph,
     required VoidCallback onPressed,
     double iconSize = 22,
     double size = 44,
@@ -2660,19 +2660,19 @@ class _MediaViewState extends ConsumerState<MediaView>
         onPressed: onPressed,
         iconSize: iconSize,
         style: IconButton.styleFrom(
-          foregroundColor: OrbitViewerColors.text,
+          foregroundColor: CloudFilesViewerColors.text,
           backgroundColor: glass
-              ? OrbitViewerColors.text.withOpacity(0.12)
+              ? CloudFilesViewerColors.text.withOpacity(0.12)
               : Colors.transparent,
           side: glass
-              ? const BorderSide(color: OrbitViewerColors.divider)
+              ? const BorderSide(color: CloudFilesViewerColors.divider)
               : BorderSide.none,
           fixedSize: Size.square(size),
           tapTargetSize: size < 48 ? MaterialTapTargetSize.shrinkWrap : null,
           padding: EdgeInsets.zero,
           shape: const CircleBorder(),
         ),
-        icon: OrbitIcon(glyph, size: iconSize, color: OrbitViewerColors.text),
+        icon: CloudFilesIcon(glyph, size: iconSize, color: CloudFilesViewerColors.text),
       ),
     );
   }
@@ -2704,10 +2704,10 @@ class _MediaViewState extends ConsumerState<MediaView>
   }) {
     final l10n = context.l10n;
     final foreground =
-        onDark ? OrbitViewerColors.text : OrbitColors.textPrimary;
+        onDark ? CloudFilesViewerColors.text : CloudFilesColors.textPrimary;
     const gap = 3.0;
     final height = clustered ? 48.0 : 34.0;
-    final horizontal = clustered ? OrbitSpacing.three : 10.0;
+    final horizontal = clustered ? CloudFilesSpacing.three : 10.0;
     return _semanticControl(
       identifier: 'media-speed',
       label: l10n.mediaPlaybackSpeed,
@@ -2725,10 +2725,10 @@ class _MediaViewState extends ConsumerState<MediaView>
                   SizedBox(
                     width: 22,
                     child: speed == _speed
-                        ? const OrbitIcon(OrbitGlyph.check, size: 17)
+                        ? const CloudFilesIcon(CloudFilesGlyph.check, size: 17)
                         : null,
                   ),
-                  const SizedBox(width: OrbitSpacing.one),
+                  const SizedBox(width: CloudFilesSpacing.one),
                   Text(formatPlaybackSpeed(speed)),
                 ],
               ),
@@ -2742,19 +2742,19 @@ class _MediaViewState extends ConsumerState<MediaView>
               ? null
               : BoxDecoration(
                   color: onDark
-                      ? OrbitViewerColors.text.withOpacity(0.12)
-                      : OrbitColors.surface,
-                  borderRadius: BorderRadius.circular(OrbitRadii.full),
+                      ? CloudFilesViewerColors.text.withOpacity(0.12)
+                      : CloudFilesColors.surface,
+                  borderRadius: BorderRadius.circular(CloudFilesRadii.full),
                   border: Border.all(
                     color: onDark
-                        ? OrbitViewerColors.divider
-                        : OrbitColors.hairline,
+                        ? CloudFilesViewerColors.divider
+                        : CloudFilesColors.hairline,
                   ),
                 ),
           child: compact
               ? Center(
-                  child: OrbitIcon(
-                    OrbitGlyph.speed,
+                  child: CloudFilesIcon(
+                    CloudFilesGlyph.speed,
                     size: 20,
                     color: foreground,
                   ),
@@ -2762,8 +2762,8 @@ class _MediaViewState extends ConsumerState<MediaView>
               : Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    OrbitIcon(
-                      OrbitGlyph.speed,
+                    CloudFilesIcon(
+                      CloudFilesGlyph.speed,
                       size: 18,
                       color: foreground,
                     ),
@@ -2817,10 +2817,10 @@ class _MediaViewState extends ConsumerState<MediaView>
         child: Center(
           child: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(
-              OrbitSpacing.four,
+              CloudFilesSpacing.four,
               topInset + 64,
-              OrbitSpacing.four,
-              OrbitSpacing.six,
+              CloudFilesSpacing.four,
+              CloudFilesSpacing.six,
             ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
@@ -2829,7 +2829,7 @@ class _MediaViewState extends ConsumerState<MediaView>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Center(child: _albumArt(artSize)),
-                  const SizedBox(height: OrbitSpacing.five),
+                  const SizedBox(height: CloudFilesSpacing.five),
                   Text(
                     widget.name,
                     maxLines: 2,
@@ -2840,7 +2840,7 @@ class _MediaViewState extends ConsumerState<MediaView>
                       letterSpacing: -0.3,
                     ),
                   ),
-                  const SizedBox(height: OrbitSpacing.one),
+                  const SizedBox(height: CloudFilesSpacing.one),
                   _clampedText(
                     context,
                     subtitle,
@@ -2850,11 +2850,11 @@ class _MediaViewState extends ConsumerState<MediaView>
                       letterSpacing: 0.6,
                     ),
                   ),
-                  const SizedBox(height: OrbitSpacing.three),
+                  const SizedBox(height: CloudFilesSpacing.three),
                   _seekBlock(context, onDark: true),
-                  const SizedBox(height: OrbitSpacing.three),
+                  const SizedBox(height: CloudFilesSpacing.three),
                   _audioTransportRow(),
-                  const SizedBox(height: OrbitSpacing.three),
+                  const SizedBox(height: CloudFilesSpacing.three),
                   _audioUtilityRow(context),
                 ],
               ),
@@ -2870,7 +2870,7 @@ class _MediaViewState extends ConsumerState<MediaView>
       width: size,
       height: size,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(OrbitRadii.xl),
+        borderRadius: BorderRadius.circular(CloudFilesRadii.xl),
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -2908,8 +2908,8 @@ class _MediaViewState extends ConsumerState<MediaView>
               color: Colors.white.withOpacity(0.08),
             ),
           ),
-          OrbitIcon(
-            OrbitGlyph.musicNote,
+          CloudFilesIcon(
+            CloudFilesGlyph.musicNote,
             color: Colors.white,
             size: size * 0.26,
           ),
@@ -2925,16 +2925,16 @@ class _MediaViewState extends ConsumerState<MediaView>
       children: [
         _overlayIconButton(
           tooltip: l10n.mediaBack10Seconds,
-          glyph: OrbitGlyph.replay10,
+          glyph: CloudFilesGlyph.replay10,
           iconSize: 26,
           onPressed: () => _skipBy(const Duration(seconds: -10)),
         ),
-        const SizedBox(width: OrbitSpacing.six),
+        const SizedBox(width: CloudFilesSpacing.six),
         _audioPlayButton(),
-        const SizedBox(width: OrbitSpacing.six),
+        const SizedBox(width: CloudFilesSpacing.six),
         _overlayIconButton(
           tooltip: l10n.mediaForward10Seconds,
-          glyph: OrbitGlyph.forward10,
+          glyph: CloudFilesGlyph.forward10,
           iconSize: 26,
           onPressed: () => _skipBy(const Duration(seconds: 10)),
         ),
@@ -2953,10 +2953,10 @@ class _MediaViewState extends ConsumerState<MediaView>
                 ? l10n.transferPause
                 : l10n.mediaPlay;
         final glyph = _completed
-            ? OrbitGlyph.replay
+            ? CloudFilesGlyph.replay
             : transport.playing
-                ? OrbitGlyph.pause
-                : OrbitGlyph.play;
+                ? CloudFilesGlyph.pause
+                : CloudFilesGlyph.play;
         return IconButton(
           key: const ValueKey('media-play'),
           tooltip: tooltip,
@@ -2969,7 +2969,7 @@ class _MediaViewState extends ConsumerState<MediaView>
             shape: const CircleBorder(),
           ),
           iconSize: 32,
-          icon: OrbitIcon(glyph, size: 30, color: const Color(0xFF0A0C12)),
+          icon: CloudFilesIcon(glyph, size: 30, color: const Color(0xFF0A0C12)),
         );
       },
     );
@@ -2981,21 +2981,21 @@ class _MediaViewState extends ConsumerState<MediaView>
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Flexible(child: _speedMenu(context, onDark: true)),
-        const SizedBox(width: OrbitSpacing.two),
+        const SizedBox(width: CloudFilesSpacing.two),
         _overlayIconButton(
           key: const ValueKey('media-tracks'),
           tooltip: l10n.mediaTracksTitle,
-          glyph: OrbitGlyph.subtitles,
+          glyph: CloudFilesGlyph.subtitles,
           onPressed: () => unawaited(_showTracksSheet()),
         ),
-        const SizedBox(width: OrbitSpacing.two),
+        const SizedBox(width: CloudFilesSpacing.two),
         _overlayIconButton(
           key: const ValueKey('media-background'),
           tooltip: _backgroundActive
               ? l10n.mediaStopBackground
               : l10n.mediaPlayInBackground,
           glyph:
-              _backgroundActive ? OrbitGlyph.stopCircle : OrbitGlyph.headphones,
+              _backgroundActive ? CloudFilesGlyph.stopCircle : CloudFilesGlyph.headphones,
           onPressed: () => unawaited(_toggleBackground()),
         ),
       ],
@@ -3004,7 +3004,7 @@ class _MediaViewState extends ConsumerState<MediaView>
 
   Widget _seekBar(
     BuildContext context,
-    OrbitPlayerState value,
+    CloudFilesPlayerState value,
     double? draft, {
     bool onDark = false,
     bool compact = false,
@@ -3017,7 +3017,7 @@ class _MediaViewState extends ConsumerState<MediaView>
       positionMs,
       value.buffered.inMilliseconds.toDouble().clamp(0.0, maxMs),
     );
-    final accent = onDark ? OrbitViewerColors.accent : OrbitColors.accent;
+    final accent = onDark ? CloudFilesViewerColors.accent : CloudFilesColors.accent;
     final slider = Slider(
       key: const ValueKey('media-seek'),
       value: positionMs,
@@ -3033,9 +3033,9 @@ class _MediaViewState extends ConsumerState<MediaView>
         trackHeight: compact ? 2.5 : 3,
         activeTrackColor: accent,
         inactiveTrackColor:
-            onDark ? OrbitViewerColors.divider : OrbitColors.hairline,
+            onDark ? CloudFilesViewerColors.divider : CloudFilesColors.hairline,
         secondaryActiveTrackColor: accent.withOpacity(0.38),
-        thumbColor: onDark ? OrbitViewerColors.text : OrbitColors.accent,
+        thumbColor: onDark ? CloudFilesViewerColors.text : CloudFilesColors.accent,
         thumbShape: RoundSliderThumbShape(
           enabledThumbRadius: compact ? 5 : 6,
         ),
@@ -3048,7 +3048,7 @@ class _MediaViewState extends ConsumerState<MediaView>
     );
   }
 
-  Duration _seekPosition(OrbitPlayerState value, double? draft) {
+  Duration _seekPosition(CloudFilesPlayerState value, double? draft) {
     if (draft != null) return Duration(milliseconds: draft.round());
     final duration = value.duration;
     if (duration > Duration.zero && value.position > duration) {
@@ -3078,7 +3078,7 @@ class _OneShotTransition extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final duration = orbitFade(context);
+    final duration = cloudfilesFade(context);
     if (duration == Duration.zero) return child;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),

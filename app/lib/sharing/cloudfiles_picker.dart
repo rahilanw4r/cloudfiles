@@ -20,11 +20,11 @@ class PickedDocument {
 /// Bridge to the native document picker and streaming stager.
 ///
 /// [pick] returns immediately after selection with content URIs. [stage]
-/// copies one URI straight into Orbit's staging temp file with a 1 MiB buffer
+/// copies one URI straight into CloudFiles's staging temp file with a 1 MiB buffer
 /// and computes the dedup HMAC-SHA256 hex digest in the same pass. Progress is
 /// delivered through `onStageProgress` at most every 150 ms.
-class OrbitPicker {
-  OrbitPicker({MethodChannel? channel})
+class CloudFilesPicker {
+  CloudFilesPicker({MethodChannel? channel})
       : _channel = channel ?? const MethodChannel(channelName) {
     _channel.setMethodCallHandler(_handleNativeCall);
   }

@@ -11,7 +11,7 @@ HybridClock _clock(String device, {required int physical, int counter = 0}) =>
       deviceId: device,
     );
 
-OrbitOp _op({
+CloudFilesOp _op({
   required String id,
   required HybridClock clock,
   required OpKind kind,
@@ -20,7 +20,7 @@ OrbitOp _op({
   String? parentId,
   String? versionId,
 }) =>
-    OrbitOp(
+    CloudFilesOp(
       id: id,
       clock: clock,
       deviceId: clock.deviceId,
@@ -31,7 +31,7 @@ OrbitOp _op({
       versionId: versionId,
     );
 
-Map<String, OrbitNode> _replay(List<OrbitOp> ops) {
+Map<String, CloudFilesNode> _replay(List<CloudFilesOp> ops) {
   final ordered = [...ops]..sort((a, b) => a.clock.compareTo(b.clock));
   final reducer = OpReducer();
   for (final op in ordered) {

@@ -27,7 +27,7 @@ class _Harness {
   final Directory root;
   final Directory appDirectory;
   final Directory dataDirectory;
-  final OrbitDatabase db;
+  final CloudFilesDatabase db;
   final LocalGateway gateway;
   final LocalMetadataGateway metadataGateway;
   final VaultSession session;
@@ -36,7 +36,7 @@ class _Harness {
 }
 
 Future<_Harness> _harness() async {
-  final root = Directory.systemTemp.createTempSync('orbit-vault-');
+  final root = Directory.systemTemp.createTempSync('cloudfiles-vault-');
   addTearDown(() => root.deleteSync(recursive: true));
   final appDirectory = Directory(p.join(root.path, 'app-support'))
     ..createSync(recursive: true);
@@ -44,7 +44,7 @@ Future<_Harness> _harness() async {
     ..createSync(recursive: true);
   final gateway = await LocalGateway.open(dataDirectory);
   final metadataGateway = LocalMetadataGateway(dataDirectory);
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   final session = VaultSession.fromMasterKey(
     Uint8List.fromList(List<int>.generate(32, (index) => index + 1)),
@@ -325,7 +325,7 @@ void main() {
       harness.service.exportAll(Directory(link.path)),
       throwsA(isA<VaultServiceException>()),
     );
-    final nested = Directory(p.join(link.path, 'orbit', 'new-export'));
+    final nested = Directory(p.join(link.path, 'cloudfiles', 'new-export'));
     await expectLater(
       harness.service.exportAll(nested),
       throwsA(isA<VaultServiceException>()),
@@ -375,7 +375,7 @@ void main() {
     );
     await harness.service.delete(trashed);
 
-    final restoredDb = OrbitDatabase.memory();
+    final restoredDb = CloudFilesDatabase.memory();
     addTearDown(restoredDb.close);
     final result = await VaultService.restore(
       restoredDb,

@@ -8,8 +8,8 @@ import '../db/database.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../ui/components.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 import 'favorites_store.dart';
 
@@ -67,9 +67,9 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
     try {
       await HiddenStore(ref.read(databaseProvider)).show(row.id);
       if (!mounted) return;
-      OrbitToast.show(context, l10n.hiddenItemShown(row.name));
+      CloudFilesToast.show(context, l10n.hiddenItemShown(row.name));
     } on Object {
-      if (mounted) OrbitToast.show(context, l10n.hiddenUnhideFailed);
+      if (mounted) CloudFilesToast.show(context, l10n.hiddenUnhideFailed);
     } finally {
       if (mounted) setState(() => _unhiding.remove(row.id));
     }
@@ -88,11 +88,11 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
       });
     return Scaffold(
       key: const ValueKey('hidden-items-screen'),
-      backgroundColor: OrbitColors.background,
+      backgroundColor: CloudFilesColors.background,
       appBar: AppBar(
         leading: IconButton(
           tooltip: l10n.actionBack,
-          icon: const OrbitIcon(OrbitGlyph.back),
+          icon: const CloudFilesIcon(CloudFilesGlyph.back),
           onPressed: () {
             HapticFeedback.selectionClick();
             Navigator.of(context).maybePop();
@@ -103,19 +103,19 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
       body: SafeArea(
         top: false,
         child: !_loaded
-            ? const Center(child: OrbitLoadingBlock())
+            ? const Center(child: CloudFilesLoadingBlock())
             : items.isEmpty
-                ? OrbitEmptyState(
-                    glyph: OrbitGlyph.visibilityOff,
+                ? CloudFilesEmptyState(
+                    glyph: CloudFilesGlyph.visibilityOff,
                     title: l10n.hiddenEmptyTitle,
                     body: l10n.hiddenEmptyBody,
                   )
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(
-                      OrbitSpacing.two,
-                      OrbitSpacing.two,
-                      OrbitSpacing.two,
-                      OrbitSpacing.six,
+                      CloudFilesSpacing.two,
+                      CloudFilesSpacing.two,
+                      CloudFilesSpacing.two,
+                      CloudFilesSpacing.six,
                     ),
                     itemCount: items.length,
                     itemBuilder: (context, index) {
@@ -127,8 +127,8 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
                         constraints: const BoxConstraints(minHeight: 60),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: OrbitSpacing.two,
-                            vertical: OrbitSpacing.two,
+                            horizontal: CloudFilesSpacing.two,
+                            vertical: CloudFilesSpacing.two,
                           ),
                           child: Row(
                             children: [
@@ -145,7 +145,7 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
                                   size: 44,
                                   loadThumbnail: loadThumbnail,
                                 ),
-                              const SizedBox(width: OrbitSpacing.three),
+                              const SizedBox(width: CloudFilesSpacing.three),
                               Expanded(
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
@@ -173,7 +173,7 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
                                   ],
                                 ),
                               ),
-                              const SizedBox(width: OrbitSpacing.two),
+                              const SizedBox(width: CloudFilesSpacing.two),
                               TextButton(
                                 key: ValueKey('unhide-${row.id}'),
                                 onPressed: unhiding ? null : () => _unhide(row),

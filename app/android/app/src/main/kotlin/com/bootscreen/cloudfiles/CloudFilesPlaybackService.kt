@@ -55,7 +55,7 @@ class CloudFilesPlaybackService : MediaSessionService() {
             .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
             .build()
         val exo = ExoPlayer.Builder(this)
-            .setMediaSourceFactory(orbitStreamMediaSourceFactory())
+            .setMediaSourceFactory(cloudfilesStreamMediaSourceFactory())
             .setAudioAttributes(attributes, true)
             .setHandleAudioBecomingNoisy(true)
             .build()
@@ -63,7 +63,7 @@ class CloudFilesPlaybackService : MediaSessionService() {
 
         val provider = DefaultMediaNotificationProvider.Builder(this)
             .setChannelId(CHANNEL_ID)
-            .setChannelName(R.string.orbit_playback_channel_name)
+            .setChannelName(R.string.cloudfiles_playback_channel_name)
             .build()
         provider.setSmallIcon(R.drawable.ic_stat_cloudfiles)
         setMediaNotificationProvider(provider)
@@ -128,13 +128,13 @@ class CloudFilesPlaybackService : MediaSessionService() {
         CloudFilesBackgroundHandoff.lastPositionMs = startMs
 
         val metadata = MediaMetadata.Builder()
-            .setTitle(getString(R.string.orbit_playback_notification_title))
+            .setTitle(getString(R.string.cloudfiles_playback_notification_title))
             .setIsBrowsable(false)
             .setIsPlayable(true)
             .build()
         val item = MediaItem.Builder()
             .setUri(request.url)
-            .setMediaId("orbit-background")
+            .setMediaId("cloudfiles-background")
             .setMediaMetadata(metadata)
             .build()
         exo.setMediaItem(item, startMs)
@@ -179,8 +179,8 @@ class CloudFilesPlaybackService : MediaSessionService() {
     companion object {
         const val ACTION_START = "com.bootscreen.cloudfiles.action.START_BACKGROUND"
         const val ACTION_STOP = "com.bootscreen.cloudfiles.action.STOP_BACKGROUND"
-        private const val CHANNEL_ID = "orbit_playback"
-        private const val SESSION_ID = "orbit_playback"
+        private const val CHANNEL_ID = "cloudfiles_playback"
+        private const val SESSION_ID = "cloudfiles_playback"
         private const val POSITION_TICK_MS = 500L
     }
 }

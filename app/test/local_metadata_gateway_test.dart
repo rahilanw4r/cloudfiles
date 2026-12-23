@@ -10,7 +10,7 @@ import 'package:cloudfiles/vault/secret_store.dart';
 import 'package:path/path.dart' as p;
 
 Directory _tempRoot() {
-  final directory = Directory.systemTemp.createTempSync('orbit-metadata-');
+  final directory = Directory.systemTemp.createTempSync('cloudfiles-metadata-');
   addTearDown(() => directory.deleteSync(recursive: true));
   return directory;
 }
@@ -103,7 +103,7 @@ void main() {
       deviceId: 'device-test',
     );
     await sync.appendOp(
-      const OrbitOp(
+      const CloudFilesOp(
         id: 'op-1',
         clock: clock,
         deviceId: 'device-test',

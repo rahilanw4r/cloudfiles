@@ -18,14 +18,14 @@ void sweepStalePlaintextTemp(
   final legacy =
       legacyTempDirectory ?? (Platform.isAndroid ? Directory.systemTemp : null);
   if (legacy != null) {
-    _clearDirectory(Directory(p.join(legacy.path, 'orbit-ocr')));
-    _clearDirectory(Directory(p.join(legacy.path, 'orbit-pdf')));
+    _clearDirectory(Directory(p.join(legacy.path, 'cloudfiles-ocr')));
+    _clearDirectory(Directory(p.join(legacy.path, 'cloudfiles-pdf')));
     _sweepLegacyPdfs(legacy);
   }
-  final orbitRoot = Directory(p.join(supportDirectory.path, 'orbit'));
-  if (!orbitRoot.existsSync()) return;
+  final cloudfilesRoot = Directory(p.join(supportDirectory.path, 'cloudfiles'));
+  if (!cloudfilesRoot.existsSync()) return;
   try {
-    for (final entity in orbitRoot.listSync(followLinks: false)) {
+    for (final entity in cloudfilesRoot.listSync(followLinks: false)) {
       if (entity is! Directory) continue;
       if (p.basename(entity.path) == 'telegram-tdlib') continue;
       _sweepBundleTemps(entity);

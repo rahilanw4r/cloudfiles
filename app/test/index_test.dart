@@ -8,14 +8,14 @@ HybridClock _clock() => const HybridClock(
       deviceId: 'dev-a',
     );
 
-OrbitNode _node(
+CloudFilesNode _node(
   String id,
   String? parentId,
   String name, {
   NodeKind kind = NodeKind.fileNode,
   HybridClock? deletedClock,
 }) {
-  return OrbitNode(
+  return CloudFilesNode(
     id: id,
     parentId: parentId,
     name: name,
@@ -28,7 +28,7 @@ OrbitNode _node(
 
 void main() {
   test('children listing by parent', () {
-    final index = OrbitIndex()
+    final index = CloudFilesIndex()
       ..addNode(_node('folder-1', null, 'Docs', kind: NodeKind.folder))
       ..addNode(_node('a', 'folder-1', 'alpha.txt'))
       ..addNode(_node('b', 'folder-1', 'beta.txt'))
@@ -38,7 +38,7 @@ void main() {
   });
 
   test('prefix search is lowercase plain prefix', () {
-    final index = OrbitIndex()
+    final index = CloudFilesIndex()
       ..addNode(_node('a', null, 'Alpha report'))
       ..addNode(_node('b', null, 'alphabet.txt'))
       ..addNode(_node('c', null, 'Beta notes'));
@@ -48,7 +48,7 @@ void main() {
   });
 
   test('tombstoned nodes are hidden', () {
-    final index = OrbitIndex()
+    final index = CloudFilesIndex()
       ..addNode(_node('a', null, 'gone.txt', deletedClock: _clock()))
       ..addNode(_node('b', null, 'kept.txt'));
     expect(index.childrenOf(null).map((n) => n.id), ['b']);

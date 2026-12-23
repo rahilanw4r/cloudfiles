@@ -48,7 +48,7 @@ class ViewerPreferencesStore {
 
   static const String settingsKey = 'viewer_preferences_v1';
 
-  final OrbitDatabase _db;
+  final CloudFilesDatabase _db;
 
   Future<ViewerPreferences> load() async {
     final raw = await readSetting(_db, settingsKey);

@@ -195,7 +195,7 @@ class _FakeDocument extends PdfDocument {
   bool isIdenticalDocumentHandle(Object? other) => identical(this, other);
 }
 
-_FakePdfService _service(OrbitDatabase db) {
+_FakePdfService _service(CloudFilesDatabase db) {
   return _FakePdfService(
     db: db,
     gateway: FakeGateway(),
@@ -209,13 +209,13 @@ _FakePdfService _service(OrbitDatabase db) {
   );
 }
 
-Widget _app(Widget home, _FakePdfService service, OrbitDatabase db) {
+Widget _app(Widget home, _FakePdfService service, CloudFilesDatabase db) {
   return ProviderScope(
     overrides: [
       vaultServiceProvider.overrideWithValue(service),
       databaseProvider.overrideWithValue(db),
     ],
-    child: MaterialApp(theme: orbitTheme(), home: home),
+    child: MaterialApp(theme: cloudfilesTheme(), home: home),
   );
 }
 
@@ -237,7 +237,7 @@ bool _buttonEnabled(WidgetTester tester, String key) {
 
 Future<void> _pumpOpenPdf(
   WidgetTester tester, {
-  required OrbitDatabase db,
+  required CloudFilesDatabase db,
   required _FakePdfService service,
   required PdfDocumentOpener opener,
   String nodeId = 'node-1',
@@ -278,7 +278,7 @@ void main() {
       'shows continuous viewer, remembers page, and deletes temp on dispose',
       (tester) async {
     _useView(tester);
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final service = _service(db);
     _FakeDocument? document;
@@ -347,7 +347,7 @@ void main() {
   testWidgets('shows a plain error state and retry opens the document',
       (tester) async {
     _useView(tester);
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final service = _service(db);
     _FakeDocument? opened;
@@ -392,7 +392,7 @@ void main() {
   testWidgets('empty document fails, closes it, and deletes the temp file',
       (tester) async {
     _useView(tester);
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final service = _service(db);
     _FakeDocument? document;
@@ -420,7 +420,7 @@ void main() {
   testWidgets('restores remembered page and clamps to page count',
       (tester) async {
     _useView(tester);
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final service = _service(db);
     await tester.runAsync(
@@ -487,7 +487,7 @@ void main() {
 
   testWidgets('tap page indicator to jump and validates input', (tester) async {
     _useView(tester);
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final service = _service(db);
     Future<PdfDocument> opener(
@@ -535,7 +535,7 @@ void main() {
 
   testWidgets('search finds matches, navigates, and clears', (tester) async {
     _useView(tester);
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final service = _service(db);
     Future<PdfDocument> opener(
@@ -593,7 +593,7 @@ void main() {
   testWidgets('outline sheet lists entries and jumps to destination',
       (tester) async {
     _useView(tester);
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final service = _service(db);
     Future<PdfDocument> opener(
@@ -643,7 +643,7 @@ void main() {
   testWidgets('password dialog retries wrong password and opens document',
       (tester) async {
     _useView(tester);
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final service = _service(db);
     Future<PdfDocument> opener(
@@ -702,7 +702,7 @@ void main() {
   testWidgets('cancelled password shows friendly error and deletes temp file',
       (tester) async {
     _useView(tester);
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final service = _service(db);
     Future<PdfDocument> opener(
@@ -746,7 +746,7 @@ void main() {
   testWidgets('controls and search fit at 200 percent text', (tester) async {
     _useView(tester);
     _largeText(tester);
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final service = _service(db);
     Future<PdfDocument> opener(

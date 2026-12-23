@@ -21,15 +21,15 @@ void _zeroBytes(Uint8List bytes) {
 // VM. The labels below copy that file exactly so derived keys and the vault
 // id match the app.
 String _deriveVaultId(List<int> masterKey) {
-  final derived = deriveOrbitKey(masterKey, 'vaultid').sublist(0, 16);
+  final derived = deriveCloudFilesKey(masterKey, 'vaultid').sublist(0, 16);
   return derived.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 }
 
 const _helpText = '''
-orbit-recover - offline Orbit vault recovery CLI
+cloudfiles-recover - offline CloudFiles vault recovery CLI
 
 Usage:
-  orbit-recover --phrase-file <path> --data <dir> --out <dir> [--overwrite]
+  cloudfiles-recover --phrase-file <path> --data <dir> --out <dir> [--overwrite]
 
 Options:
   --phrase-file <path>  File holding the 24 word recovery phrase.
@@ -48,7 +48,7 @@ Expected --data layout:
       <sequence>.bin
 
 <data> is the vault root VaultEnvironment produces on a device, such as
-support/orbit/<vaultId>/ on the app support path. LocalGateway.open(root)
+support/cloudfiles/<vaultId>/ on the app support path. LocalGateway.open(root)
 expects root/gateway underneath it, and LocalMetadataGateway(root) expects
 root/metadata.
 
@@ -181,7 +181,7 @@ class _Exporter {
     required this.overwrite,
   });
 
-  final OrbitDatabase db;
+  final CloudFilesDatabase db;
   final LocalGateway gateway;
   final Map<String, VersionWithParts> versionsByNode;
   final Map<String, VersionWithParts> versionsById;
@@ -454,7 +454,7 @@ class _Exporter {
   }
 }
 
-String _pathOf(OrbitNode node, Map<String, OrbitNode> byId) {
+String _pathOf(CloudFilesNode node, Map<String, CloudFilesNode> byId) {
   final names = <String>[_safeName(node.name)];
   final seen = <String>{node.id};
   var parentId = node.parentId;
@@ -467,7 +467,7 @@ String _pathOf(OrbitNode node, Map<String, OrbitNode> byId) {
   return p.joinAll(names.reversed.toList());
 }
 
-bool _hasDeletedAncestor(OrbitNode node, Map<String, OrbitNode> byId) {
+bool _hasDeletedAncestor(CloudFilesNode node, Map<String, CloudFilesNode> byId) {
   final seen = <String>{node.id};
   var parentId = node.parentId;
   while (parentId != null && seen.add(parentId)) {
@@ -480,7 +480,7 @@ bool _hasDeletedAncestor(OrbitNode node, Map<String, OrbitNode> byId) {
 }
 
 List<String> _skippedPaths(
-  List<OrbitNode> nodes,
+  List<CloudFilesNode> nodes,
   Set<String> visitedNodeIds,
 ) {
   final byId = {for (final node in nodes) node.id: node};
@@ -590,7 +590,7 @@ Future<int> _run(List<String> args) async {
     return 4;
   }
 
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   Uint8List? metadataKey;
   Uint8List? snapshotKey;
   Uint8List? filewrapKey;
@@ -606,9 +606,9 @@ Future<int> _run(List<String> args) async {
       return 4;
     }
 
-    metadataKey = deriveOrbitKey(masterKey, 'metadata');
-    snapshotKey = deriveOrbitKey(masterKey, 'snapshot');
-    filewrapKey = deriveOrbitKey(masterKey, 'filewrap');
+    metadataKey = deriveCloudFilesKey(masterKey, 'metadata');
+    snapshotKey = deriveCloudFilesKey(masterKey, 'snapshot');
+    filewrapKey = deriveCloudFilesKey(masterKey, 'filewrap');
 
     final sync = MetadataSync(
       gateway: LocalMetadataGateway(dataDirectory),
@@ -631,7 +631,7 @@ Future<int> _run(List<String> args) async {
     }
 
     final List<VersionWithParts> versions;
-    final List<OrbitNode> nodes;
+    final List<CloudFilesNode> nodes;
     final List<BundleRow> bundles;
     final List<BundleEntryRow> bundleEntries;
     try {

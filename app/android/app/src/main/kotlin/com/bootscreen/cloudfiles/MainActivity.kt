@@ -46,7 +46,7 @@ class MainActivity : FlutterActivity() {
         Collections.newSetFromMap(WeakHashMap<Intent, Boolean>())
     private val mainHandler = Handler(Looper.getMainLooper())
     private val shareExecutor = Executors.newSingleThreadExecutor { runnable ->
-        Thread(runnable, "orbit-share-inbox").apply { isDaemon = true }
+        Thread(runnable, "cloudfiles-share-inbox").apply { isDaemon = true }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -682,7 +682,7 @@ class MainActivity : FlutterActivity() {
         private const val CHANNEL_NAME = "cloudfiles/share_inbox"
         private const val OUTBOUND_CHANNEL_NAME = "cloudfiles/share_out"
         private const val DYNAMIC_COLOR_CHANNEL_NAME = "cloudfiles/dynamic_color"
-        private const val ENGINE_ID = "orbit-main-engine"
+        private const val ENGINE_ID = "cloudfiles-main-engine"
         private const val CLOUDFILES_TMP_DIR = "cloudfiles-tmp"
         private const val MAX_SHARE_FILES = 50
         private const val MAX_SHARE_IN_FILES = 100
@@ -691,7 +691,7 @@ class MainActivity : FlutterActivity() {
             Regex("^[A-Za-z0-9._+*-]+/[A-Za-z0-9._+*-]+\$")
         private val MAX_TOTAL_BYTES = 4L * 1024 * 1024 * 1024
         private const val STALE_CACHE_MILLIS = 24L * 60L * 60L * 1000L
-        private val IMMEDIATE_SWEEP_CACHE_DIRS = listOf("orbit-ocr", "orbit-pdf")
+        private val IMMEDIATE_SWEEP_CACHE_DIRS = listOf("cloudfiles-ocr", "cloudfiles-pdf")
         private val STALE_CACHE_DIRS = listOf("shared", "picked", "updates")
         private val ALLOWED_OPEN_URL_HOSTS = setOf("my.telegram.org")
     }

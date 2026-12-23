@@ -13,7 +13,7 @@ final _hmacSha256 = DartHmac.sha256();
 const int nonceLength = 24;
 const int tagLength = 16;
 const int cipherBlockOverhead = nonceLength + tagLength;
-const String blockNonceLabel = 'orbit-block-nonce-v1';
+const String blockNonceLabel = 'cloudfiles-block-nonce-v1';
 
 Uint8List _u64be(int value) {
   final bytes = Uint8List(8);
@@ -44,7 +44,7 @@ String _hex(List<int> bytes) =>
 /// Synchronous spelling of the package async Hkdf (pure Dart variant):
 /// PRK = HMAC(salt=0*32, IKM=masterKey), T(1) = HMAC(PRK, info || 0x01).
 /// The crypto test cross-checks this against the async package Hkdf.
-Uint8List deriveOrbitKey(List<int> masterKey, String label) {
+Uint8List deriveCloudFilesKey(List<int> masterKey, String label) {
   final prk = _hmac(List<int>.filled(32, 0), masterKey);
   final expandInput = Uint8List.fromList([...utf8.encode(label), 1]);
   return _hmac(prk, expandInput);

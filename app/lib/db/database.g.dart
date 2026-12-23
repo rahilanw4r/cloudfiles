@@ -5559,9 +5559,9 @@ class PlaybackPositionsCompanion extends UpdateCompanion<PlaybackPositionRow> {
   }
 }
 
-abstract class _$OrbitDatabase extends GeneratedDatabase {
-  _$OrbitDatabase(QueryExecutor e) : super(e);
-  $OrbitDatabaseManager get managers => $OrbitDatabaseManager(this);
+abstract class _$CloudFilesDatabase extends GeneratedDatabase {
+  _$CloudFilesDatabase(QueryExecutor e) : super(e);
+  $CloudFilesDatabaseManager get managers => $CloudFilesDatabaseManager(this);
   late final $NodesTable nodes = $NodesTable(this);
   late final $FileVersionsTable fileVersions = $FileVersionsTable(this);
   late final $PartsTable parts = $PartsTable(this);
@@ -5663,7 +5663,7 @@ typedef $$NodesTableUpdateCompanionBuilder = NodesCompanion Function({
 });
 
 class $$NodesTableFilterComposer
-    extends Composer<_$OrbitDatabase, $NodesTable> {
+    extends Composer<_$CloudFilesDatabase, $NodesTable> {
   $$NodesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -5721,7 +5721,7 @@ class $$NodesTableFilterComposer
 }
 
 class $$NodesTableOrderingComposer
-    extends Composer<_$OrbitDatabase, $NodesTable> {
+    extends Composer<_$CloudFilesDatabase, $NodesTable> {
   $$NodesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -5782,7 +5782,7 @@ class $$NodesTableOrderingComposer
 }
 
 class $$NodesTableAnnotationComposer
-    extends Composer<_$OrbitDatabase, $NodesTable> {
+    extends Composer<_$CloudFilesDatabase, $NodesTable> {
   $$NodesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -5834,7 +5834,7 @@ class $$NodesTableAnnotationComposer
 }
 
 class $$NodesTableTableManager extends RootTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $NodesTable,
     NodeRow,
     $$NodesTableFilterComposer,
@@ -5842,10 +5842,10 @@ class $$NodesTableTableManager extends RootTableManager<
     $$NodesTableAnnotationComposer,
     $$NodesTableCreateCompanionBuilder,
     $$NodesTableUpdateCompanionBuilder,
-    (NodeRow, BaseReferences<_$OrbitDatabase, $NodesTable, NodeRow>),
+    (NodeRow, BaseReferences<_$CloudFilesDatabase, $NodesTable, NodeRow>),
     NodeRow,
     PrefetchHooks Function()> {
-  $$NodesTableTableManager(_$OrbitDatabase db, $NodesTable table)
+  $$NodesTableTableManager(_$CloudFilesDatabase db, $NodesTable table)
       : super(TableManagerState(
           db: db,
           table: table,
@@ -5931,7 +5931,7 @@ class $$NodesTableTableManager extends RootTableManager<
 }
 
 typedef $$NodesTableProcessedTableManager = ProcessedTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $NodesTable,
     NodeRow,
     $$NodesTableFilterComposer,
@@ -5939,7 +5939,7 @@ typedef $$NodesTableProcessedTableManager = ProcessedTableManager<
     $$NodesTableAnnotationComposer,
     $$NodesTableCreateCompanionBuilder,
     $$NodesTableUpdateCompanionBuilder,
-    (NodeRow, BaseReferences<_$OrbitDatabase, $NodesTable, NodeRow>),
+    (NodeRow, BaseReferences<_$CloudFilesDatabase, $NodesTable, NodeRow>),
     NodeRow,
     PrefetchHooks Function()>;
 typedef $$FileVersionsTableCreateCompanionBuilder = FileVersionsCompanion
@@ -5974,7 +5974,7 @@ typedef $$FileVersionsTableUpdateCompanionBuilder = FileVersionsCompanion
 });
 
 class $$FileVersionsTableFilterComposer
-    extends Composer<_$OrbitDatabase, $FileVersionsTable> {
+    extends Composer<_$CloudFilesDatabase, $FileVersionsTable> {
   $$FileVersionsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -6021,7 +6021,7 @@ class $$FileVersionsTableFilterComposer
 }
 
 class $$FileVersionsTableOrderingComposer
-    extends Composer<_$OrbitDatabase, $FileVersionsTable> {
+    extends Composer<_$CloudFilesDatabase, $FileVersionsTable> {
   $$FileVersionsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6069,7 +6069,7 @@ class $$FileVersionsTableOrderingComposer
 }
 
 class $$FileVersionsTableAnnotationComposer
-    extends Composer<_$OrbitDatabase, $FileVersionsTable> {
+    extends Composer<_$CloudFilesDatabase, $FileVersionsTable> {
   $$FileVersionsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6112,7 +6112,7 @@ class $$FileVersionsTableAnnotationComposer
 }
 
 class $$FileVersionsTableTableManager extends RootTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $FileVersionsTable,
     FileVersionRow,
     $$FileVersionsTableFilterComposer,
@@ -6122,11 +6122,11 @@ class $$FileVersionsTableTableManager extends RootTableManager<
     $$FileVersionsTableUpdateCompanionBuilder,
     (
       FileVersionRow,
-      BaseReferences<_$OrbitDatabase, $FileVersionsTable, FileVersionRow>
+      BaseReferences<_$CloudFilesDatabase, $FileVersionsTable, FileVersionRow>
     ),
     FileVersionRow,
     PrefetchHooks Function()> {
-  $$FileVersionsTableTableManager(_$OrbitDatabase db, $FileVersionsTable table)
+  $$FileVersionsTableTableManager(_$CloudFilesDatabase db, $FileVersionsTable table)
       : super(TableManagerState(
           db: db,
           table: table,
@@ -6200,7 +6200,7 @@ class $$FileVersionsTableTableManager extends RootTableManager<
 }
 
 typedef $$FileVersionsTableProcessedTableManager = ProcessedTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $FileVersionsTable,
     FileVersionRow,
     $$FileVersionsTableFilterComposer,
@@ -6210,7 +6210,7 @@ typedef $$FileVersionsTableProcessedTableManager = ProcessedTableManager<
     $$FileVersionsTableUpdateCompanionBuilder,
     (
       FileVersionRow,
-      BaseReferences<_$OrbitDatabase, $FileVersionsTable, FileVersionRow>
+      BaseReferences<_$CloudFilesDatabase, $FileVersionsTable, FileVersionRow>
     ),
     FileVersionRow,
     PrefetchHooks Function()>;
@@ -6244,7 +6244,7 @@ typedef $$PartsTableUpdateCompanionBuilder = PartsCompanion Function({
 });
 
 class $$PartsTableFilterComposer
-    extends Composer<_$OrbitDatabase, $PartsTable> {
+    extends Composer<_$CloudFilesDatabase, $PartsTable> {
   $$PartsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -6288,7 +6288,7 @@ class $$PartsTableFilterComposer
 }
 
 class $$PartsTableOrderingComposer
-    extends Composer<_$OrbitDatabase, $PartsTable> {
+    extends Composer<_$CloudFilesDatabase, $PartsTable> {
   $$PartsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6333,7 +6333,7 @@ class $$PartsTableOrderingComposer
 }
 
 class $$PartsTableAnnotationComposer
-    extends Composer<_$OrbitDatabase, $PartsTable> {
+    extends Composer<_$CloudFilesDatabase, $PartsTable> {
   $$PartsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6376,7 +6376,7 @@ class $$PartsTableAnnotationComposer
 }
 
 class $$PartsTableTableManager extends RootTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $PartsTable,
     PartRow,
     $$PartsTableFilterComposer,
@@ -6384,10 +6384,10 @@ class $$PartsTableTableManager extends RootTableManager<
     $$PartsTableAnnotationComposer,
     $$PartsTableCreateCompanionBuilder,
     $$PartsTableUpdateCompanionBuilder,
-    (PartRow, BaseReferences<_$OrbitDatabase, $PartsTable, PartRow>),
+    (PartRow, BaseReferences<_$CloudFilesDatabase, $PartsTable, PartRow>),
     PartRow,
     PrefetchHooks Function()> {
-  $$PartsTableTableManager(_$OrbitDatabase db, $PartsTable table)
+  $$PartsTableTableManager(_$CloudFilesDatabase db, $PartsTable table)
       : super(TableManagerState(
           db: db,
           table: table,
@@ -6461,7 +6461,7 @@ class $$PartsTableTableManager extends RootTableManager<
 }
 
 typedef $$PartsTableProcessedTableManager = ProcessedTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $PartsTable,
     PartRow,
     $$PartsTableFilterComposer,
@@ -6469,7 +6469,7 @@ typedef $$PartsTableProcessedTableManager = ProcessedTableManager<
     $$PartsTableAnnotationComposer,
     $$PartsTableCreateCompanionBuilder,
     $$PartsTableUpdateCompanionBuilder,
-    (PartRow, BaseReferences<_$OrbitDatabase, $PartsTable, PartRow>),
+    (PartRow, BaseReferences<_$CloudFilesDatabase, $PartsTable, PartRow>),
     PartRow,
     PrefetchHooks Function()>;
 typedef $$BundlesTableCreateCompanionBuilder = BundlesCompanion Function({
@@ -6488,7 +6488,7 @@ typedef $$BundlesTableUpdateCompanionBuilder = BundlesCompanion Function({
 });
 
 class $$BundlesTableFilterComposer
-    extends Composer<_$OrbitDatabase, $BundlesTable> {
+    extends Composer<_$CloudFilesDatabase, $BundlesTable> {
   $$BundlesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -6510,7 +6510,7 @@ class $$BundlesTableFilterComposer
 }
 
 class $$BundlesTableOrderingComposer
-    extends Composer<_$OrbitDatabase, $BundlesTable> {
+    extends Composer<_$CloudFilesDatabase, $BundlesTable> {
   $$BundlesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6532,7 +6532,7 @@ class $$BundlesTableOrderingComposer
 }
 
 class $$BundlesTableAnnotationComposer
-    extends Composer<_$OrbitDatabase, $BundlesTable> {
+    extends Composer<_$CloudFilesDatabase, $BundlesTable> {
   $$BundlesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6554,7 +6554,7 @@ class $$BundlesTableAnnotationComposer
 }
 
 class $$BundlesTableTableManager extends RootTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $BundlesTable,
     BundleRow,
     $$BundlesTableFilterComposer,
@@ -6562,10 +6562,10 @@ class $$BundlesTableTableManager extends RootTableManager<
     $$BundlesTableAnnotationComposer,
     $$BundlesTableCreateCompanionBuilder,
     $$BundlesTableUpdateCompanionBuilder,
-    (BundleRow, BaseReferences<_$OrbitDatabase, $BundlesTable, BundleRow>),
+    (BundleRow, BaseReferences<_$CloudFilesDatabase, $BundlesTable, BundleRow>),
     BundleRow,
     PrefetchHooks Function()> {
-  $$BundlesTableTableManager(_$OrbitDatabase db, $BundlesTable table)
+  $$BundlesTableTableManager(_$CloudFilesDatabase db, $BundlesTable table)
       : super(TableManagerState(
           db: db,
           table: table,
@@ -6611,7 +6611,7 @@ class $$BundlesTableTableManager extends RootTableManager<
 }
 
 typedef $$BundlesTableProcessedTableManager = ProcessedTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $BundlesTable,
     BundleRow,
     $$BundlesTableFilterComposer,
@@ -6619,7 +6619,7 @@ typedef $$BundlesTableProcessedTableManager = ProcessedTableManager<
     $$BundlesTableAnnotationComposer,
     $$BundlesTableCreateCompanionBuilder,
     $$BundlesTableUpdateCompanionBuilder,
-    (BundleRow, BaseReferences<_$OrbitDatabase, $BundlesTable, BundleRow>),
+    (BundleRow, BaseReferences<_$CloudFilesDatabase, $BundlesTable, BundleRow>),
     BundleRow,
     PrefetchHooks Function()>;
 typedef $$BundleEntriesTableCreateCompanionBuilder = BundleEntriesCompanion
@@ -6640,7 +6640,7 @@ typedef $$BundleEntriesTableUpdateCompanionBuilder = BundleEntriesCompanion
 });
 
 class $$BundleEntriesTableFilterComposer
-    extends Composer<_$OrbitDatabase, $BundleEntriesTable> {
+    extends Composer<_$CloudFilesDatabase, $BundleEntriesTable> {
   $$BundleEntriesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -6662,7 +6662,7 @@ class $$BundleEntriesTableFilterComposer
 }
 
 class $$BundleEntriesTableOrderingComposer
-    extends Composer<_$OrbitDatabase, $BundleEntriesTable> {
+    extends Composer<_$CloudFilesDatabase, $BundleEntriesTable> {
   $$BundleEntriesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6685,7 +6685,7 @@ class $$BundleEntriesTableOrderingComposer
 }
 
 class $$BundleEntriesTableAnnotationComposer
-    extends Composer<_$OrbitDatabase, $BundleEntriesTable> {
+    extends Composer<_$CloudFilesDatabase, $BundleEntriesTable> {
   $$BundleEntriesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6707,7 +6707,7 @@ class $$BundleEntriesTableAnnotationComposer
 }
 
 class $$BundleEntriesTableTableManager extends RootTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $BundleEntriesTable,
     BundleEntryRow,
     $$BundleEntriesTableFilterComposer,
@@ -6717,12 +6717,12 @@ class $$BundleEntriesTableTableManager extends RootTableManager<
     $$BundleEntriesTableUpdateCompanionBuilder,
     (
       BundleEntryRow,
-      BaseReferences<_$OrbitDatabase, $BundleEntriesTable, BundleEntryRow>
+      BaseReferences<_$CloudFilesDatabase, $BundleEntriesTable, BundleEntryRow>
     ),
     BundleEntryRow,
     PrefetchHooks Function()> {
   $$BundleEntriesTableTableManager(
-      _$OrbitDatabase db, $BundleEntriesTable table)
+      _$CloudFilesDatabase db, $BundleEntriesTable table)
       : super(TableManagerState(
           db: db,
           table: table,
@@ -6768,7 +6768,7 @@ class $$BundleEntriesTableTableManager extends RootTableManager<
 }
 
 typedef $$BundleEntriesTableProcessedTableManager = ProcessedTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $BundleEntriesTable,
     BundleEntryRow,
     $$BundleEntriesTableFilterComposer,
@@ -6778,7 +6778,7 @@ typedef $$BundleEntriesTableProcessedTableManager = ProcessedTableManager<
     $$BundleEntriesTableUpdateCompanionBuilder,
     (
       BundleEntryRow,
-      BaseReferences<_$OrbitDatabase, $BundleEntriesTable, BundleEntryRow>
+      BaseReferences<_$CloudFilesDatabase, $BundleEntriesTable, BundleEntryRow>
     ),
     BundleEntryRow,
     PrefetchHooks Function()>;
@@ -6803,7 +6803,7 @@ typedef $$OpsTableUpdateCompanionBuilder = OpsCompanion Function({
   Value<int> rowid,
 });
 
-class $$OpsTableFilterComposer extends Composer<_$OrbitDatabase, $OpsTable> {
+class $$OpsTableFilterComposer extends Composer<_$CloudFilesDatabase, $OpsTable> {
   $$OpsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -6833,7 +6833,7 @@ class $$OpsTableFilterComposer extends Composer<_$OrbitDatabase, $OpsTable> {
       column: $table.appliedAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$OpsTableOrderingComposer extends Composer<_$OrbitDatabase, $OpsTable> {
+class $$OpsTableOrderingComposer extends Composer<_$CloudFilesDatabase, $OpsTable> {
   $$OpsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6864,7 +6864,7 @@ class $$OpsTableOrderingComposer extends Composer<_$OrbitDatabase, $OpsTable> {
 }
 
 class $$OpsTableAnnotationComposer
-    extends Composer<_$OrbitDatabase, $OpsTable> {
+    extends Composer<_$CloudFilesDatabase, $OpsTable> {
   $$OpsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6895,7 +6895,7 @@ class $$OpsTableAnnotationComposer
 }
 
 class $$OpsTableTableManager extends RootTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $OpsTable,
     OpRow,
     $$OpsTableFilterComposer,
@@ -6903,10 +6903,10 @@ class $$OpsTableTableManager extends RootTableManager<
     $$OpsTableAnnotationComposer,
     $$OpsTableCreateCompanionBuilder,
     $$OpsTableUpdateCompanionBuilder,
-    (OpRow, BaseReferences<_$OrbitDatabase, $OpsTable, OpRow>),
+    (OpRow, BaseReferences<_$CloudFilesDatabase, $OpsTable, OpRow>),
     OpRow,
     PrefetchHooks Function()> {
-  $$OpsTableTableManager(_$OrbitDatabase db, $OpsTable table)
+  $$OpsTableTableManager(_$CloudFilesDatabase db, $OpsTable table)
       : super(TableManagerState(
           db: db,
           table: table,
@@ -6964,7 +6964,7 @@ class $$OpsTableTableManager extends RootTableManager<
 }
 
 typedef $$OpsTableProcessedTableManager = ProcessedTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $OpsTable,
     OpRow,
     $$OpsTableFilterComposer,
@@ -6972,7 +6972,7 @@ typedef $$OpsTableProcessedTableManager = ProcessedTableManager<
     $$OpsTableAnnotationComposer,
     $$OpsTableCreateCompanionBuilder,
     $$OpsTableUpdateCompanionBuilder,
-    (OpRow, BaseReferences<_$OrbitDatabase, $OpsTable, OpRow>),
+    (OpRow, BaseReferences<_$CloudFilesDatabase, $OpsTable, OpRow>),
     OpRow,
     PrefetchHooks Function()>;
 typedef $$JobsTableCreateCompanionBuilder = JobsCompanion Function({
@@ -6998,7 +6998,7 @@ typedef $$JobsTableUpdateCompanionBuilder = JobsCompanion Function({
   Value<int> rowid,
 });
 
-class $$JobsTableFilterComposer extends Composer<_$OrbitDatabase, $JobsTable> {
+class $$JobsTableFilterComposer extends Composer<_$CloudFilesDatabase, $JobsTable> {
   $$JobsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -7032,7 +7032,7 @@ class $$JobsTableFilterComposer extends Composer<_$OrbitDatabase, $JobsTable> {
 }
 
 class $$JobsTableOrderingComposer
-    extends Composer<_$OrbitDatabase, $JobsTable> {
+    extends Composer<_$CloudFilesDatabase, $JobsTable> {
   $$JobsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -7066,7 +7066,7 @@ class $$JobsTableOrderingComposer
 }
 
 class $$JobsTableAnnotationComposer
-    extends Composer<_$OrbitDatabase, $JobsTable> {
+    extends Composer<_$CloudFilesDatabase, $JobsTable> {
   $$JobsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -7100,7 +7100,7 @@ class $$JobsTableAnnotationComposer
 }
 
 class $$JobsTableTableManager extends RootTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $JobsTable,
     JobRow,
     $$JobsTableFilterComposer,
@@ -7108,10 +7108,10 @@ class $$JobsTableTableManager extends RootTableManager<
     $$JobsTableAnnotationComposer,
     $$JobsTableCreateCompanionBuilder,
     $$JobsTableUpdateCompanionBuilder,
-    (JobRow, BaseReferences<_$OrbitDatabase, $JobsTable, JobRow>),
+    (JobRow, BaseReferences<_$CloudFilesDatabase, $JobsTable, JobRow>),
     JobRow,
     PrefetchHooks Function()> {
-  $$JobsTableTableManager(_$OrbitDatabase db, $JobsTable table)
+  $$JobsTableTableManager(_$CloudFilesDatabase db, $JobsTable table)
       : super(TableManagerState(
           db: db,
           table: table,
@@ -7173,7 +7173,7 @@ class $$JobsTableTableManager extends RootTableManager<
 }
 
 typedef $$JobsTableProcessedTableManager = ProcessedTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $JobsTable,
     JobRow,
     $$JobsTableFilterComposer,
@@ -7181,7 +7181,7 @@ typedef $$JobsTableProcessedTableManager = ProcessedTableManager<
     $$JobsTableAnnotationComposer,
     $$JobsTableCreateCompanionBuilder,
     $$JobsTableUpdateCompanionBuilder,
-    (JobRow, BaseReferences<_$OrbitDatabase, $JobsTable, JobRow>),
+    (JobRow, BaseReferences<_$CloudFilesDatabase, $JobsTable, JobRow>),
     JobRow,
     PrefetchHooks Function()>;
 typedef $$CacheBlocksTableCreateCompanionBuilder = CacheBlocksCompanion
@@ -7204,7 +7204,7 @@ typedef $$CacheBlocksTableUpdateCompanionBuilder = CacheBlocksCompanion
 });
 
 class $$CacheBlocksTableFilterComposer
-    extends Composer<_$OrbitDatabase, $CacheBlocksTable> {
+    extends Composer<_$CloudFilesDatabase, $CacheBlocksTable> {
   $$CacheBlocksTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -7230,7 +7230,7 @@ class $$CacheBlocksTableFilterComposer
 }
 
 class $$CacheBlocksTableOrderingComposer
-    extends Composer<_$OrbitDatabase, $CacheBlocksTable> {
+    extends Composer<_$CloudFilesDatabase, $CacheBlocksTable> {
   $$CacheBlocksTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -7256,7 +7256,7 @@ class $$CacheBlocksTableOrderingComposer
 }
 
 class $$CacheBlocksTableAnnotationComposer
-    extends Composer<_$OrbitDatabase, $CacheBlocksTable> {
+    extends Composer<_$CloudFilesDatabase, $CacheBlocksTable> {
   $$CacheBlocksTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -7281,7 +7281,7 @@ class $$CacheBlocksTableAnnotationComposer
 }
 
 class $$CacheBlocksTableTableManager extends RootTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $CacheBlocksTable,
     CacheBlockRow,
     $$CacheBlocksTableFilterComposer,
@@ -7291,11 +7291,11 @@ class $$CacheBlocksTableTableManager extends RootTableManager<
     $$CacheBlocksTableUpdateCompanionBuilder,
     (
       CacheBlockRow,
-      BaseReferences<_$OrbitDatabase, $CacheBlocksTable, CacheBlockRow>
+      BaseReferences<_$CloudFilesDatabase, $CacheBlocksTable, CacheBlockRow>
     ),
     CacheBlockRow,
     PrefetchHooks Function()> {
-  $$CacheBlocksTableTableManager(_$OrbitDatabase db, $CacheBlocksTable table)
+  $$CacheBlocksTableTableManager(_$CloudFilesDatabase db, $CacheBlocksTable table)
       : super(TableManagerState(
           db: db,
           table: table,
@@ -7345,7 +7345,7 @@ class $$CacheBlocksTableTableManager extends RootTableManager<
 }
 
 typedef $$CacheBlocksTableProcessedTableManager = ProcessedTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $CacheBlocksTable,
     CacheBlockRow,
     $$CacheBlocksTableFilterComposer,
@@ -7355,7 +7355,7 @@ typedef $$CacheBlocksTableProcessedTableManager = ProcessedTableManager<
     $$CacheBlocksTableUpdateCompanionBuilder,
     (
       CacheBlockRow,
-      BaseReferences<_$OrbitDatabase, $CacheBlocksTable, CacheBlockRow>
+      BaseReferences<_$CloudFilesDatabase, $CacheBlocksTable, CacheBlockRow>
     ),
     CacheBlockRow,
     PrefetchHooks Function()>;
@@ -7371,7 +7371,7 @@ typedef $$SettingsTableUpdateCompanionBuilder = SettingsCompanion Function({
 });
 
 class $$SettingsTableFilterComposer
-    extends Composer<_$OrbitDatabase, $SettingsTable> {
+    extends Composer<_$CloudFilesDatabase, $SettingsTable> {
   $$SettingsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -7387,7 +7387,7 @@ class $$SettingsTableFilterComposer
 }
 
 class $$SettingsTableOrderingComposer
-    extends Composer<_$OrbitDatabase, $SettingsTable> {
+    extends Composer<_$CloudFilesDatabase, $SettingsTable> {
   $$SettingsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -7403,7 +7403,7 @@ class $$SettingsTableOrderingComposer
 }
 
 class $$SettingsTableAnnotationComposer
-    extends Composer<_$OrbitDatabase, $SettingsTable> {
+    extends Composer<_$CloudFilesDatabase, $SettingsTable> {
   $$SettingsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -7419,7 +7419,7 @@ class $$SettingsTableAnnotationComposer
 }
 
 class $$SettingsTableTableManager extends RootTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $SettingsTable,
     SettingRow,
     $$SettingsTableFilterComposer,
@@ -7427,10 +7427,10 @@ class $$SettingsTableTableManager extends RootTableManager<
     $$SettingsTableAnnotationComposer,
     $$SettingsTableCreateCompanionBuilder,
     $$SettingsTableUpdateCompanionBuilder,
-    (SettingRow, BaseReferences<_$OrbitDatabase, $SettingsTable, SettingRow>),
+    (SettingRow, BaseReferences<_$CloudFilesDatabase, $SettingsTable, SettingRow>),
     SettingRow,
     PrefetchHooks Function()> {
-  $$SettingsTableTableManager(_$OrbitDatabase db, $SettingsTable table)
+  $$SettingsTableTableManager(_$CloudFilesDatabase db, $SettingsTable table)
       : super(TableManagerState(
           db: db,
           table: table,
@@ -7468,7 +7468,7 @@ class $$SettingsTableTableManager extends RootTableManager<
 }
 
 typedef $$SettingsTableProcessedTableManager = ProcessedTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $SettingsTable,
     SettingRow,
     $$SettingsTableFilterComposer,
@@ -7476,7 +7476,7 @@ typedef $$SettingsTableProcessedTableManager = ProcessedTableManager<
     $$SettingsTableAnnotationComposer,
     $$SettingsTableCreateCompanionBuilder,
     $$SettingsTableUpdateCompanionBuilder,
-    (SettingRow, BaseReferences<_$OrbitDatabase, $SettingsTable, SettingRow>),
+    (SettingRow, BaseReferences<_$CloudFilesDatabase, $SettingsTable, SettingRow>),
     SettingRow,
     PrefetchHooks Function()>;
 typedef $$ParitySetsTableCreateCompanionBuilder = ParitySetsCompanion Function({
@@ -7497,7 +7497,7 @@ typedef $$ParitySetsTableUpdateCompanionBuilder = ParitySetsCompanion Function({
 });
 
 class $$ParitySetsTableFilterComposer
-    extends Composer<_$OrbitDatabase, $ParitySetsTable> {
+    extends Composer<_$CloudFilesDatabase, $ParitySetsTable> {
   $$ParitySetsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -7522,7 +7522,7 @@ class $$ParitySetsTableFilterComposer
 }
 
 class $$ParitySetsTableOrderingComposer
-    extends Composer<_$OrbitDatabase, $ParitySetsTable> {
+    extends Composer<_$CloudFilesDatabase, $ParitySetsTable> {
   $$ParitySetsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -7547,7 +7547,7 @@ class $$ParitySetsTableOrderingComposer
 }
 
 class $$ParitySetsTableAnnotationComposer
-    extends Composer<_$OrbitDatabase, $ParitySetsTable> {
+    extends Composer<_$CloudFilesDatabase, $ParitySetsTable> {
   $$ParitySetsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -7572,7 +7572,7 @@ class $$ParitySetsTableAnnotationComposer
 }
 
 class $$ParitySetsTableTableManager extends RootTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $ParitySetsTable,
     ParitySetRow,
     $$ParitySetsTableFilterComposer,
@@ -7582,11 +7582,11 @@ class $$ParitySetsTableTableManager extends RootTableManager<
     $$ParitySetsTableUpdateCompanionBuilder,
     (
       ParitySetRow,
-      BaseReferences<_$OrbitDatabase, $ParitySetsTable, ParitySetRow>
+      BaseReferences<_$CloudFilesDatabase, $ParitySetsTable, ParitySetRow>
     ),
     ParitySetRow,
     PrefetchHooks Function()> {
-  $$ParitySetsTableTableManager(_$OrbitDatabase db, $ParitySetsTable table)
+  $$ParitySetsTableTableManager(_$CloudFilesDatabase db, $ParitySetsTable table)
       : super(TableManagerState(
           db: db,
           table: table,
@@ -7636,7 +7636,7 @@ class $$ParitySetsTableTableManager extends RootTableManager<
 }
 
 typedef $$ParitySetsTableProcessedTableManager = ProcessedTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $ParitySetsTable,
     ParitySetRow,
     $$ParitySetsTableFilterComposer,
@@ -7646,7 +7646,7 @@ typedef $$ParitySetsTableProcessedTableManager = ProcessedTableManager<
     $$ParitySetsTableUpdateCompanionBuilder,
     (
       ParitySetRow,
-      BaseReferences<_$OrbitDatabase, $ParitySetsTable, ParitySetRow>
+      BaseReferences<_$CloudFilesDatabase, $ParitySetsTable, ParitySetRow>
     ),
     ParitySetRow,
     PrefetchHooks Function()>;
@@ -7666,7 +7666,7 @@ typedef $$ParityShardsTableUpdateCompanionBuilder = ParityShardsCompanion
 });
 
 class $$ParityShardsTableFilterComposer
-    extends Composer<_$OrbitDatabase, $ParityShardsTable> {
+    extends Composer<_$CloudFilesDatabase, $ParityShardsTable> {
   $$ParityShardsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -7685,7 +7685,7 @@ class $$ParityShardsTableFilterComposer
 }
 
 class $$ParityShardsTableOrderingComposer
-    extends Composer<_$OrbitDatabase, $ParityShardsTable> {
+    extends Composer<_$CloudFilesDatabase, $ParityShardsTable> {
   $$ParityShardsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -7704,7 +7704,7 @@ class $$ParityShardsTableOrderingComposer
 }
 
 class $$ParityShardsTableAnnotationComposer
-    extends Composer<_$OrbitDatabase, $ParityShardsTable> {
+    extends Composer<_$CloudFilesDatabase, $ParityShardsTable> {
   $$ParityShardsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -7723,7 +7723,7 @@ class $$ParityShardsTableAnnotationComposer
 }
 
 class $$ParityShardsTableTableManager extends RootTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $ParityShardsTable,
     ParityShardRow,
     $$ParityShardsTableFilterComposer,
@@ -7733,11 +7733,11 @@ class $$ParityShardsTableTableManager extends RootTableManager<
     $$ParityShardsTableUpdateCompanionBuilder,
     (
       ParityShardRow,
-      BaseReferences<_$OrbitDatabase, $ParityShardsTable, ParityShardRow>
+      BaseReferences<_$CloudFilesDatabase, $ParityShardsTable, ParityShardRow>
     ),
     ParityShardRow,
     PrefetchHooks Function()> {
-  $$ParityShardsTableTableManager(_$OrbitDatabase db, $ParityShardsTable table)
+  $$ParityShardsTableTableManager(_$CloudFilesDatabase db, $ParityShardsTable table)
       : super(TableManagerState(
           db: db,
           table: table,
@@ -7779,7 +7779,7 @@ class $$ParityShardsTableTableManager extends RootTableManager<
 }
 
 typedef $$ParityShardsTableProcessedTableManager = ProcessedTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $ParityShardsTable,
     ParityShardRow,
     $$ParityShardsTableFilterComposer,
@@ -7789,7 +7789,7 @@ typedef $$ParityShardsTableProcessedTableManager = ProcessedTableManager<
     $$ParityShardsTableUpdateCompanionBuilder,
     (
       ParityShardRow,
-      BaseReferences<_$OrbitDatabase, $ParityShardsTable, ParityShardRow>
+      BaseReferences<_$CloudFilesDatabase, $ParityShardsTable, ParityShardRow>
     ),
     ParityShardRow,
     PrefetchHooks Function()>;
@@ -7809,7 +7809,7 @@ typedef $$NodeOcrTableUpdateCompanionBuilder = NodeOcrCompanion Function({
 });
 
 class $$NodeOcrTableFilterComposer
-    extends Composer<_$OrbitDatabase, $NodeOcrTable> {
+    extends Composer<_$CloudFilesDatabase, $NodeOcrTable> {
   $$NodeOcrTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -7831,7 +7831,7 @@ class $$NodeOcrTableFilterComposer
 }
 
 class $$NodeOcrTableOrderingComposer
-    extends Composer<_$OrbitDatabase, $NodeOcrTable> {
+    extends Composer<_$CloudFilesDatabase, $NodeOcrTable> {
   $$NodeOcrTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -7853,7 +7853,7 @@ class $$NodeOcrTableOrderingComposer
 }
 
 class $$NodeOcrTableAnnotationComposer
-    extends Composer<_$OrbitDatabase, $NodeOcrTable> {
+    extends Composer<_$CloudFilesDatabase, $NodeOcrTable> {
   $$NodeOcrTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -7875,7 +7875,7 @@ class $$NodeOcrTableAnnotationComposer
 }
 
 class $$NodeOcrTableTableManager extends RootTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $NodeOcrTable,
     NodeOcrRow,
     $$NodeOcrTableFilterComposer,
@@ -7883,10 +7883,10 @@ class $$NodeOcrTableTableManager extends RootTableManager<
     $$NodeOcrTableAnnotationComposer,
     $$NodeOcrTableCreateCompanionBuilder,
     $$NodeOcrTableUpdateCompanionBuilder,
-    (NodeOcrRow, BaseReferences<_$OrbitDatabase, $NodeOcrTable, NodeOcrRow>),
+    (NodeOcrRow, BaseReferences<_$CloudFilesDatabase, $NodeOcrTable, NodeOcrRow>),
     NodeOcrRow,
     PrefetchHooks Function()> {
-  $$NodeOcrTableTableManager(_$OrbitDatabase db, $NodeOcrTable table)
+  $$NodeOcrTableTableManager(_$CloudFilesDatabase db, $NodeOcrTable table)
       : super(TableManagerState(
           db: db,
           table: table,
@@ -7932,7 +7932,7 @@ class $$NodeOcrTableTableManager extends RootTableManager<
 }
 
 typedef $$NodeOcrTableProcessedTableManager = ProcessedTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $NodeOcrTable,
     NodeOcrRow,
     $$NodeOcrTableFilterComposer,
@@ -7940,7 +7940,7 @@ typedef $$NodeOcrTableProcessedTableManager = ProcessedTableManager<
     $$NodeOcrTableAnnotationComposer,
     $$NodeOcrTableCreateCompanionBuilder,
     $$NodeOcrTableUpdateCompanionBuilder,
-    (NodeOcrRow, BaseReferences<_$OrbitDatabase, $NodeOcrTable, NodeOcrRow>),
+    (NodeOcrRow, BaseReferences<_$CloudFilesDatabase, $NodeOcrTable, NodeOcrRow>),
     NodeOcrRow,
     PrefetchHooks Function()>;
 typedef $$NodeTagsTableCreateCompanionBuilder = NodeTagsCompanion Function({
@@ -7959,7 +7959,7 @@ typedef $$NodeTagsTableUpdateCompanionBuilder = NodeTagsCompanion Function({
 });
 
 class $$NodeTagsTableFilterComposer
-    extends Composer<_$OrbitDatabase, $NodeTagsTable> {
+    extends Composer<_$CloudFilesDatabase, $NodeTagsTable> {
   $$NodeTagsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -7981,7 +7981,7 @@ class $$NodeTagsTableFilterComposer
 }
 
 class $$NodeTagsTableOrderingComposer
-    extends Composer<_$OrbitDatabase, $NodeTagsTable> {
+    extends Composer<_$CloudFilesDatabase, $NodeTagsTable> {
   $$NodeTagsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -8003,7 +8003,7 @@ class $$NodeTagsTableOrderingComposer
 }
 
 class $$NodeTagsTableAnnotationComposer
-    extends Composer<_$OrbitDatabase, $NodeTagsTable> {
+    extends Composer<_$CloudFilesDatabase, $NodeTagsTable> {
   $$NodeTagsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -8025,7 +8025,7 @@ class $$NodeTagsTableAnnotationComposer
 }
 
 class $$NodeTagsTableTableManager extends RootTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $NodeTagsTable,
     NodeTagRow,
     $$NodeTagsTableFilterComposer,
@@ -8033,10 +8033,10 @@ class $$NodeTagsTableTableManager extends RootTableManager<
     $$NodeTagsTableAnnotationComposer,
     $$NodeTagsTableCreateCompanionBuilder,
     $$NodeTagsTableUpdateCompanionBuilder,
-    (NodeTagRow, BaseReferences<_$OrbitDatabase, $NodeTagsTable, NodeTagRow>),
+    (NodeTagRow, BaseReferences<_$CloudFilesDatabase, $NodeTagsTable, NodeTagRow>),
     NodeTagRow,
     PrefetchHooks Function()> {
-  $$NodeTagsTableTableManager(_$OrbitDatabase db, $NodeTagsTable table)
+  $$NodeTagsTableTableManager(_$CloudFilesDatabase db, $NodeTagsTable table)
       : super(TableManagerState(
           db: db,
           table: table,
@@ -8082,7 +8082,7 @@ class $$NodeTagsTableTableManager extends RootTableManager<
 }
 
 typedef $$NodeTagsTableProcessedTableManager = ProcessedTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $NodeTagsTable,
     NodeTagRow,
     $$NodeTagsTableFilterComposer,
@@ -8090,7 +8090,7 @@ typedef $$NodeTagsTableProcessedTableManager = ProcessedTableManager<
     $$NodeTagsTableAnnotationComposer,
     $$NodeTagsTableCreateCompanionBuilder,
     $$NodeTagsTableUpdateCompanionBuilder,
-    (NodeTagRow, BaseReferences<_$OrbitDatabase, $NodeTagsTable, NodeTagRow>),
+    (NodeTagRow, BaseReferences<_$CloudFilesDatabase, $NodeTagsTable, NodeTagRow>),
     NodeTagRow,
     PrefetchHooks Function()>;
 typedef $$FavoritesTableCreateCompanionBuilder = FavoritesCompanion Function({
@@ -8105,7 +8105,7 @@ typedef $$FavoritesTableUpdateCompanionBuilder = FavoritesCompanion Function({
 });
 
 class $$FavoritesTableFilterComposer
-    extends Composer<_$OrbitDatabase, $FavoritesTable> {
+    extends Composer<_$CloudFilesDatabase, $FavoritesTable> {
   $$FavoritesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -8121,7 +8121,7 @@ class $$FavoritesTableFilterComposer
 }
 
 class $$FavoritesTableOrderingComposer
-    extends Composer<_$OrbitDatabase, $FavoritesTable> {
+    extends Composer<_$CloudFilesDatabase, $FavoritesTable> {
   $$FavoritesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -8137,7 +8137,7 @@ class $$FavoritesTableOrderingComposer
 }
 
 class $$FavoritesTableAnnotationComposer
-    extends Composer<_$OrbitDatabase, $FavoritesTable> {
+    extends Composer<_$CloudFilesDatabase, $FavoritesTable> {
   $$FavoritesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -8153,7 +8153,7 @@ class $$FavoritesTableAnnotationComposer
 }
 
 class $$FavoritesTableTableManager extends RootTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $FavoritesTable,
     FavoriteRow,
     $$FavoritesTableFilterComposer,
@@ -8163,11 +8163,11 @@ class $$FavoritesTableTableManager extends RootTableManager<
     $$FavoritesTableUpdateCompanionBuilder,
     (
       FavoriteRow,
-      BaseReferences<_$OrbitDatabase, $FavoritesTable, FavoriteRow>
+      BaseReferences<_$CloudFilesDatabase, $FavoritesTable, FavoriteRow>
     ),
     FavoriteRow,
     PrefetchHooks Function()> {
-  $$FavoritesTableTableManager(_$OrbitDatabase db, $FavoritesTable table)
+  $$FavoritesTableTableManager(_$CloudFilesDatabase db, $FavoritesTable table)
       : super(TableManagerState(
           db: db,
           table: table,
@@ -8205,7 +8205,7 @@ class $$FavoritesTableTableManager extends RootTableManager<
 }
 
 typedef $$FavoritesTableProcessedTableManager = ProcessedTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $FavoritesTable,
     FavoriteRow,
     $$FavoritesTableFilterComposer,
@@ -8215,7 +8215,7 @@ typedef $$FavoritesTableProcessedTableManager = ProcessedTableManager<
     $$FavoritesTableUpdateCompanionBuilder,
     (
       FavoriteRow,
-      BaseReferences<_$OrbitDatabase, $FavoritesTable, FavoriteRow>
+      BaseReferences<_$CloudFilesDatabase, $FavoritesTable, FavoriteRow>
     ),
     FavoriteRow,
     PrefetchHooks Function()>;
@@ -8231,7 +8231,7 @@ typedef $$HiddenNodesTableUpdateCompanionBuilder = HiddenNodesCompanion
 });
 
 class $$HiddenNodesTableFilterComposer
-    extends Composer<_$OrbitDatabase, $HiddenNodesTable> {
+    extends Composer<_$CloudFilesDatabase, $HiddenNodesTable> {
   $$HiddenNodesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -8244,7 +8244,7 @@ class $$HiddenNodesTableFilterComposer
 }
 
 class $$HiddenNodesTableOrderingComposer
-    extends Composer<_$OrbitDatabase, $HiddenNodesTable> {
+    extends Composer<_$CloudFilesDatabase, $HiddenNodesTable> {
   $$HiddenNodesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -8257,7 +8257,7 @@ class $$HiddenNodesTableOrderingComposer
 }
 
 class $$HiddenNodesTableAnnotationComposer
-    extends Composer<_$OrbitDatabase, $HiddenNodesTable> {
+    extends Composer<_$CloudFilesDatabase, $HiddenNodesTable> {
   $$HiddenNodesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -8270,7 +8270,7 @@ class $$HiddenNodesTableAnnotationComposer
 }
 
 class $$HiddenNodesTableTableManager extends RootTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $HiddenNodesTable,
     HiddenNodeRow,
     $$HiddenNodesTableFilterComposer,
@@ -8280,11 +8280,11 @@ class $$HiddenNodesTableTableManager extends RootTableManager<
     $$HiddenNodesTableUpdateCompanionBuilder,
     (
       HiddenNodeRow,
-      BaseReferences<_$OrbitDatabase, $HiddenNodesTable, HiddenNodeRow>
+      BaseReferences<_$CloudFilesDatabase, $HiddenNodesTable, HiddenNodeRow>
     ),
     HiddenNodeRow,
     PrefetchHooks Function()> {
-  $$HiddenNodesTableTableManager(_$OrbitDatabase db, $HiddenNodesTable table)
+  $$HiddenNodesTableTableManager(_$CloudFilesDatabase db, $HiddenNodesTable table)
       : super(TableManagerState(
           db: db,
           table: table,
@@ -8318,7 +8318,7 @@ class $$HiddenNodesTableTableManager extends RootTableManager<
 }
 
 typedef $$HiddenNodesTableProcessedTableManager = ProcessedTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $HiddenNodesTable,
     HiddenNodeRow,
     $$HiddenNodesTableFilterComposer,
@@ -8328,7 +8328,7 @@ typedef $$HiddenNodesTableProcessedTableManager = ProcessedTableManager<
     $$HiddenNodesTableUpdateCompanionBuilder,
     (
       HiddenNodeRow,
-      BaseReferences<_$OrbitDatabase, $HiddenNodesTable, HiddenNodeRow>
+      BaseReferences<_$CloudFilesDatabase, $HiddenNodesTable, HiddenNodeRow>
     ),
     HiddenNodeRow,
     PrefetchHooks Function()>;
@@ -8346,7 +8346,7 @@ typedef $$RecentSearchEntriesTableUpdateCompanionBuilder
 });
 
 class $$RecentSearchEntriesTableFilterComposer
-    extends Composer<_$OrbitDatabase, $RecentSearchEntriesTable> {
+    extends Composer<_$CloudFilesDatabase, $RecentSearchEntriesTable> {
   $$RecentSearchEntriesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -8362,7 +8362,7 @@ class $$RecentSearchEntriesTableFilterComposer
 }
 
 class $$RecentSearchEntriesTableOrderingComposer
-    extends Composer<_$OrbitDatabase, $RecentSearchEntriesTable> {
+    extends Composer<_$CloudFilesDatabase, $RecentSearchEntriesTable> {
   $$RecentSearchEntriesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -8378,7 +8378,7 @@ class $$RecentSearchEntriesTableOrderingComposer
 }
 
 class $$RecentSearchEntriesTableAnnotationComposer
-    extends Composer<_$OrbitDatabase, $RecentSearchEntriesTable> {
+    extends Composer<_$CloudFilesDatabase, $RecentSearchEntriesTable> {
   $$RecentSearchEntriesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -8394,7 +8394,7 @@ class $$RecentSearchEntriesTableAnnotationComposer
 }
 
 class $$RecentSearchEntriesTableTableManager extends RootTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $RecentSearchEntriesTable,
     RecentSearchRow,
     $$RecentSearchEntriesTableFilterComposer,
@@ -8404,13 +8404,13 @@ class $$RecentSearchEntriesTableTableManager extends RootTableManager<
     $$RecentSearchEntriesTableUpdateCompanionBuilder,
     (
       RecentSearchRow,
-      BaseReferences<_$OrbitDatabase, $RecentSearchEntriesTable,
+      BaseReferences<_$CloudFilesDatabase, $RecentSearchEntriesTable,
           RecentSearchRow>
     ),
     RecentSearchRow,
     PrefetchHooks Function()> {
   $$RecentSearchEntriesTableTableManager(
-      _$OrbitDatabase db, $RecentSearchEntriesTable table)
+      _$CloudFilesDatabase db, $RecentSearchEntriesTable table)
       : super(TableManagerState(
           db: db,
           table: table,
@@ -8450,7 +8450,7 @@ class $$RecentSearchEntriesTableTableManager extends RootTableManager<
 }
 
 typedef $$RecentSearchEntriesTableProcessedTableManager = ProcessedTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $RecentSearchEntriesTable,
     RecentSearchRow,
     $$RecentSearchEntriesTableFilterComposer,
@@ -8460,7 +8460,7 @@ typedef $$RecentSearchEntriesTableProcessedTableManager = ProcessedTableManager<
     $$RecentSearchEntriesTableUpdateCompanionBuilder,
     (
       RecentSearchRow,
-      BaseReferences<_$OrbitDatabase, $RecentSearchEntriesTable,
+      BaseReferences<_$CloudFilesDatabase, $RecentSearchEntriesTable,
           RecentSearchRow>
     ),
     RecentSearchRow,
@@ -8481,7 +8481,7 @@ typedef $$PlaybackPositionsTableUpdateCompanionBuilder
 });
 
 class $$PlaybackPositionsTableFilterComposer
-    extends Composer<_$OrbitDatabase, $PlaybackPositionsTable> {
+    extends Composer<_$CloudFilesDatabase, $PlaybackPositionsTable> {
   $$PlaybackPositionsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -8500,7 +8500,7 @@ class $$PlaybackPositionsTableFilterComposer
 }
 
 class $$PlaybackPositionsTableOrderingComposer
-    extends Composer<_$OrbitDatabase, $PlaybackPositionsTable> {
+    extends Composer<_$CloudFilesDatabase, $PlaybackPositionsTable> {
   $$PlaybackPositionsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -8519,7 +8519,7 @@ class $$PlaybackPositionsTableOrderingComposer
 }
 
 class $$PlaybackPositionsTableAnnotationComposer
-    extends Composer<_$OrbitDatabase, $PlaybackPositionsTable> {
+    extends Composer<_$CloudFilesDatabase, $PlaybackPositionsTable> {
   $$PlaybackPositionsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -8538,7 +8538,7 @@ class $$PlaybackPositionsTableAnnotationComposer
 }
 
 class $$PlaybackPositionsTableTableManager extends RootTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $PlaybackPositionsTable,
     PlaybackPositionRow,
     $$PlaybackPositionsTableFilterComposer,
@@ -8548,13 +8548,13 @@ class $$PlaybackPositionsTableTableManager extends RootTableManager<
     $$PlaybackPositionsTableUpdateCompanionBuilder,
     (
       PlaybackPositionRow,
-      BaseReferences<_$OrbitDatabase, $PlaybackPositionsTable,
+      BaseReferences<_$CloudFilesDatabase, $PlaybackPositionsTable,
           PlaybackPositionRow>
     ),
     PlaybackPositionRow,
     PrefetchHooks Function()> {
   $$PlaybackPositionsTableTableManager(
-      _$OrbitDatabase db, $PlaybackPositionsTable table)
+      _$CloudFilesDatabase db, $PlaybackPositionsTable table)
       : super(TableManagerState(
           db: db,
           table: table,
@@ -8597,7 +8597,7 @@ class $$PlaybackPositionsTableTableManager extends RootTableManager<
 }
 
 typedef $$PlaybackPositionsTableProcessedTableManager = ProcessedTableManager<
-    _$OrbitDatabase,
+    _$CloudFilesDatabase,
     $PlaybackPositionsTable,
     PlaybackPositionRow,
     $$PlaybackPositionsTableFilterComposer,
@@ -8607,15 +8607,15 @@ typedef $$PlaybackPositionsTableProcessedTableManager = ProcessedTableManager<
     $$PlaybackPositionsTableUpdateCompanionBuilder,
     (
       PlaybackPositionRow,
-      BaseReferences<_$OrbitDatabase, $PlaybackPositionsTable,
+      BaseReferences<_$CloudFilesDatabase, $PlaybackPositionsTable,
           PlaybackPositionRow>
     ),
     PlaybackPositionRow,
     PrefetchHooks Function()>;
 
-class $OrbitDatabaseManager {
-  final _$OrbitDatabase _db;
-  $OrbitDatabaseManager(this._db);
+class $CloudFilesDatabaseManager {
+  final _$CloudFilesDatabase _db;
+  $CloudFilesDatabaseManager(this._db);
   $$NodesTableTableManager get nodes =>
       $$NodesTableTableManager(_db, _db.nodes);
   $$FileVersionsTableTableManager get fileVersions =>

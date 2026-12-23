@@ -90,7 +90,7 @@ void main() {
       'migrates local encrypted files and metadata to Telegram and recovers on reopen',
       () async {
     final support =
-        Directory.systemTemp.createTempSync('orbit-telegram-migration-');
+        Directory.systemTemp.createTempSync('cloudfiles-telegram-migration-');
     addTearDown(() {
       if (support.existsSync()) support.deleteSync(recursive: true);
     });
@@ -317,7 +317,7 @@ void main() {
   }, skip: hostSqlCipherSkipReason);
 
   test('opening a local vault clears a stale pending restore flag', () async {
-    final support = Directory.systemTemp.createTempSync('orbit-stale-pending-');
+    final support = Directory.systemTemp.createTempSync('cloudfiles-stale-pending-');
     addTearDown(() {
       if (support.existsSync()) support.deleteSync(recursive: true);
     });
@@ -354,7 +354,7 @@ void main() {
   test('pending restore without a clean reopen recovers on next open',
       () async {
     final support =
-        Directory.systemTemp.createTempSync('orbit-telegram-recovery-');
+        Directory.systemTemp.createTempSync('cloudfiles-telegram-recovery-');
     addTearDown(() {
       if (support.existsSync()) support.deleteSync(recursive: true);
     });

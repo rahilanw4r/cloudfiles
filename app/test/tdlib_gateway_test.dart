@@ -246,7 +246,7 @@ class _Harness {
   factory _Harness.make(
     _Responder responder, {
     String? vaultChatId = '$_chatId',
-    String channelTitle = orbitVaultChannelTitle,
+    String channelTitle = cloudfilesVaultChannelTitle,
     Duration downloadTimeout = const Duration(seconds: 5),
     Duration? requestTimeout,
   }) {
@@ -257,7 +257,7 @@ class _Harness {
       requestTimeout: requestTimeout ?? const Duration(seconds: 30),
     );
     transport.router = router;
-    final tempDir = Directory.systemTemp.createTempSync('orbit-tdlib-test-');
+    final tempDir = Directory.systemTemp.createTempSync('cloudfiles-tdlib-test-');
     final gateway = TdlibGateway(
       router: router,
       vaultId: _vaultId,
@@ -316,7 +316,7 @@ void main() {
       router.handleDecoded({
         '@type': 'optionValueInteger',
         'value': 99,
-        '@extra': 'orbit-404',
+        '@extra': 'cloudfiles-404',
       });
       router.handleDecoded({
         '@type': 'optionValueInteger',
@@ -547,7 +547,7 @@ void main() {
       expect(file['@type'], 'inputFileLocal');
       final path = file['path'] as String;
       expect(path, startsWith(harness.tempDir.path));
-      expect(p.basename(path), startsWith('orbit-part-'));
+      expect(p.basename(path), startsWith('cloudfiles-part-'));
       expect(p.basename(path), endsWith('.bin'));
       expect(harness.tempDir.listSync(), isEmpty);
 
@@ -1148,7 +1148,7 @@ void main() {
 
       await metadata.postMessage([1, 2, 3]);
       await metadata.postMessage([9, 8]);
-      expect(postedCaptions, [orbitMetadataCaption, orbitMetadataCaption]);
+      expect(postedCaptions, [cloudfilesMetadataCaption, cloudfilesMetadataCaption]);
       expect(harness.tempDir.listSync(), isEmpty);
 
       final loaded = await metadata.loadMessages();
@@ -1187,34 +1187,34 @@ void main() {
           id: 705,
           localId: 14,
           caption: 'o1:garbage',
-          fileName: 'orbit-part-x.bin',
+          fileName: 'cloudfiles-part-x.bin',
           size: 1,
         ),
         _documentMessage(
           id: 704,
           localId: 13,
           caption: 'forwarded file',
-          fileName: 'orbit-meta-other.bin',
+          fileName: 'cloudfiles-meta-other.bin',
           size: 1,
         ),
         _documentMessage(
           id: 703,
           localId: 12,
-          caption: orbitMetadataCaption,
-          fileName: 'orbit-meta-big.bin',
+          caption: cloudfilesMetadataCaption,
+          fileName: 'cloudfiles-meta-big.bin',
           size: 5,
         ),
         _documentMessage(
           id: 702,
           localId: 10,
           caption: '',
-          fileName: 'orbit-meta-legacy.bin',
+          fileName: 'cloudfiles-meta-legacy.bin',
           size: 2,
         ),
         _documentMessage(
           id: 701,
           localId: 11,
-          caption: orbitMetadataCaption,
+          caption: cloudfilesMetadataCaption,
           fileName: 'metadata.bin',
           size: 4,
         ),
@@ -1279,8 +1279,8 @@ void main() {
           _documentMessage(
             id: 720 - i,
             localId: 21 - i,
-            caption: orbitMetadataCaption,
-            fileName: 'orbit-meta-$i.bin',
+            caption: cloudfilesMetadataCaption,
+            fileName: 'cloudfiles-meta-$i.bin',
             size: 4,
           ),
       ];
@@ -1471,7 +1471,7 @@ void main() {
             return const [];
         }
       };
-      final tempDir = Directory.systemTemp.createTempSync('orbit-tdlib-ref-');
+      final tempDir = Directory.systemTemp.createTempSync('cloudfiles-tdlib-ref-');
       addTearDown(() async {
         await router.close();
         if (tempDir.existsSync()) tempDir.deleteSync(recursive: true);
@@ -1590,7 +1590,7 @@ List<Map<String, dynamic>> _metadataHistory(
         id: 6001 + i,
         localId: localIds[i],
         caption: '',
-        fileName: 'orbit-meta-legacy-${i + 1}.bin',
+        fileName: 'cloudfiles-meta-legacy-${i + 1}.bin',
         remoteId: 'meta-remote-${i + 1}',
         size: stored[i].length,
       ),

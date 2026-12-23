@@ -83,7 +83,7 @@ final updateControllerProvider =
   (ref) => UpdateController(ref.watch(updateServiceProvider)),
 );
 
-String displayOrbitVersion(String value) {
+String displayCloudFilesVersion(String value) {
   final trimmed = value.trim();
   if (trimmed.startsWith('v') || trimmed.startsWith('V')) {
     return trimmed.substring(1);

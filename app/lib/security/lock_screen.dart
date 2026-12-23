@@ -6,11 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../ui/components.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 
-/// Full-screen lock shown instead of the app shell while Orbit is locked.
+/// Full-screen lock shown instead of the app shell while CloudFiles is locked.
 class LockScreen extends ConsumerStatefulWidget {
   const LockScreen({super.key, required this.onUnlocked});
 
@@ -64,16 +64,16 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     return Scaffold(
       key: const ValueKey('app-lock-screen'),
       backgroundColor: Colors.transparent,
-      body: OrbitBackdrop(
+      body: CloudFilesBackdrop(
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(OrbitSpacing.five),
+              padding: const EdgeInsets.all(CloudFilesSpacing.five),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 380),
-                child: OrbitCard(
+                child: CloudFilesCard(
                   child: Padding(
-                    padding: const EdgeInsets.all(OrbitSpacing.five),
+                    padding: const EdgeInsets.all(CloudFilesSpacing.five),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -81,49 +81,49 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                           width: 60,
                           height: 60,
                           decoration: BoxDecoration(
-                            color: OrbitColors.accent,
-                            borderRadius: BorderRadius.circular(OrbitRadii.xl),
+                            color: CloudFilesColors.accent,
+                            borderRadius: BorderRadius.circular(CloudFilesRadii.xl),
                           ),
-                          child: OrbitIcon(
-                            OrbitGlyph.lock,
+                          child: CloudFilesIcon(
+                            CloudFilesGlyph.lock,
                             size: 28,
-                            color: OrbitColors.onAccent,
+                            color: CloudFilesColors.onAccent,
                           ),
                         ),
-                        const SizedBox(height: OrbitSpacing.three),
+                        const SizedBox(height: CloudFilesSpacing.three),
                         Text(
-                          'Orbit',
+                          'CloudFiles',
                           style: theme.textTheme.displaySmall?.copyWith(
                             fontSize: 28,
                             letterSpacing: -0.6,
                           ),
                         ),
-                        const SizedBox(height: OrbitSpacing.three),
+                        const SizedBox(height: CloudFilesSpacing.three),
                         Text(
                           l10n.lockSubtitle,
                           key: const ValueKey('app-lock-title'),
                           textAlign: TextAlign.center,
                           style: theme.textTheme.headlineSmall,
                         ),
-                        const SizedBox(height: OrbitSpacing.two),
+                        const SizedBox(height: CloudFilesSpacing.two),
                         Text(
                           l10n.lockScreenBody,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            color: OrbitColors.textSecondary,
+                            color: CloudFilesColors.textSecondary,
                           ),
                         ),
                         if (_failed) ...[
-                          const SizedBox(height: OrbitSpacing.three),
+                          const SizedBox(height: CloudFilesSpacing.three),
                           Container(
                             width: double.infinity,
-                            padding: const EdgeInsets.all(OrbitSpacing.three),
+                            padding: const EdgeInsets.all(CloudFilesSpacing.three),
                             decoration: BoxDecoration(
-                              color: OrbitColors.danger.withOpacity(0.09),
+                              color: CloudFilesColors.danger.withOpacity(0.09),
                               borderRadius:
-                                  BorderRadius.circular(OrbitRadii.medium),
+                                  BorderRadius.circular(CloudFilesRadii.medium),
                               border: Border.all(
-                                color: OrbitColors.danger.withOpacity(0.28),
+                                color: CloudFilesColors.danger.withOpacity(0.28),
                               ),
                             ),
                             child: Semantics(
@@ -134,16 +134,16 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                                 key: const ValueKey('app-lock-error'),
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.bodySmall?.copyWith(
-                                  color: OrbitColors.danger,
+                                  color: CloudFilesColors.danger,
                                 ),
                               ),
                             ),
                           ),
                         ],
-                        const SizedBox(height: OrbitSpacing.five),
+                        const SizedBox(height: CloudFilesSpacing.five),
                         SizedBox(
                           width: double.infinity,
-                          child: OrbitBusyButton(
+                          child: CloudFilesBusyButton(
                             key: const ValueKey('app-lock-unlock'),
                             busy: _authenticating,
                             onPressed: _authenticating ? null : _authenticate,

@@ -14,12 +14,12 @@ import '../db/database.dart';
 import '../health/health_screen.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
-import '../sharing/orbit_picker.dart';
+import '../sharing/cloudfiles_picker.dart';
 import '../transfers/transfers_button.dart';
 import '../ui/components.dart';
 import '../ui/format.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/theme.dart';
 import '../ui/tokens.dart';
 import '../vault/thumbnail_cache.dart';
@@ -125,7 +125,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     double bottomOffset = 0,
   }) {
     if (!mounted) return;
-    OrbitToast.showOn(
+    CloudFilesToast.showOn(
       _messengerKey.currentState,
       message,
       actionLabel: actionLabel,
@@ -335,7 +335,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           floatingActionButton:
               _selecting || isRoot ? null : _subfolderFabBar(context),
           bottomNavigationBar: AnimatedSwitcher(
-            duration: orbitFade(context),
+            duration: cloudfilesFade(context),
             transitionBuilder: (child, animation) {
               final offset = Tween<Offset>(
                 begin: const Offset(0, 0.25),
@@ -392,7 +392,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final l10n = context.l10n;
     final softShadow = [
       BoxShadow(
-        color: Colors.black.withOpacity(OrbitColors.isDark ? 0.34 : 0.14),
+        color: Colors.black.withOpacity(CloudFilesColors.isDark ? 0.34 : 0.14),
         blurRadius: 16,
         offset: const Offset(0, 6),
       ),
@@ -412,8 +412,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               key: const ValueKey('new-folder-fab'),
               heroTag: 'library-new-folder',
               tooltip: l10n.libraryNewFolder,
-              backgroundColor: OrbitColors.accentSoft,
-              foregroundColor: OrbitColors.accent,
+              backgroundColor: CloudFilesColors.accentSoft,
+              foregroundColor: CloudFilesColors.accent,
               elevation: 0,
               focusElevation: 0,
               hoverElevation: 0,
@@ -422,18 +422,18 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 borderRadius: BorderRadius.circular(16),
               ),
               onPressed: _newFolder,
-              child: const OrbitIcon(OrbitGlyph.folderPlus, size: 20),
+              child: const CloudFilesIcon(CloudFilesGlyph.folderPlus, size: 20),
             ),
           ),
         ),
         const SizedBox(width: 10),
         DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(OrbitRadii.full),
+            borderRadius: BorderRadius.circular(CloudFilesRadii.full),
             boxShadow: [
               BoxShadow(
-                color: OrbitColors.accent
-                    .withOpacity(OrbitColors.isDark ? 0.24 : 0.28),
+                color: CloudFilesColors.accent
+                    .withOpacity(CloudFilesColors.isDark ? 0.24 : 0.28),
                 blurRadius: 18,
                 offset: const Offset(0, 6),
               ),
@@ -443,8 +443,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             key: const ValueKey('import-fab'),
             heroTag: 'library-import',
             tooltip: l10n.libraryImportTooltip,
-            backgroundColor: OrbitColors.accent,
-            foregroundColor: OrbitColors.onAccent,
+            backgroundColor: CloudFilesColors.accent,
+            foregroundColor: CloudFilesColors.onAccent,
             elevation: 0,
             focusElevation: 0,
             hoverElevation: 0,
@@ -459,10 +459,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: OrbitColors.onAccent,
+                      color: CloudFilesColors.onAccent,
                     ),
                   )
-                : const OrbitIcon(OrbitGlyph.add, size: 20),
+                : const CloudFilesIcon(CloudFilesGlyph.add, size: 20),
             label: Text(l10n.libraryImport),
           ),
         ),
@@ -683,14 +683,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           key: const ValueKey('library-load-more-error'),
           onTap: _retryLoadMore,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: OrbitSpacing.three),
+            padding: const EdgeInsets.symmetric(vertical: CloudFilesSpacing.three),
             child: Text(
               context.l10n.libraryLoadMoreFailed,
               textAlign: TextAlign.center,
               style: Theme.of(context)
                   .textTheme
                   .bodySmall
-                  ?.copyWith(color: OrbitColors.textSecondary),
+                  ?.copyWith(color: CloudFilesColors.textSecondary),
             ),
           ),
         ),
@@ -701,7 +701,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     }
     return const SliverToBoxAdapter(
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: OrbitSpacing.three),
+        padding: EdgeInsets.symmetric(vertical: CloudFilesSpacing.three),
         child: Center(
           child: SizedBox(
             key: ValueKey('library-loading-more'),
@@ -729,17 +729,17 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     return SliverAppBar(
       pinned: true,
       toolbarHeight: isRoot ? 54 : 56,
-      backgroundColor: OrbitColors.background,
+      backgroundColor: CloudFilesColors.background,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
       flexibleSpace: DecoratedBox(
         decoration: BoxDecoration(
-          color: OrbitColors.background,
+          color: CloudFilesColors.background,
           border: isRoot
               ? null
               : Border(
                   bottom: BorderSide(
-                    color: OrbitColors.hairline.withOpacity(0.6),
+                    color: CloudFilesColors.hairline.withOpacity(0.6),
                   ),
                 ),
         ),
@@ -750,16 +750,16 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               key: const ValueKey('selection-close'),
               tooltip: l10n.actionCloseSelection,
               onPressed: _endSelection,
-              icon: const OrbitIcon(OrbitGlyph.close),
+              icon: const CloudFilesIcon(CloudFilesGlyph.close),
             )
           : path.isEmpty
               ? null
               : IconButton(
                   tooltip: l10n.actionBack,
                   onPressed: () => _jumpTo(path, path.length - 1),
-                  icon: const OrbitIcon(OrbitGlyph.back),
+                  icon: const CloudFilesIcon(CloudFilesGlyph.back),
                 ),
-      titleSpacing: isRoot ? OrbitSpacing.page : 0,
+      titleSpacing: isRoot ? CloudFilesSpacing.page : 0,
       title: isRoot
           ? Row(
               mainAxisSize: MainAxisSize.min,
@@ -768,21 +768,21 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   width: 30,
                   height: 30,
                   decoration: BoxDecoration(
-                    color: OrbitColors.accentSoft,
+                    color: CloudFilesColors.accentSoft,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   alignment: Alignment.center,
-                  child: OrbitIcon(
-                    OrbitGlyph.lock,
+                  child: CloudFilesIcon(
+                    CloudFilesGlyph.lock,
                     size: 16,
-                    color: OrbitColors.accent,
+                    color: CloudFilesColors.accent,
                     filled: true,
                   ),
                 ),
                 const SizedBox(width: 10),
                 Flexible(
                   child: Text(
-                    'Orbit',
+                    'CloudFiles',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleLarge?.copyWith(
@@ -814,11 +814,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               allSelected ? l10n.actionClearAll : l10n.actionSelectAll,
             ),
           ),
-          const SizedBox(width: OrbitSpacing.two),
+          const SizedBox(width: CloudFilesSpacing.two),
         ] else ...[
           if (isRoot) ...[
             Material(
-              color: OrbitColors.surface,
+              color: CloudFilesColors.surface,
               shape: const CircleBorder(),
               clipBehavior: Clip.antiAlias,
               child: IconButton(
@@ -834,10 +834,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     ),
                   );
                 },
-                icon: OrbitIcon(
-                  OrbitGlyph.shieldCheck,
+                icon: CloudFilesIcon(
+                  CloudFilesGlyph.shieldCheck,
                   size: 20,
-                  color: OrbitColors.success,
+                  color: CloudFilesColors.success,
                 ),
               ),
             ),
@@ -851,7 +851,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               label: l10n.libraryOptionsTooltip,
               button: true,
               child: Material(
-                color: OrbitColors.surface,
+                color: CloudFilesColors.surface,
                 shape: const CircleBorder(),
                 clipBehavior: Clip.antiAlias,
                 child: SizedBox(
@@ -861,7 +861,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     key: const ValueKey('library-more'),
                     tooltip: l10n.libraryOptionsTooltip,
                     padding: EdgeInsets.zero,
-                    icon: const OrbitIcon(OrbitGlyph.moreHorizontal, size: 21),
+                    icon: const CloudFilesIcon(CloudFilesGlyph.moreHorizontal, size: 21),
                     onSelected: _onLibraryMenu,
                     itemBuilder: _libraryMenuItems,
                   ),
@@ -869,7 +869,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               ),
             ),
           ),
-          const SizedBox(width: OrbitSpacing.three),
+          const SizedBox(width: CloudFilesSpacing.three),
         ],
       ],
     );
@@ -878,22 +878,22 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   Widget _homeSearchPill(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    const radius = BorderRadius.all(Radius.circular(OrbitRadii.full));
+    const radius = BorderRadius.all(Radius.circular(CloudFilesRadii.full));
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        OrbitSpacing.page,
+        CloudFilesSpacing.page,
         2,
-        OrbitSpacing.page,
+        CloudFilesSpacing.page,
         10,
       ),
       child: Container(
         constraints: const BoxConstraints(minHeight: 46),
         decoration: BoxDecoration(
-          color: OrbitColors.surfaceRaised,
+          color: CloudFilesColors.surfaceRaised,
           borderRadius: radius,
           border: Border.all(
-            color: OrbitColors.hairline.withOpacity(
-              OrbitColors.isDark ? 0.65 : 0.78,
+            color: CloudFilesColors.hairline.withOpacity(
+              CloudFilesColors.isDark ? 0.65 : 0.78,
             ),
           ),
         ),
@@ -909,10 +909,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     const BoxConstraints.tightFor(width: 44, height: 44),
                 padding: EdgeInsets.zero,
                 onPressed: _openSearch,
-                icon: OrbitIcon(
-                  OrbitGlyph.search,
+                icon: CloudFilesIcon(
+                  CloudFilesGlyph.search,
                   size: 20,
-                  color: OrbitColors.textSecondary,
+                  color: CloudFilesColors.textSecondary,
                 ),
               ),
             ),
@@ -927,9 +927,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(
                       0,
-                      OrbitSpacing.three,
-                      OrbitSpacing.four,
-                      OrbitSpacing.three,
+                      CloudFilesSpacing.three,
+                      CloudFilesSpacing.four,
+                      CloudFilesSpacing.three,
                     ),
                     child: Text(
                       l10n.librarySearchPlaceholder,
@@ -937,7 +937,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         fontSize: 15.5,
-                        color: OrbitColors.textSecondary,
+                        color: CloudFilesColors.textSecondary,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -956,7 +956,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     PopupMenuItem<_LibraryAction> item({
       required Key key,
       required _LibraryAction action,
-      required OrbitGlyph glyph,
+      required CloudFilesGlyph glyph,
       required String label,
     }) {
       return PopupMenuItem(
@@ -964,7 +964,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         value: action,
         child: Row(
           children: [
-            OrbitIcon(glyph, size: 20),
+            CloudFilesIcon(glyph, size: 20),
             const SizedBox(width: 12),
             Flexible(
               child: Text(
@@ -982,44 +982,44 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       item(
         key: const ValueKey('library-menu-new-folder'),
         action: _LibraryAction.newFolder,
-        glyph: OrbitGlyph.folderPlus,
+        glyph: CloudFilesGlyph.folderPlus,
         label: l10n.libraryNewFolder,
       ),
       item(
         key: const ValueKey('library-menu-rewind'),
         action: _LibraryAction.rewind,
-        glyph: OrbitGlyph.history,
+        glyph: CloudFilesGlyph.history,
         label: l10n.libraryRewindThisFolder,
       ),
       const PopupMenuDivider(),
       item(
         key: const ValueKey('library-menu-favorites'),
         action: _LibraryAction.favorites,
-        glyph: OrbitGlyph.star,
+        glyph: CloudFilesGlyph.star,
         label: l10n.favoritesTitle,
       ),
       item(
         key: const ValueKey('library-menu-hidden'),
         action: _LibraryAction.hidden,
-        glyph: OrbitGlyph.visibilityOff,
+        glyph: CloudFilesGlyph.visibilityOff,
         label: l10n.hiddenItemsTitle,
       ),
       item(
         key: const ValueKey('library-menu-storage'),
         action: _LibraryAction.storage,
-        glyph: OrbitGlyph.storage,
+        glyph: CloudFilesGlyph.storage,
         label: l10n.storageTitle,
       ),
       item(
         key: const ValueKey('library-menu-tags'),
         action: _LibraryAction.tags,
-        glyph: OrbitGlyph.tag,
+        glyph: CloudFilesGlyph.tag,
         label: l10n.ocrTagsLabel,
       ),
       item(
         key: const ValueKey('library-menu-health'),
         action: _LibraryAction.health,
-        glyph: OrbitGlyph.shieldCheck,
+        glyph: CloudFilesGlyph.shieldCheck,
         label: l10n.settingsHealthTitle,
       ),
     ];
@@ -1113,28 +1113,28 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         summary.audioBytes +
         summary.documentsBytes +
         summary.otherBytes;
-    final segments = <OrbitStorageSegment>[
-      OrbitStorageSegment(
+    final segments = <CloudFilesStorageSegment>[
+      CloudFilesStorageSegment(
         bytes: summary.imagesBytes,
         color: filterTint(FileFilter.images),
       ),
-      OrbitStorageSegment(
+      CloudFilesStorageSegment(
         bytes: summary.videosBytes,
         color: filterTint(FileFilter.videos),
       ),
-      OrbitStorageSegment(
+      CloudFilesStorageSegment(
         bytes: summary.audioBytes,
         color: filterTint(FileFilter.audio),
       ),
-      OrbitStorageSegment(
+      CloudFilesStorageSegment(
         bytes: summary.documentsBytes,
         color: filterTint(FileFilter.documents),
       ),
-      OrbitStorageSegment(
+      CloudFilesStorageSegment(
         bytes: summary.appsBytes,
-        color: OrbitColors.accent,
+        color: CloudFilesColors.accent,
       ),
-      OrbitStorageSegment(
+      CloudFilesStorageSegment(
         bytes: nonAppOtherBytes,
         color: filterTint(FileFilter.other),
       ),
@@ -1144,19 +1144,19 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       (summary.videos, filterTint(FileFilter.videos)),
       (summary.audio, filterTint(FileFilter.audio)),
       (summary.documents, filterTint(FileFilter.documents)),
-      (summary.apps, OrbitColors.accent),
+      (summary.apps, CloudFilesColors.accent),
       (nonAppOtherCount, filterTint(FileFilter.other)),
     ].where((entry) => entry.$1 > 0).take(4).toList();
     final cardSurface = Color.alphaBlend(
-      OrbitColors.accent.withOpacity(OrbitColors.isDark ? 0.10 : 0.045),
-      OrbitColors.surfaceRaised,
+      CloudFilesColors.accent.withOpacity(CloudFilesColors.isDark ? 0.10 : 0.045),
+      CloudFilesColors.surfaceRaised,
     );
-    final cardRadius = BorderRadius.circular(OrbitRadii.large);
+    final cardRadius = BorderRadius.circular(CloudFilesRadii.large);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        OrbitSpacing.page,
+        CloudFilesSpacing.page,
         2,
-        OrbitSpacing.page,
+        CloudFilesSpacing.page,
         0,
       ),
       child: Container(
@@ -1166,8 +1166,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           color: cardSurface,
           borderRadius: cardRadius,
           border: Border.all(
-            color: OrbitColors.hairline.withOpacity(
-              OrbitColors.isDark ? 0.65 : 0.72,
+            color: CloudFilesColors.hairline.withOpacity(
+              CloudFilesColors.isDark ? 0.65 : 0.72,
             ),
           ),
         ),
@@ -1178,9 +1178,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               button: true,
               label: l10n.storageTitle,
               child: InkWell(
-                borderRadius: BorderRadius.circular(OrbitRadii.medium),
+                borderRadius: BorderRadius.circular(CloudFilesRadii.medium),
                 onTap: _openStorage,
-                child: OrbitStorageDial(
+                child: CloudFilesStorageDial(
                   totalBytes: totalBytes,
                   segments: segments,
                   size: 92,
@@ -1194,7 +1194,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   InkWell(
-                    borderRadius: BorderRadius.circular(OrbitRadii.small),
+                    borderRadius: BorderRadius.circular(CloudFilesRadii.small),
                     onTap: _openStorage,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -1209,7 +1209,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                             style: theme.textTheme.titleSmall?.copyWith(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
-                              color: OrbitColors.textPrimary,
+                              color: CloudFilesColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 5),
@@ -1224,7 +1224,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                                         style:
                                             theme.textTheme.bodySmall?.copyWith(
                                           fontSize: 12,
-                                          color: OrbitColors.textSecondary,
+                                          color: CloudFilesColors.textSecondary,
                                         ),
                                       )
                                     : Wrap(
@@ -1246,13 +1246,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                                                 const SizedBox(width: 3),
                                                 Text(
                                                   '${item.$1}',
-                                                  style: orbitTabularStyle(
+                                                  style: cloudfilesTabularStyle(
                                                     theme.textTheme.labelSmall
                                                         ?.copyWith(
                                                       fontSize: 12,
                                                       fontWeight:
                                                           FontWeight.w600,
-                                                      color: OrbitColors
+                                                      color: CloudFilesColors
                                                           .textSecondary,
                                                     ),
                                                   ),
@@ -1270,9 +1270,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                                     vertical: 4,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: OrbitColors.accentSoft,
+                                    color: CloudFilesColors.accentSoft,
                                     borderRadius:
-                                        BorderRadius.circular(OrbitRadii.full),
+                                        BorderRadius.circular(CloudFilesRadii.full),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
@@ -1286,15 +1286,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                                               ?.copyWith(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
-                                            color: OrbitColors.accent,
+                                            color: CloudFilesColors.accent,
                                           ),
                                         ),
                                       ),
                                       const SizedBox(width: 1),
-                                      OrbitIcon(
-                                        OrbitGlyph.chevronRight,
+                                      CloudFilesIcon(
+                                        CloudFilesGlyph.chevronRight,
                                         size: 13,
-                                        color: OrbitColors.accent,
+                                        color: CloudFilesColors.accent,
                                       ),
                                     ],
                                   ),
@@ -1316,11 +1316,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                             key: const ValueKey('import-fab'),
                             onPressed: _staging ? null : _importFile,
                             style: FilledButton.styleFrom(
-                              backgroundColor: OrbitColors.accent,
-                              foregroundColor: OrbitColors.onAccent,
+                              backgroundColor: CloudFilesColors.accent,
+                              foregroundColor: CloudFilesColors.onAccent,
                               disabledBackgroundColor:
-                                  OrbitColors.accent.withOpacity(0.65),
-                              disabledForegroundColor: OrbitColors.onAccent,
+                                  CloudFilesColors.accent.withOpacity(0.65),
+                              disabledForegroundColor: CloudFilesColors.onAccent,
                               minimumSize: const Size(0, 40),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 14,
@@ -1340,21 +1340,21 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                                       height: 17,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        color: OrbitColors.onAccent,
+                                        color: CloudFilesColors.onAccent,
                                       ),
                                     )
                                   else
-                                    OrbitIcon(
-                                      OrbitGlyph.add,
+                                    CloudFilesIcon(
+                                      CloudFilesGlyph.add,
                                       size: 18,
-                                      color: OrbitColors.onAccent,
+                                      color: CloudFilesColors.onAccent,
                                     ),
                                   const SizedBox(width: 6),
                                   Text(
                                     l10n.libraryImport,
                                     maxLines: 1,
                                     style: theme.textTheme.labelLarge?.copyWith(
-                                      color: OrbitColors.onAccent,
+                                      color: CloudFilesColors.onAccent,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -1366,7 +1366,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       ),
                       const SizedBox(width: 8),
                       Material(
-                        color: OrbitColors.accentSoft,
+                        color: CloudFilesColors.accentSoft,
                         borderRadius: BorderRadius.circular(14),
                         clipBehavior: Clip.antiAlias,
                         child: IconButton(
@@ -1378,10 +1378,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                             height: 40,
                           ),
                           padding: EdgeInsets.zero,
-                          icon: OrbitIcon(
-                            OrbitGlyph.folderPlus,
+                          icon: CloudFilesIcon(
+                            CloudFilesGlyph.folderPlus,
                             size: 20,
-                            color: OrbitColors.accent,
+                            color: CloudFilesColors.accent,
                           ),
                         ),
                       ),
@@ -1400,19 +1400,19 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     return const ExcludeSemantics(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-          OrbitSpacing.page,
-          OrbitSpacing.four,
-          OrbitSpacing.page,
-          OrbitSpacing.two,
+          CloudFilesSpacing.page,
+          CloudFilesSpacing.four,
+          CloudFilesSpacing.page,
+          CloudFilesSpacing.two,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            OrbitSkeleton(width: 112, height: 22),
-            SizedBox(height: OrbitSpacing.three),
-            OrbitSkeleton(height: 94, radius: 24),
-            SizedBox(height: OrbitSpacing.three),
-            OrbitSkeleton(height: 94, radius: 24),
+            CloudFilesSkeleton(width: 112, height: 22),
+            SizedBox(height: CloudFilesSpacing.three),
+            CloudFilesSkeleton(height: 94, radius: 24),
+            SizedBox(height: CloudFilesSpacing.three),
+            CloudFilesSkeleton(height: 94, radius: 24),
           ],
         ),
       ),
@@ -1427,10 +1427,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        OrbitSpacing.page,
-        OrbitSpacing.three,
-        OrbitSpacing.page,
-        OrbitSpacing.two,
+        CloudFilesSpacing.page,
+        CloudFilesSpacing.three,
+        CloudFilesSpacing.page,
+        CloudFilesSpacing.two,
       ),
       child: Row(
         children: [
@@ -1451,7 +1451,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           ),
           if (onViewAll != null)
             Material(
-              color: OrbitColors.accentSoft,
+              color: CloudFilesColors.accentSoft,
               shape: const StadiumBorder(),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -1473,15 +1473,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           style: theme.textTheme.labelMedium?.copyWith(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: OrbitColors.accent,
+                            color: CloudFilesColors.accent,
                           ),
                         ),
                       ),
                       const SizedBox(width: 2),
-                      OrbitIcon(
-                        OrbitGlyph.chevronRight,
+                      CloudFilesIcon(
+                        CloudFilesGlyph.chevronRight,
                         size: 14,
-                        color: OrbitColors.accent,
+                        color: CloudFilesColors.accent,
                       ),
                     ],
                   ),
@@ -1506,7 +1506,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     ].take(8).toList();
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: OrbitSpacing.one),
+      padding: const EdgeInsets.only(bottom: CloudFilesSpacing.one),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1519,28 +1519,28 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           if (rows.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: OrbitSpacing.page,
+                horizontal: CloudFilesSpacing.page,
               ),
               child: Container(
                 constraints: const BoxConstraints(minHeight: 112),
-                padding: const EdgeInsets.all(OrbitSpacing.four),
+                padding: const EdgeInsets.all(CloudFilesSpacing.four),
                 decoration: BoxDecoration(
-                  color: OrbitColors.surfaceRaised,
-                  borderRadius: BorderRadius.circular(OrbitRadii.large),
+                  color: CloudFilesColors.surfaceRaised,
+                  borderRadius: BorderRadius.circular(CloudFilesRadii.large),
                   border: Border.all(
-                    color: OrbitColors.hairline.withOpacity(
-                      OrbitColors.isDark ? 0.55 : 0.65,
+                    color: CloudFilesColors.hairline.withOpacity(
+                      CloudFilesColors.isDark ? 0.55 : 0.65,
                     ),
                   ),
                 ),
                 child: Row(
                   children: [
-                    OrbitIcon(
-                      OrbitGlyph.recent,
+                    CloudFilesIcon(
+                      CloudFilesGlyph.recent,
                       size: 28,
-                      color: OrbitColors.accent,
+                      color: CloudFilesColors.accent,
                     ),
-                    const SizedBox(width: OrbitSpacing.three),
+                    const SizedBox(width: CloudFilesSpacing.three),
                     Expanded(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -1558,7 +1558,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           Text(
                             l10n.recentEmptyBody,
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: OrbitColors.textSecondary,
+                              color: CloudFilesColors.textSecondary,
                             ),
                           ),
                         ],
@@ -1572,12 +1572,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(
-                horizontal: OrbitSpacing.page,
+                horizontal: CloudFilesSpacing.page,
               ),
               child: Row(
                 children: [
                   for (var i = 0; i < rows.length; i++) ...[
-                    if (i > 0) const SizedBox(width: OrbitSpacing.three),
+                    if (i > 0) const SizedBox(width: CloudFilesSpacing.three),
                     _recentCard(context, rows[i]),
                   ],
                 ],
@@ -1595,7 +1595,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final extRaw = p.extension(row.name).replaceFirst('.', '').toUpperCase();
     final ext = extRaw.length > 4 ? extRaw.substring(0, 4) : extRaw;
     const radius = BorderRadius.all(Radius.circular(22));
-    return OrbitPressable(
+    return CloudFilesPressable(
       key: ValueKey('home-recent-${row.id}'),
       borderRadius: radius,
       semanticLabel: row.name,
@@ -1612,7 +1612,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              ColoredBox(color: OrbitColors.surface),
+              ColoredBox(color: CloudFilesColors.surface),
               ExcludeSemantics(
                 child: ThumbnailImage(
                   nodeId: row.id,
@@ -1624,7 +1624,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   heroTag: 'home-recent-${row.id}',
                 ),
               ),
-              if (OrbitColors.isDark && !isImage && !isVideo)
+              if (CloudFilesColors.isDark && !isImage && !isVideo)
                 IgnorePointer(
                   child: ColoredBox(color: Colors.black.withOpacity(0.10)),
                 ),
@@ -1660,12 +1660,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: Colors.black.withOpacity(0.48),
-                        borderRadius: BorderRadius.circular(OrbitRadii.full),
+                        borderRadius: BorderRadius.circular(CloudFilesRadii.full),
                       ),
                       child: Text(
                         ext,
                         maxLines: 1,
-                        style: orbitTabularStyle(
+                        style: cloudfilesTabularStyle(
                           theme.textTheme.labelSmall?.copyWith(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
@@ -1690,8 +1690,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         color: Colors.black.withOpacity(0.52),
                         shape: BoxShape.circle,
                       ),
-                      child: const OrbitIcon(
-                        OrbitGlyph.play,
+                      child: const CloudFilesIcon(
+                        CloudFilesGlyph.play,
                         color: Colors.white,
                         size: 20,
                       ),
@@ -1722,9 +1722,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     decoration: BoxDecoration(
                       borderRadius: radius,
                       border: Border.all(
-                        color: OrbitColors.isDark
+                        color: CloudFilesColors.isDark
                             ? Colors.white.withOpacity(0.14)
-                            : OrbitColors.hairline.withOpacity(0.55),
+                            : CloudFilesColors.hairline.withOpacity(0.55),
                       ),
                     ),
                   ),
@@ -1739,7 +1739,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   Widget _wideCardGrid(List<Widget> Function(double cardWidth) buildCards) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: OrbitSpacing.page),
+      padding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.page),
       child: LayoutBuilder(
         builder: (context, constraints) {
           const gap = 10.0;
@@ -1759,7 +1759,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   Widget _bentoCategoryCard({
     required Key key,
     required double width,
-    required OrbitGlyph glyph,
+    required CloudFilesGlyph glyph,
     required Color iconColor,
     required String label,
     required int count,
@@ -1768,7 +1768,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     required VoidCallback onTap,
   }) {
     final theme = Theme.of(context);
-    final isDark = OrbitColors.isDark;
+    final isDark = CloudFilesColors.isDark;
     const radius = BorderRadius.all(Radius.circular(22));
     final active = count > 0;
     final cardDecoration = active
@@ -1780,11 +1780,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               colors: [
                 Color.alphaBlend(
                   iconColor.withOpacity(isDark ? 0.18 : 0.11),
-                  OrbitColors.surfaceRaised,
+                  CloudFilesColors.surfaceRaised,
                 ),
                 Color.alphaBlend(
                   iconColor.withOpacity(isDark ? 0.06 : 0.035),
-                  OrbitColors.surfaceRaised,
+                  CloudFilesColors.surfaceRaised,
                 ),
               ],
             ),
@@ -1793,15 +1793,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             ),
           )
         : BoxDecoration(
-            color: OrbitColors.surfaceRaised,
+            color: CloudFilesColors.surfaceRaised,
             borderRadius: radius,
             border: Border.all(
-              color: OrbitColors.hairline.withOpacity(isDark ? 0.55 : 0.65),
+              color: CloudFilesColors.hairline.withOpacity(isDark ? 0.55 : 0.65),
             ),
           );
     return SizedBox(
       width: width,
-      child: OrbitPressable(
+      child: CloudFilesPressable(
         key: key,
         borderRadius: radius,
         semanticLabel: semanticLabel,
@@ -1834,10 +1834,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         : null,
                   ),
                   alignment: Alignment.center,
-                  child: OrbitIcon(
+                  child: CloudFilesIcon(
                     glyph,
                     size: 20,
-                    color: active ? OrbitColors.onAccent : iconColor,
+                    color: active ? CloudFilesColors.onAccent : iconColor,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -1854,7 +1854,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           fontSize: 15,
                           height: 1.2,
                           fontWeight: FontWeight.w700,
-                          color: OrbitColors.textPrimary,
+                          color: CloudFilesColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -1865,10 +1865,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                               formatBytes(bytes),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: orbitTabularStyle(
+                              style: cloudfilesTabularStyle(
                                 theme.textTheme.bodySmall?.copyWith(
                                   fontSize: 12.5,
-                                  color: OrbitColors.textSecondary,
+                                  color: CloudFilesColors.textSecondary,
                                 ),
                               ),
                             ),
@@ -1885,12 +1885,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                                   isDark ? 0.24 : 0.14,
                                 ),
                                 borderRadius:
-                                    BorderRadius.circular(OrbitRadii.full),
+                                    BorderRadius.circular(CloudFilesRadii.full),
                               ),
                               child: Text(
                                 '$count',
                                 maxLines: 1,
-                                style: orbitTabularStyle(
+                                style: cloudfilesTabularStyle(
                                   theme.textTheme.labelSmall?.copyWith(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w700,
@@ -1917,7 +1917,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   Widget _collectionBentoCard({
     required Key key,
     required double width,
-    required OrbitGlyph glyph,
+    required CloudFilesGlyph glyph,
     required Color iconColor,
     required String label,
     required String semanticLabel,
@@ -1927,7 +1927,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     const radius = BorderRadius.all(Radius.circular(20));
     return SizedBox(
       width: width,
-      child: OrbitPressable(
+      child: CloudFilesPressable(
         key: key,
         borderRadius: radius,
         semanticLabel: semanticLabel,
@@ -1939,11 +1939,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             vertical: 10,
           ),
           decoration: BoxDecoration(
-            color: OrbitColors.surfaceRaised,
+            color: CloudFilesColors.surfaceRaised,
             borderRadius: radius,
             border: Border.all(
-              color: OrbitColors.hairline.withOpacity(
-                OrbitColors.isDark ? 0.55 : 0.65,
+              color: CloudFilesColors.hairline.withOpacity(
+                CloudFilesColors.isDark ? 0.55 : 0.65,
               ),
             ),
           ),
@@ -1955,12 +1955,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   height: 38,
                   decoration: BoxDecoration(
                     color: iconColor.withOpacity(
-                      OrbitColors.isDark ? 0.20 : 0.12,
+                      CloudFilesColors.isDark ? 0.20 : 0.12,
                     ),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
-                  child: OrbitIcon(glyph, size: 20, color: iconColor),
+                  child: CloudFilesIcon(glyph, size: 20, color: iconColor),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1972,7 +1972,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       fontSize: 15,
                       height: 1.2,
                       fontWeight: FontWeight.w700,
-                      color: OrbitColors.textPrimary,
+                      color: CloudFilesColors.textPrimary,
                     ),
                   ),
                 ),
@@ -1990,7 +1990,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     Widget card(
       double cardWidth, {
       required String name,
-      required OrbitGlyph glyph,
+      required CloudFilesGlyph glyph,
       required String label,
       required int count,
       required int bytes,
@@ -2015,7 +2015,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: OrbitSpacing.two),
+      padding: const EdgeInsets.only(bottom: CloudFilesSpacing.two),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -2063,7 +2063,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               card(
                 cardWidth,
                 name: 'apps',
-                glyph: OrbitGlyph.grid,
+                glyph: CloudFilesGlyph.grid,
                 label: l10n.homeCategoryApps,
                 count: summary.apps,
                 bytes: summary.appsBytes,
@@ -2089,7 +2089,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   Widget _collectionsSection(BuildContext context) {
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.only(bottom: OrbitSpacing.two),
+      padding: const EdgeInsets.only(bottom: CloudFilesSpacing.two),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -2099,8 +2099,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               _collectionBentoCard(
                 key: const ValueKey('collection-favorites'),
                 width: cardWidth,
-                glyph: OrbitGlyph.star,
-                iconColor: OrbitColors.warning,
+                glyph: CloudFilesGlyph.star,
+                iconColor: CloudFilesColors.warning,
                 label: l10n.favoritesTitle,
                 semanticLabel: l10n.favoritesTitle,
                 onTap: _openFavorites,
@@ -2108,8 +2108,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               _collectionBentoCard(
                 key: const ValueKey('collection-safe-folder'),
                 width: cardWidth,
-                glyph: OrbitGlyph.lock,
-                iconColor: OrbitColors.accent,
+                glyph: CloudFilesGlyph.lock,
+                iconColor: CloudFilesColors.accent,
                 label: l10n.homeSafeFolder,
                 semanticLabel: l10n.homeSafeFolder,
                 onTap: () => _toast(l10n.homeSafeFolderSoon),
@@ -2128,12 +2128,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       height: 48,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: OrbitSpacing.four),
+        padding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.four),
         itemCount: path.length + 1,
-        separatorBuilder: (context, index) => OrbitIcon(
-          OrbitGlyph.chevronRight,
+        separatorBuilder: (context, index) => CloudFilesIcon(
+          CloudFilesGlyph.chevronRight,
           size: 18,
-          color: OrbitColors.textSecondary,
+          color: CloudFilesColors.textSecondary,
         ),
         itemBuilder: (context, index) {
           final label = index == 0 ? l10n.tabLibrary : path[index - 1].name;
@@ -2143,7 +2143,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               height: 48,
               child: InkWell(
                 key: ValueKey('crumb-$index'),
-                borderRadius: BorderRadius.circular(OrbitRadii.full),
+                borderRadius: BorderRadius.circular(CloudFilesRadii.full),
                 onTap: selected ? null : () => _jumpTo(path, index),
                 child: Center(
                   child: Container(
@@ -2152,13 +2152,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: BoxDecoration(
                       color: selected
-                          ? OrbitColors.accent
-                          : OrbitColors.surfaceRaised,
-                      borderRadius: BorderRadius.circular(OrbitRadii.full),
+                          ? CloudFilesColors.accent
+                          : CloudFilesColors.surfaceRaised,
+                      borderRadius: BorderRadius.circular(CloudFilesRadii.full),
                       border: Border.all(
                         color: selected
                             ? Colors.transparent
-                            : OrbitColors.hairline,
+                            : CloudFilesColors.hairline,
                       ),
                     ),
                     child: Center(
@@ -2169,8 +2169,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: selected
-                              ? OrbitColors.onAccent
-                              : OrbitColors.textPrimary,
+                              ? CloudFilesColors.onAccent
+                              : CloudFilesColors.textPrimary,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -2191,10 +2191,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final activeSort = _sortField != LibrarySortField.defaultOrder;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        OrbitSpacing.page,
-        OrbitSpacing.two,
-        OrbitSpacing.page,
-        OrbitSpacing.two,
+        CloudFilesSpacing.page,
+        CloudFilesSpacing.two,
+        CloudFilesSpacing.page,
+        CloudFilesSpacing.two,
       ),
       child: Row(
         children: [
@@ -2216,14 +2216,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             )
           else
             const Spacer(),
-          const SizedBox(width: OrbitSpacing.two),
+          const SizedBox(width: CloudFilesSpacing.two),
           Container(
             decoration: BoxDecoration(
-              color: OrbitColors.surfaceRaised,
-              borderRadius: BorderRadius.circular(OrbitRadii.full),
+              color: CloudFilesColors.surfaceRaised,
+              borderRadius: BorderRadius.circular(CloudFilesRadii.full),
               border: Border.all(
-                color: OrbitColors.hairline.withOpacity(
-                  OrbitColors.isDark ? 0.65 : 0.72,
+                color: CloudFilesColors.hairline.withOpacity(
+                  CloudFilesColors.isDark ? 0.65 : 0.72,
                 ),
               ),
             ),
@@ -2237,12 +2237,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     key: const ValueKey('library-sort-button'),
                     tooltip: l10n.librarySortTooltip,
                     padding: EdgeInsets.zero,
-                    icon: OrbitIcon(
-                      OrbitGlyph.sort,
+                    icon: CloudFilesIcon(
+                      CloudFilesGlyph.sort,
                       size: 20,
                       color: activeSort
-                          ? OrbitColors.accent
-                          : OrbitColors.textPrimary,
+                          ? CloudFilesColors.accent
+                          : CloudFilesColors.textPrimary,
                     ),
                     onSelected: _onSortMenu,
                     itemBuilder: (context) => [
@@ -2250,25 +2250,25 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         const ValueKey('library-sort-name'),
                         l10n.libraryRenameNameLabel,
                         LibrarySortField.name,
-                        OrbitGlyph.sort,
+                        CloudFilesGlyph.sort,
                       ),
                       _sortItem(
                         const ValueKey('library-sort-date'),
                         l10n.librarySortDate,
                         LibrarySortField.date,
-                        OrbitGlyph.recent,
+                        CloudFilesGlyph.recent,
                       ),
                       _sortItem(
                         const ValueKey('library-sort-size'),
                         l10n.detailsSize,
                         LibrarySortField.size,
-                        OrbitGlyph.search,
+                        CloudFilesGlyph.search,
                       ),
                       _sortItem(
                         const ValueKey('library-sort-type'),
                         l10n.detailsType,
                         LibrarySortField.type,
-                        OrbitGlyph.tag,
+                        CloudFilesGlyph.tag,
                       ),
                       const PopupMenuDivider(),
                       PopupMenuItem(
@@ -2306,12 +2306,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     key: const ValueKey('library-filter-button'),
                     tooltip: l10n.libraryFilterTooltip,
                     padding: EdgeInsets.zero,
-                    icon: OrbitIcon(
-                      OrbitGlyph.filter,
+                    icon: CloudFilesIcon(
+                      CloudFilesGlyph.filter,
                       size: 20,
                       color: _typeFilter == FileFilter.all
-                          ? OrbitColors.textPrimary
-                          : OrbitColors.accent,
+                          ? CloudFilesColors.textPrimary
+                          : CloudFilesColors.accent,
                     ),
                     onSelected: _setTypeFilter,
                     itemBuilder: (context) => [
@@ -2337,8 +2337,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       const BoxConstraints.tightFor(width: 44, height: 40),
                   padding: EdgeInsets.zero,
                   onPressed: _toggleView,
-                  icon: OrbitIcon(
-                    _grid ? OrbitGlyph.list : OrbitGlyph.grid,
+                  icon: CloudFilesIcon(
+                    _grid ? CloudFilesGlyph.list : CloudFilesGlyph.grid,
                     size: 20,
                   ),
                 ),
@@ -2354,7 +2354,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     return Container(
       width: 1,
       height: 20,
-      color: OrbitColors.hairline,
+      color: CloudFilesColors.hairline,
     );
   }
 
@@ -2362,7 +2362,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     Key key,
     String label,
     LibrarySortField field,
-    OrbitGlyph glyph,
+    CloudFilesGlyph glyph,
   ) {
     return PopupMenuItem(
       key: key,
@@ -2375,14 +2375,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       },
       child: Row(
         children: [
-          OrbitIcon(
-            _sortField == field ? OrbitGlyph.check : glyph,
+          CloudFilesIcon(
+            _sortField == field ? CloudFilesGlyph.check : glyph,
             size: 20,
             color: _sortField == field
-                ? OrbitColors.accent
-                : OrbitColors.textSecondary,
+                ? CloudFilesColors.accent
+                : CloudFilesColors.textSecondary,
           ),
-          const SizedBox(width: OrbitSpacing.three),
+          const SizedBox(width: CloudFilesSpacing.three),
           Text(label),
         ],
       ),
@@ -2395,14 +2395,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         SizedBox(
           width: 20,
           child: checked
-              ? OrbitIcon(
-                  OrbitGlyph.check,
+              ? CloudFilesIcon(
+                  CloudFilesGlyph.check,
                   size: 20,
-                  color: OrbitColors.accent,
+                  color: CloudFilesColors.accent,
                 )
               : null,
         ),
-        const SizedBox(width: OrbitSpacing.three),
+        const SizedBox(width: CloudFilesSpacing.three),
         Text(label),
       ],
     );
@@ -2457,14 +2457,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }) {
     Widget message(String text) => SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.all(OrbitSpacing.six),
+            padding: const EdgeInsets.all(CloudFilesSpacing.six),
             child: Text(
               text,
               textAlign: TextAlign.center,
               style: Theme.of(context)
                   .textTheme
                   .bodyMedium
-                  ?.copyWith(color: OrbitColors.textSecondary),
+                  ?.copyWith(color: CloudFilesColors.textSecondary),
             ),
           ),
         );
@@ -2492,8 +2492,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         SliverFillRemaining(
           hasScrollBody: false,
           child: Center(
-            child: OrbitEmptyState(
-              glyph: OrbitGlyph.folder,
+            child: CloudFilesEmptyState(
+              glyph: CloudFilesGlyph.folder,
               title: l10n.libraryEmptyTitle,
               body: l10n.libraryEmptyBody,
               secondaryLabel: l10n.libraryNewFolder,
@@ -2507,16 +2507,16 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       return [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(
-            OrbitSpacing.page,
-            OrbitSpacing.two,
-            OrbitSpacing.page,
-            OrbitSpacing.four,
+            CloudFilesSpacing.page,
+            CloudFilesSpacing.two,
+            CloudFilesSpacing.page,
+            CloudFilesSpacing.four,
           ),
           sliver: SliverGrid(
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 176,
-              mainAxisSpacing: OrbitSpacing.three,
-              crossAxisSpacing: OrbitSpacing.three,
+              mainAxisSpacing: CloudFilesSpacing.three,
+              crossAxisSpacing: CloudFilesSpacing.three,
               childAspectRatio: 0.82,
             ),
             delegate: SliverChildBuilderDelegate(
@@ -2541,7 +2541,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     }
     return [
       SliverPadding(
-        padding: const EdgeInsets.only(bottom: OrbitSpacing.four),
+        padding: const EdgeInsets.only(bottom: CloudFilesSpacing.four),
         sliver: SliverList(
           delegate: SliverChildBuilderDelegate(
             (context, index) {
@@ -2571,36 +2571,36 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       child: Padding(
         key: const ValueKey('library-loading-skeleton'),
         padding: const EdgeInsets.fromLTRB(
-          OrbitSpacing.three,
-          OrbitSpacing.two,
-          OrbitSpacing.three,
-          OrbitSpacing.four,
+          CloudFilesSpacing.three,
+          CloudFilesSpacing.two,
+          CloudFilesSpacing.three,
+          CloudFilesSpacing.four,
         ),
         child: Column(
           children: [
             for (var i = 0; i < 6; i++)
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  vertical: OrbitSpacing.two,
+                  vertical: CloudFilesSpacing.two,
                 ),
                 child: Row(
                   children: [
-                    const OrbitSkeleton(
+                    const CloudFilesSkeleton(
                       width: 44,
                       height: 44,
-                      radius: OrbitRadii.tile,
+                      radius: CloudFilesRadii.tile,
                     ),
-                    const SizedBox(width: OrbitSpacing.three),
+                    const SizedBox(width: CloudFilesSpacing.three),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          OrbitSkeleton(
+                          CloudFilesSkeleton(
                             width: 150.0 + (i % 3) * 24,
                             height: 12,
                           ),
-                          const SizedBox(height: OrbitSpacing.two),
-                          const OrbitSkeleton(width: 96, height: 10),
+                          const SizedBox(height: CloudFilesSpacing.two),
+                          const CloudFilesSkeleton(width: 96, height: 10),
                         ],
                       ),
                     ),
@@ -2615,7 +2615,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   Widget _busyIndicator(NodeRow row) {
     return Padding(
-      padding: const EdgeInsets.all(OrbitSpacing.two),
+      padding: const EdgeInsets.all(CloudFilesSpacing.two),
       child: SizedBox(
         key: ValueKey('busy-${row.id}'),
         width: 18,
@@ -2644,8 +2644,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       top: Radius.circular(isFirst ? 24.0 : 0.0),
       bottom: Radius.circular(isLast ? 24.0 : 0.0),
     );
-    final rimColor = OrbitColors.hairline.withOpacity(
-      OrbitColors.isDark ? 0.55 : 0.65,
+    final rimColor = CloudFilesColors.hairline.withOpacity(
+      CloudFilesColors.isDark ? 0.55 : 0.65,
     );
     Widget child = CustomPaint(
       foregroundPainter: _GroupedRowBorderPainter(
@@ -2656,11 +2656,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         isLast: isLast,
       ),
       child: AnimatedContainer(
-        duration: orbitFade(context),
+        duration: cloudfilesFade(context),
         decoration: BoxDecoration(
           color: selected
-              ? OrbitColors.accentSoft.withOpacity(0.85)
-              : OrbitColors.surfaceRaised,
+              ? CloudFilesColors.accentSoft.withOpacity(0.85)
+              : CloudFilesColors.surfaceRaised,
           borderRadius: radius,
         ),
         child: Material(
@@ -2683,8 +2683,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   constraints: const BoxConstraints(minHeight: 64),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: OrbitSpacing.three,
-                      vertical: OrbitSpacing.two,
+                      horizontal: CloudFilesSpacing.three,
+                      vertical: CloudFilesSpacing.two,
                     ),
                     child: Row(
                       children: [
@@ -2697,10 +2697,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                                 MaterialTapTargetSize.shrinkWrap,
                             onChanged: (_) => _toggleSelected(row),
                           ),
-                          const SizedBox(width: OrbitSpacing.one),
+                          const SizedBox(width: CloudFilesSpacing.one),
                         ],
                         _leadingTile(row, folder, size: 44),
-                        const SizedBox(width: OrbitSpacing.three),
+                        const SizedBox(width: CloudFilesSpacing.three),
                         Expanded(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
@@ -2736,7 +2736,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   ),
                 ),
               ),
-              if (!isLast) const OrbitRowDivider(indent: 68),
+              if (!isLast) const CloudFilesRowDivider(indent: 68),
             ],
           ),
         ),
@@ -2747,7 +2747,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     }
     return Padding(
       key: ValueKey('row-${row.id}'),
-      padding: const EdgeInsets.symmetric(horizontal: OrbitSpacing.page),
+      padding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.page),
       child: child,
     );
   }
@@ -2766,16 +2766,16 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final radius = BorderRadius.circular(22);
     Widget child = AnimatedContainer(
       key: ValueKey('grid-${row.id}'),
-      duration: orbitFade(context),
+      duration: cloudfilesFade(context),
       decoration: BoxDecoration(
         color: selected
-            ? OrbitColors.accentSoft.withOpacity(0.85)
-            : OrbitColors.surfaceRaised,
+            ? CloudFilesColors.accentSoft.withOpacity(0.85)
+            : CloudFilesColors.surfaceRaised,
         borderRadius: radius,
         border: Border.all(
           color: selected
-              ? OrbitColors.accent
-              : OrbitColors.hairline.withOpacity(0.55),
+              ? CloudFilesColors.accent
+              : CloudFilesColors.hairline.withOpacity(0.55),
         ),
       ),
       child: Material(
@@ -2813,7 +2813,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: OrbitSpacing.two),
+                    const SizedBox(height: CloudFilesSpacing.two),
                     Text(
                       row.name,
                       maxLines: 2,
@@ -2840,7 +2840,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       width: 22,
                       height: 22,
                       child: AnimatedSwitcher(
-                        duration: orbitFade(context),
+                        duration: cloudfilesFade(context),
                         transitionBuilder: (child, animation) =>
                             ScaleTransition(
                           scale: animation,
@@ -2849,12 +2849,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                             child: child,
                           ),
                         ),
-                        child: OrbitIcon(
-                          selected ? OrbitGlyph.checkCircle : OrbitGlyph.circle,
+                        child: CloudFilesIcon(
+                          selected ? CloudFilesGlyph.checkCircle : CloudFilesGlyph.circle,
                           key: ValueKey(selected),
                           color: selected
-                              ? OrbitColors.accent
-                              : OrbitColors.textSecondary,
+                              ? CloudFilesColors.accent
+                              : CloudFilesColors.textSecondary,
                           size: 22,
                         ),
                       ),
@@ -2886,8 +2886,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         return DecoratedBox(
           decoration: BoxDecoration(
             borderRadius:
-                borderRadius ?? BorderRadius.circular(OrbitRadii.large),
-            border: Border.all(color: OrbitColors.accent, width: 1.5),
+                borderRadius ?? BorderRadius.circular(CloudFilesRadii.large),
+            border: Border.all(color: CloudFilesColors.accent, width: 1.5),
           ),
           child: child,
         );
@@ -2908,9 +2908,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           constraints: const BoxConstraints(maxWidth: 200),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: OrbitColors.surfaceRaised,
-            borderRadius: BorderRadius.circular(OrbitRadii.small),
-            border: Border.all(color: OrbitColors.accent),
+            color: CloudFilesColors.surfaceRaised,
+            borderRadius: BorderRadius.circular(CloudFilesRadii.small),
+            border: Border.all(color: CloudFilesColors.accent),
           ),
           child: Text(
             row.name,
@@ -2921,16 +2921,16 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       ),
       childWhenDragging: Opacity(
         opacity: 0.35,
-        child: OrbitIcon(OrbitGlyph.dragHandle, size: compact ? 16 : 18),
+        child: CloudFilesIcon(CloudFilesGlyph.dragHandle, size: compact ? 16 : 18),
       ),
       child: Tooltip(
         message: context.l10n.libraryDragToMoveHint,
         child: Padding(
           padding: EdgeInsets.all(compact ? 1 : 3),
-          child: OrbitIcon(
-            OrbitGlyph.dragHandle,
+          child: CloudFilesIcon(
+            CloudFilesGlyph.dragHandle,
             size: compact ? 16 : 18,
-            color: OrbitColors.textSecondary,
+            color: CloudFilesColors.textSecondary,
           ),
         ),
       ),
@@ -2984,7 +2984,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     return IconButton(
       key: ValueKey('menu-${row.id}'),
       tooltip: l10n.libraryMoreActionsTooltip(row.name),
-      icon: const OrbitIcon(OrbitGlyph.more, size: 20),
+      icon: const CloudFilesIcon(CloudFilesGlyph.more, size: 20),
       onPressed: () => _openActions(row),
     );
   }
@@ -3083,7 +3083,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         SelectionAction(
           key: const ValueKey('selection-details'),
           icon: Icons.info_outline,
-          glyph: OrbitGlyph.info,
+          glyph: CloudFilesGlyph.info,
           label: l10n.actionDetails,
           onTap: _showSelectionDetails,
         ),
@@ -3091,42 +3091,42 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         SelectionAction(
           key: const ValueKey('selection-save-copy'),
           icon: Icons.download_outlined,
-          glyph: OrbitGlyph.download,
+          glyph: CloudFilesGlyph.download,
           label: l10n.librarySaveCopy,
           onTap: _saveSelectionCopy,
         ),
       SelectionAction(
         key: const ValueKey('selection-move'),
         icon: Icons.drive_file_move_outlined,
-        glyph: OrbitGlyph.move,
+        glyph: CloudFilesGlyph.move,
         label: l10n.actionMove,
         onTap: () => _moveSelection(moving: true),
       ),
       SelectionAction(
         key: const ValueKey('selection-copy'),
         icon: Icons.copy_outlined,
-        glyph: OrbitGlyph.copy,
+        glyph: CloudFilesGlyph.copy,
         label: l10n.actionCopy,
         onTap: () => _moveSelection(moving: false),
       ),
       SelectionAction(
         key: const ValueKey('selection-rename'),
         icon: Icons.edit_outlined,
-        glyph: OrbitGlyph.edit,
+        glyph: CloudFilesGlyph.edit,
         label: l10n.actionRename,
         onTap: _renameSelection,
       ),
       SelectionAction(
         key: const ValueKey('selection-share'),
         icon: Icons.ios_share_rounded,
-        glyph: OrbitGlyph.share,
+        glyph: CloudFilesGlyph.share,
         label: l10n.actionShare,
         onTap: _shareSelection,
       ),
       SelectionAction(
         key: const ValueKey('selection-favorite'),
         icon: allFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-        glyph: OrbitGlyph.star,
+        glyph: CloudFilesGlyph.star,
         filledGlyph: allFavorite,
         label: l10n.actionFavorite,
         onTap: () => _favoriteSelection(allFavorite),
@@ -3134,21 +3134,21 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       SelectionAction(
         key: const ValueKey('selection-hide'),
         icon: Icons.visibility_off_outlined,
-        glyph: OrbitGlyph.visibilityOff,
+        glyph: CloudFilesGlyph.visibilityOff,
         label: l10n.actionHide,
         onTap: _hideSelection,
       ),
       SelectionAction(
         key: const ValueKey('selection-compress'),
         icon: Icons.archive_outlined,
-        glyph: OrbitGlyph.archive,
+        glyph: CloudFilesGlyph.archive,
         label: l10n.actionCompress,
         onTap: _compressSelection,
       ),
       SelectionAction(
         key: const ValueKey('selection-delete'),
         icon: Icons.delete_outline,
-        glyph: OrbitGlyph.trash,
+        glyph: CloudFilesGlyph.trash,
         label: l10n.actionDelete,
         danger: true,
         onTap: _deleteSelection,
@@ -3172,7 +3172,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       _endSelection();
       _toast(outcome.message);
     } else {
-      _toast(outcome.message, bottomOffset: OrbitToast.barClearance);
+      _toast(outcome.message, bottomOffset: CloudFilesToast.barClearance);
     }
   }
 
@@ -3189,7 +3189,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           if (mounted) _endSelection();
         },
         onBusy: _selectionBusy('selection-rename'),
-        bottomOffset: OrbitToast.barClearance,
+        bottomOffset: CloudFilesToast.barClearance,
       );
       return;
     }
@@ -3199,7 +3199,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       _messenger,
       rows,
       onBusy: _selectionBusy('selection-rename'),
-      bottomOffset: OrbitToast.barClearance,
+      bottomOffset: CloudFilesToast.barClearance,
     );
     if (ok && mounted) _endSelection();
   }
@@ -3213,7 +3213,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       _messenger,
       rows,
       onBusy: _selectionBusy('selection-share'),
-      bottomOffset: OrbitToast.barClearance,
+      bottomOffset: CloudFilesToast.barClearance,
     );
     if (ok && mounted) _endSelection();
   }
@@ -3227,7 +3227,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       _messenger,
       rows.single,
       onBusy: _selectionBusy('selection-save-copy'),
-      bottomOffset: OrbitToast.barClearance,
+      bottomOffset: CloudFilesToast.barClearance,
     );
   }
 
@@ -3257,7 +3257,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       !allFavorite,
       context.l10n,
       onBusy: _selectionBusy('selection-favorite'),
-      bottomOffset: OrbitToast.barClearance,
+      bottomOffset: CloudFilesToast.barClearance,
     );
     if (mounted) _endSelection();
   }
@@ -3271,7 +3271,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       rows,
       context.l10n,
       onBusy: _selectionBusy('selection-hide'),
-      bottomOffset: OrbitToast.barClearance,
+      bottomOffset: CloudFilesToast.barClearance,
     );
     if (ok && mounted) _endSelection();
   }
@@ -3286,7 +3286,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       context.l10n,
       parentId: _folderParentId,
       onBusy: _selectionBusy('selection-compress'),
-      bottomOffset: OrbitToast.barClearance,
+      bottomOffset: CloudFilesToast.barClearance,
     );
     if (ok && mounted) _endSelection();
   }
@@ -3300,7 +3300,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       _messenger,
       rows,
       onBusy: _selectionBusy('selection-delete'),
-      bottomOffset: OrbitToast.barClearance,
+      bottomOffset: CloudFilesToast.barClearance,
     );
     if (ok && mounted) _endSelection();
   }
@@ -3440,7 +3440,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     try {
       List<PickedDocument>? native;
       try {
-        native = await ref.read(orbitPickerProvider).pick();
+        native = await ref.read(cloudfilesPickerProvider).pick();
       } on MissingPluginException {
         native = null;
       } on PlatformException {

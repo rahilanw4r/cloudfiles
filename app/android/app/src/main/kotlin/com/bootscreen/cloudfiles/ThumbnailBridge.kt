@@ -35,7 +35,7 @@ class ThumbnailBridge(
         TimeUnit.SECONDS,
         ArrayBlockingQueue(MAX_QUEUE),
         ThreadFactory { runnable ->
-            Thread(runnable, "orbit-thumbnail").apply { isDaemon = true }
+            Thread(runnable, "cloudfiles-thumbnail").apply { isDaemon = true }
         },
     )
 

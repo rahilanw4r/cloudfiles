@@ -23,14 +23,14 @@ class _Harness {
 }
 
 Future<_Harness> _harness() async {
-  final root = Directory.systemTemp.createTempSync('orbit-media-');
+  final root = Directory.systemTemp.createTempSync('cloudfiles-media-');
   addTearDown(() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
   final local = await LocalGateway.open(root);
   final gateway = _CountingGateway(local);
   final metadata = LocalMetadataGateway(root);
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   final session = VaultSession.fromMasterKey(
     Uint8List.fromList(List<int>.generate(32, (index) => index + 1)),
@@ -207,8 +207,8 @@ void main() {
   test('restored vault streams every range of a multi-part video', () async {
     final masterKey = generateMasterKey(random: Random(5));
     final session = VaultSession.fromMasterKey(masterKey);
-    final dbA = OrbitDatabase.memory();
-    final dbB = OrbitDatabase.memory();
+    final dbA = CloudFilesDatabase.memory();
+    final dbB = CloudFilesDatabase.memory();
     addTearDown(() async {
       await dbA.close();
       await dbB.close();

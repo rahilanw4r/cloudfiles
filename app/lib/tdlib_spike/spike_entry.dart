@@ -10,7 +10,7 @@ import 'tdlib_ffi.dart';
 const bool kTdlibSpikeLogs = bool.fromEnvironment('TDLIB_SPIKE_LOGS');
 
 /// Debug entrypoint for the TDLib FFI spike. It is a separate Dart target and
-/// is not wired into the Orbit UI or main.dart.
+/// is not wired into the CloudFiles UI or main.dart.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const SizedBox.shrink());
@@ -23,7 +23,7 @@ Future<void> runTdlibSpike() async {
     final handle = client.create();
     if (kTdlibSpikeLogs) {
       debugPrint(
-        '__ORBIT_TDLIB_SPIKE__ create='
+        '__CLOUDFILES_TDLIB_SPIKE__ create='
         '${handle == nullptr ? 'null' : 'non-null'}',
       );
     }
@@ -31,12 +31,12 @@ Future<void> runTdlibSpike() async {
 
     final update = client.sendTdlibParameters(handle);
     if (kTdlibSpikeLogs) {
-      debugPrint('__ORBIT_TDLIB_SPIKE__ update=${update ?? 'none'}');
+      debugPrint('__CLOUDFILES_TDLIB_SPIKE__ update=${update ?? 'none'}');
     }
     client.destroy(handle);
   } catch (error) {
     if (kTdlibSpikeLogs) {
-      debugPrint('__ORBIT_TDLIB_SPIKE__ error=$error');
+      debugPrint('__CLOUDFILES_TDLIB_SPIKE__ error=$error');
     }
   }
 }

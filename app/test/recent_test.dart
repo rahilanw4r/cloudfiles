@@ -13,7 +13,7 @@ import 'package:cloudfiles/main.dart';
 import 'package:cloudfiles/sharing/share_service.dart';
 import 'package:cloudfiles/ui/components.dart';
 import 'package:cloudfiles/ui/format.dart';
-import 'package:cloudfiles/ui/orbit_icons.dart';
+import 'package:cloudfiles/ui/cloudfiles_icons.dart';
 import 'package:path/path.dart' as p;
 
 import 'ui_harness.dart';
@@ -45,13 +45,13 @@ NodeRow _row(String id, String name, DateTime time) {
   );
 }
 
-OrbitNode _node(String id, String name, DateTime time) {
+CloudFilesNode _node(String id, String name, DateTime time) {
   final clock = HybridClock(
     physicalMillis: time.millisecondsSinceEpoch,
     counter: 0,
     deviceId: 'test',
   );
-  return OrbitNode(
+  return CloudFilesNode(
     id: id,
     parentId: null,
     name: name,
@@ -202,12 +202,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('recent-view-toggle')));
     await tester.pumpAndSettle();
 
-    expect(find.byType(OrbitCard), findsNWidgets(2));
+    expect(find.byType(CloudFilesCard), findsNWidgets(2));
     expect(find.textContaining('5 B · '), findsOneWidget);
     expect(find.byKey(ValueKey('recent-menu-$id')), findsOneWidget);
     expect(
       find.byWidgetPredicate(
-        (widget) => widget is OrbitIcon && widget.glyph == OrbitGlyph.more,
+        (widget) => widget is CloudFilesIcon && widget.glyph == CloudFilesGlyph.more,
       ),
       findsWidgets,
     );
@@ -359,7 +359,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('node-action-share')));
     await tester.pumpAndSettle();
-    expect(find.text('Share outside Orbit?'), findsOneWidget);
+    expect(find.text('Share outside CloudFiles?'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('plaintext-cancel')));
     await tester.pumpAndSettle();
     expect(calls, isEmpty);
@@ -368,7 +368,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('node-action-share')));
     await tester.pumpAndSettle();
-    expect(find.text('Share outside Orbit?'), findsOneWidget);
+    expect(find.text('Share outside CloudFiles?'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('plaintext-confirm')));
     await _settle(tester);
     expect(
@@ -380,7 +380,7 @@ void main() {
     expect(paths, hasLength(1));
     expect(p.basename(paths.single), 'notes.txt');
     final appDir = ProviderScope.containerOf(
-      tester.element(find.byType(OrbitApp)),
+      tester.element(find.byType(CloudFilesApp)),
       listen: false,
     ).read(appDirectoryProvider);
     expect(

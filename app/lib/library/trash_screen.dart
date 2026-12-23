@@ -7,8 +7,8 @@ import '../l10n/l10n.dart';
 import '../main.dart';
 import '../ui/components.dart';
 import '../ui/format.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/theme.dart';
 import '../ui/tokens.dart';
 import '../vault/vault_service.dart';
@@ -27,7 +27,7 @@ class _TrashEntry {
     this.size,
   });
 
-  final OrbitNode node;
+  final CloudFilesNode node;
   final String location;
   final int? size;
 
@@ -38,7 +38,7 @@ class _TrashEntry {
 
 String _trashLocationFor(
   String? folderId,
-  Map<String, OrbitNode> nodesById,
+  Map<String, CloudFilesNode> nodesById,
   AppLocalizations l10n,
 ) {
   final parts = <String>[];
@@ -69,10 +69,10 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
   String? _batchBusy;
 
   void _toast(String message) {
-    OrbitToast.showOn(
+    CloudFilesToast.showOn(
       ScaffoldMessenger.of(context),
       message,
-      bottomOffset: _selected.isNotEmpty ? OrbitToast.barClearance : 0,
+      bottomOffset: _selected.isNotEmpty ? CloudFilesToast.barClearance : 0,
     );
   }
 
@@ -180,14 +180,14 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
       },
       child: Scaffold(
         key: const ValueKey('trash-screen'),
-        backgroundColor: OrbitColors.background,
+        backgroundColor: CloudFilesColors.background,
         appBar: AppBar(
           leading: selecting
               ? IconButton(
                   key: const ValueKey('selection-close'),
                   tooltip: l10n.actionCloseSelection,
                   onPressed: _clearSelection,
-                  icon: const OrbitIcon(OrbitGlyph.close),
+                  icon: const CloudFilesIcon(CloudFilesGlyph.close),
                 )
               : IconButton(
                   tooltip: l10n.actionBack,
@@ -195,7 +195,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                     HapticFeedback.selectionClick();
                     Navigator.of(context).maybePop();
                   },
-                  icon: const OrbitIcon(OrbitGlyph.back),
+                  icon: const CloudFilesIcon(CloudFilesGlyph.back),
                 ),
           title: Text(
             selecting
@@ -204,7 +204,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
             key: selecting ? const ValueKey('trash-selection-count') : null,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: selecting ? orbitTabularStyle() : null,
+            style: selecting ? cloudfilesTabularStyle() : null,
           ),
           actions: [
             if (selecting)
@@ -218,7 +218,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                       ? l10n.actionClearAll
                       : l10n.actionSelectAll,
                   style: TextStyle(
-                    color: OrbitColors.accent,
+                    color: CloudFilesColors.accent,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -234,21 +234,21 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const OrbitIcon(OrbitGlyph.trash),
+                    : const CloudFilesIcon(CloudFilesGlyph.trash),
               ),
-            const SizedBox(width: OrbitSpacing.two),
+            const SizedBox(width: CloudFilesSpacing.two),
           ],
         ),
         body: SafeArea(
           top: false,
           child: _loading
-              ? const Center(child: OrbitLoadingBlock())
+              ? const Center(child: CloudFilesLoadingBlock())
               : _loadError != null
                   ? _errorBody(context)
                   : entries == null || entries.isEmpty
-                      ? OrbitEmptyState(
+                      ? CloudFilesEmptyState(
                           key: const ValueKey('trash-empty-state'),
-                          glyph: OrbitGlyph.trash,
+                          glyph: CloudFilesGlyph.trash,
                           title: l10n.trashEmptyTitle,
                           body: l10n.trashEmptyBody,
                         )
@@ -256,17 +256,17 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                           children: [
                             Padding(
                               padding: const EdgeInsets.fromLTRB(
-                                OrbitSpacing.four,
-                                OrbitSpacing.two,
-                                OrbitSpacing.four,
-                                OrbitSpacing.one,
+                                CloudFilesSpacing.four,
+                                CloudFilesSpacing.two,
+                                CloudFilesSpacing.four,
+                                CloudFilesSpacing.one,
                               ),
                               child: Align(
                                 alignment: AlignmentDirectional.centerStart,
                                 child: Text(
                                   l10n.itemsCount(entries.length),
                                   key: const ValueKey('trash-count'),
-                                  style: orbitTabularStyle(
+                                  style: cloudfilesTabularStyle(
                                     Theme.of(context).textTheme.bodySmall,
                                   ),
                                 ),
@@ -275,15 +275,15 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                             Expanded(
                               child: ListView.builder(
                                 padding: const EdgeInsets.fromLTRB(
-                                  OrbitSpacing.four,
-                                  OrbitSpacing.one,
-                                  OrbitSpacing.four,
-                                  OrbitSpacing.six,
+                                  CloudFilesSpacing.four,
+                                  CloudFilesSpacing.one,
+                                  CloudFilesSpacing.four,
+                                  CloudFilesSpacing.six,
                                 ),
                                 itemCount: entries.length,
                                 itemBuilder: (context, index) => Padding(
                                   padding: const EdgeInsets.only(
-                                    bottom: OrbitSpacing.two,
+                                    bottom: CloudFilesSpacing.two,
                                   ),
                                   child: _row(context, entries[index]),
                                 ),
@@ -301,7 +301,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     final l10n = context.l10n;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(OrbitSpacing.six),
+        padding: const EdgeInsets.all(CloudFilesSpacing.six),
         child: Column(
           key: const ValueKey('trash-error'),
           mainAxisSize: MainAxisSize.min,
@@ -311,7 +311,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: OrbitSpacing.four),
+            const SizedBox(height: CloudFilesSpacing.four),
             FilledButton.icon(
               key: const ValueKey('trash-retry'),
               onPressed: () {
@@ -321,7 +321,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                 });
                 _reload();
               },
-              icon: const OrbitIcon(OrbitGlyph.rotate),
+              icon: const CloudFilesIcon(CloudFilesGlyph.rotate),
               label: Text(l10n.actionRetry),
             ),
           ],
@@ -336,9 +336,9 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     return Container(
       key: const ValueKey('selection-bar'),
       decoration: BoxDecoration(
-        color: OrbitColors.surfaceRaised,
+        color: CloudFilesColors.surfaceRaised,
         border: Border(
-          top: BorderSide(color: OrbitColors.hairline.withOpacity(0.7)),
+          top: BorderSide(color: CloudFilesColors.hairline.withOpacity(0.7)),
         ),
       ),
       child: SafeArea(
@@ -346,8 +346,8 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(
-            horizontal: OrbitSpacing.three,
-            vertical: OrbitSpacing.two,
+            horizontal: CloudFilesSpacing.three,
+            vertical: CloudFilesSpacing.two,
           ),
           child: Row(
             children: [
@@ -360,14 +360,14 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                         height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const OrbitIcon(OrbitGlyph.restore),
+                    : const CloudFilesIcon(CloudFilesGlyph.restore),
                 label: Text(l10n.actionRestore),
               ),
               TextButton.icon(
                 key: const ValueKey('trash-batch-purge'),
                 onPressed: busy ? null : _purgeSelected,
                 style: TextButton.styleFrom(
-                  foregroundColor: OrbitColors.danger,
+                  foregroundColor: CloudFilesColors.danger,
                 ),
                 icon: _batchBusy == 'purge'
                     ? const SizedBox(
@@ -375,7 +375,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                         height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const OrbitIcon(OrbitGlyph.trash),
+                    : const CloudFilesIcon(CloudFilesGlyph.trash),
                 label: Text(l10n.trashPurge),
               ),
             ],
@@ -398,15 +398,15 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
         ? l10n.commonFolder
         : (entry.size == null ? '—' : formatBytes(entry.size!));
     return Material(
-      color: selected ? OrbitColors.accentSoft : OrbitColors.surfaceRaised,
+      color: selected ? CloudFilesColors.accentSoft : CloudFilesColors.surfaceRaised,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(OrbitRadii.large),
+        borderRadius: BorderRadius.circular(CloudFilesRadii.large),
         side: BorderSide(
           color: selected
-              ? OrbitColors.accent.withOpacity(0.55)
-              : OrbitColors.hairline.withOpacity(
-                  OrbitColors.isDark ? 0.55 : 0.65,
+              ? CloudFilesColors.accent.withOpacity(0.55)
+              : CloudFilesColors.hairline.withOpacity(
+                  CloudFilesColors.isDark ? 0.55 : 0.65,
                 ),
         ),
       ),
@@ -414,10 +414,10 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
         onLongPress: () => _toggleSelected(node.id),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            OrbitSpacing.two,
-            OrbitSpacing.three,
-            OrbitSpacing.three,
-            OrbitSpacing.two,
+            CloudFilesSpacing.two,
+            CloudFilesSpacing.three,
+            CloudFilesSpacing.three,
+            CloudFilesSpacing.two,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -430,7 +430,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                     value: selected,
                     onChanged: (_) => _toggleSelected(node.id),
                   ),
-                  const SizedBox(width: OrbitSpacing.one),
+                  const SizedBox(width: CloudFilesSpacing.one),
                   if (folder)
                     TypeTile(name: node.name, folder: true, size: 44)
                   else
@@ -440,7 +440,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                       size: 44,
                       loadThumbnail: loadThumbnail,
                     ),
-                  const SizedBox(width: OrbitSpacing.three),
+                  const SizedBox(width: CloudFilesSpacing.three),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -455,7 +455,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                         const SizedBox(height: 3),
                         Text(
                           '$sizeLabel · ${l10n.trashDeletedOn(formatFullDate(entry.deletedMillis, l10n: l10n))}',
-                          style: orbitTabularStyle(theme.textTheme.bodySmall),
+                          style: cloudfilesTabularStyle(theme.textTheme.bodySmall),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -463,7 +463,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: OrbitColors.textSecondary,
+                            color: CloudFilesColors.textSecondary,
                           ),
                         ),
                       ],
@@ -471,10 +471,10 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: OrbitSpacing.one),
+              const SizedBox(height: CloudFilesSpacing.one),
               Wrap(
                 alignment: WrapAlignment.end,
-                spacing: OrbitSpacing.one,
+                spacing: CloudFilesSpacing.one,
                 children: [
                   TextButton.icon(
                     key: ValueKey('trash-restore-${node.id}'),
@@ -485,14 +485,14 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                             height: 16,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const OrbitIcon(OrbitGlyph.restore, size: 18),
+                        : const CloudFilesIcon(CloudFilesGlyph.restore, size: 18),
                     label: Text(l10n.actionRestore),
                   ),
                   TextButton.icon(
                     key: ValueKey('trash-purge-${node.id}'),
                     onPressed: busy ? null : () => _purge(entry),
                     style: TextButton.styleFrom(
-                      foregroundColor: OrbitColors.danger,
+                      foregroundColor: CloudFilesColors.danger,
                     ),
                     icon: busyAction == 'purge'
                         ? const SizedBox(
@@ -500,7 +500,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                             height: 16,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const OrbitIcon(OrbitGlyph.trash, size: 18),
+                        : const CloudFilesIcon(CloudFilesGlyph.trash, size: 18),
                     label: Text(l10n.trashPurge),
                   ),
                 ],
@@ -541,7 +541,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     }
     final l10n = context.l10n;
     _confirming.add(entry.id);
-    final confirmed = await OrbitConfirmDialog.show(
+    final confirmed = await CloudFilesConfirmDialog.show(
       context,
       key: const ValueKey('trash-purge-dialog'),
       confirmKey: const ValueKey('trash-purge-confirm'),
@@ -579,7 +579,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     final l10n = context.l10n;
     final count = _entries?.length ?? 0;
     _confirming.add(_emptyBusyKey);
-    final confirmed = await OrbitConfirmDialog.show(
+    final confirmed = await CloudFilesConfirmDialog.show(
       context,
       key: const ValueKey('trash-empty-dialog'),
       confirmKey: const ValueKey('trash-empty-confirm'),
@@ -644,7 +644,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     if (entries.isEmpty) return;
     final l10n = context.l10n;
     _confirming.add(_batchConfirmKey);
-    final confirmed = await OrbitConfirmDialog.show(
+    final confirmed = await CloudFilesConfirmDialog.show(
       context,
       key: const ValueKey('trash-batch-purge-dialog'),
       confirmKey: const ValueKey('trash-batch-purge-confirm'),

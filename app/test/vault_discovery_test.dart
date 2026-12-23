@@ -198,7 +198,7 @@ class _Script {
     final file = _file(id: localId, size: bytes.length);
     final document = <String, dynamic>{
       '@type': 'document',
-      'file_name': 'orbit-meta-legacy.bin',
+      'file_name': 'cloudfiles-meta-legacy.bin',
       'mime_type': 'application/octet-stream',
       'document': file,
     };
@@ -301,7 +301,7 @@ class _Harness {
       sender: (request) => transport.send(jsonEncode(request)),
     );
     transport.router = router;
-    tempDir = Directory.systemTemp.createTempSync('orbit-discovery-test-');
+    tempDir = Directory.systemTemp.createTempSync('cloudfiles-discovery-test-');
   }
 
   final _Script script;
@@ -350,7 +350,7 @@ Future<Uint8List> _opMessageFor(VaultSession session) async {
     vaultId: session.vaultId,
   );
   await sync.appendOp(
-    const OrbitOp(
+    const CloudFilesOp(
       id: 'op-1',
       clock: HybridClock(
         physicalMillis: 1800000000000,
@@ -468,7 +468,7 @@ void main() {
 
   group('VaultEnvironment trial restore', () {
     Future<Directory> tempSupport() async {
-      final support = await Directory.systemTemp.createTemp('orbit-disc-');
+      final support = await Directory.systemTemp.createTemp('cloudfiles-disc-');
       addTearDown(() {
         if (support.existsSync()) support.deleteSync(recursive: true);
       });

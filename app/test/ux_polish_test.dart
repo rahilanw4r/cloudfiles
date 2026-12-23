@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cloudfiles/ui/components.dart';
 import 'package:cloudfiles/ui/format.dart';
 import 'package:cloudfiles/ui/motion.dart';
-import 'package:cloudfiles/ui/orbit_feedback.dart';
-import 'package:cloudfiles/ui/orbit_icons.dart';
+import 'package:cloudfiles/ui/cloudfiles_feedback.dart';
+import 'package:cloudfiles/ui/cloudfiles_icons.dart';
 import 'package:cloudfiles/ui/theme.dart';
 import 'package:cloudfiles/ui/tokens.dart';
 import 'package:cloudfiles/viewer/gallery_entry.dart';
@@ -28,22 +28,22 @@ double _contrast(Color a, Color b) {
 
 void main() {
   test('palette pairs clear WCAG AA in light and dark', () {
-    addTearDown(() => setOrbitDarkMode(false));
+    addTearDown(() => setCloudFilesDarkMode(false));
     for (final dark in [false, true]) {
-      setOrbitDarkMode(dark);
+      setCloudFilesDarkMode(dark);
       final surfaces = [
-        OrbitColors.background,
-        OrbitColors.surface,
-        OrbitColors.surfaceRaised,
+        CloudFilesColors.background,
+        CloudFilesColors.surface,
+        CloudFilesColors.surfaceRaised,
       ];
       for (final surface in surfaces) {
         for (final foreground in [
-          OrbitColors.textPrimary,
-          OrbitColors.textSecondary,
-          OrbitColors.accent,
-          OrbitColors.danger,
-          OrbitColors.success,
-          OrbitColors.warning,
+          CloudFilesColors.textPrimary,
+          CloudFilesColors.textSecondary,
+          CloudFilesColors.accent,
+          CloudFilesColors.danger,
+          CloudFilesColors.success,
+          CloudFilesColors.warning,
         ]) {
           expect(
             _contrast(foreground, surface),
@@ -53,24 +53,24 @@ void main() {
         }
       }
       expect(
-        _contrast(OrbitColors.onAccent, OrbitColors.accent),
+        _contrast(CloudFilesColors.onAccent, CloudFilesColors.accent),
         greaterThanOrEqualTo(4.5),
       );
       expect(
-        _contrast(OrbitColors.accent, OrbitColors.accentSoft),
+        _contrast(CloudFilesColors.accent, CloudFilesColors.accentSoft),
         greaterThanOrEqualTo(4.5),
       );
     }
   });
 
   test('filter tints clear WCAG AA in light and dark', () {
-    addTearDown(() => setOrbitDarkMode(false));
+    addTearDown(() => setCloudFilesDarkMode(false));
     for (final dark in [false, true]) {
-      setOrbitDarkMode(dark);
+      setCloudFilesDarkMode(dark);
       final surfaces = [
-        OrbitColors.background,
-        OrbitColors.surface,
-        OrbitColors.surfaceRaised,
+        CloudFilesColors.background,
+        CloudFilesColors.surface,
+        CloudFilesColors.surfaceRaised,
       ];
       for (final filter in FileFilter.values) {
         for (final surface in surfaces) {
@@ -85,34 +85,34 @@ void main() {
   });
 
   test('theme configures page transitions, sheets, dialogs and snackbars', () {
-    addTearDown(() => setOrbitDarkMode(false));
+    addTearDown(() => setCloudFilesDarkMode(false));
     for (final dark in [false, true]) {
-      final theme = orbitTheme(dark: dark);
+      final theme = cloudfilesTheme(dark: dark);
       expect(theme.brightness, dark ? Brightness.dark : Brightness.light);
       for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
         expect(
           theme.pageTransitionsTheme.builders[platform],
-          isA<OrbitPageTransitionsBuilder>(),
+          isA<CloudFilesPageTransitionsBuilder>(),
         );
       }
       final sheet = theme.bottomSheetTheme;
       expect(sheet.showDragHandle, isTrue);
       expect(sheet.elevation, 0);
       expect(sheet.modalElevation, 0);
-      expect(sheet.backgroundColor, OrbitColors.surfaceRaised);
+      expect(sheet.backgroundColor, CloudFilesColors.surfaceRaised);
       expect(sheet.dragHandleColor, isNotNull);
       expect(sheet.dragHandleSize, const Size(36, 4));
       final sheetShape = sheet.shape! as RoundedRectangleBorder;
       expect(
         sheetShape.borderRadius,
         const BorderRadius.vertical(
-          top: Radius.circular(OrbitRadii.sheet),
+          top: Radius.circular(CloudFilesRadii.sheet),
         ),
       );
       final dialogShape = theme.dialogTheme.shape! as RoundedRectangleBorder;
       expect(
         dialogShape.borderRadius,
-        BorderRadius.circular(OrbitRadii.dialog),
+        BorderRadius.circular(CloudFilesRadii.dialog),
       );
       expect(theme.dialogTheme.elevation, 0);
       expect(theme.snackBarTheme.behavior, SnackBarBehavior.floating);
@@ -122,17 +122,17 @@ void main() {
 
   testWidgets('page route fades in and drops to zero duration when reduced',
       (tester) async {
-    addTearDown(() => setOrbitDarkMode(false));
-    OrbitPageRoute<void>? route;
+    addTearDown(() => setCloudFilesDarkMode(false));
+    CloudFilesPageRoute<void>? route;
     await tester.pumpWidget(
       MaterialApp(
-        theme: orbitTheme(),
+        theme: cloudfilesTheme(),
         home: Builder(
           builder: (context) => Scaffold(
             body: Center(
               child: TextButton(
                 onPressed: () {
-                  route = OrbitPageRoute<void>(
+                  route = CloudFilesPageRoute<void>(
                     builder: (_) =>
                         const Scaffold(body: Center(child: Text('Second'))),
                   );
@@ -161,13 +161,13 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pumpWidget(
       MaterialApp(
-        theme: orbitTheme(),
+        theme: cloudfilesTheme(),
         home: Builder(
           builder: (context) => Scaffold(
             body: Center(
               child: TextButton(
                 onPressed: () {
-                  route = OrbitPageRoute<void>(
+                  route = CloudFilesPageRoute<void>(
                     builder: (_) =>
                         const Scaffold(body: Center(child: Text('Instant'))),
                   );
@@ -194,7 +194,7 @@ void main() {
     var backs = 0;
     await tester.pumpWidget(
       MaterialApp(
-        theme: orbitTheme(),
+        theme: cloudfilesTheme(),
         home: Scaffold(
           body: Column(
             children: [
@@ -204,9 +204,9 @@ void main() {
                 onBack: () => backs++,
                 trailing: const Icon(Icons.more_horiz_rounded),
               ),
-              const OrbitRowDivider(indent: 60),
+              const CloudFilesRowDivider(indent: 60),
               Expanded(
-                child: OrbitEmptyState(
+                child: CloudFilesEmptyState(
                   icon: Icons.folder_open_outlined,
                   title: 'Nothing here yet',
                   body: 'Plain words and one clear action.',
@@ -223,7 +223,7 @@ void main() {
     expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
     expect(
       find.byWidgetPredicate(
-        (widget) => widget is OrbitIcon && widget.glyph == OrbitGlyph.back,
+        (widget) => widget is CloudFilesIcon && widget.glyph == CloudFilesGlyph.back,
       ),
       findsOneWidget,
     );
@@ -332,8 +332,8 @@ void main() {
 
   test('dynamic wallpaper seeds clear WCAG AA in light and true dark', () {
     addTearDown(() {
-      setOrbitDynamicSeed(null);
-      setOrbitDarkMode(false);
+      setCloudFilesDynamicSeed(null);
+      setCloudFilesDarkMode(false);
     });
     const seeds = <Color>[
       Color(0xFF2563EB), // blue
@@ -344,25 +344,25 @@ void main() {
       Color(0xFF0D9488), // teal
     ];
     for (final seed in seeds) {
-      setOrbitDynamicSeed(seed);
+      setCloudFilesDynamicSeed(seed);
       for (final dark in [false, true]) {
-        setOrbitDarkMode(dark);
+        setCloudFilesDarkMode(dark);
         if (dark) {
-          expect(OrbitColors.background.computeLuminance(), lessThan(0.02));
+          expect(CloudFilesColors.background.computeLuminance(), lessThan(0.02));
         }
         final surfaces = [
-          OrbitColors.background,
-          OrbitColors.surface,
-          OrbitColors.surfaceRaised,
+          CloudFilesColors.background,
+          CloudFilesColors.surface,
+          CloudFilesColors.surfaceRaised,
         ];
         for (final surface in surfaces) {
           for (final foreground in [
-            OrbitColors.textPrimary,
-            OrbitColors.textSecondary,
-            OrbitColors.accent,
-            OrbitColors.danger,
-            OrbitColors.success,
-            OrbitColors.warning,
+            CloudFilesColors.textPrimary,
+            CloudFilesColors.textSecondary,
+            CloudFilesColors.accent,
+            CloudFilesColors.danger,
+            CloudFilesColors.success,
+            CloudFilesColors.warning,
           ]) {
             expect(
               _contrast(foreground, surface),
@@ -372,12 +372,12 @@ void main() {
           }
         }
         expect(
-          _contrast(OrbitColors.onAccent, OrbitColors.accent),
+          _contrast(CloudFilesColors.onAccent, CloudFilesColors.accent),
           greaterThanOrEqualTo(4.5),
           reason: 'seed=$seed dark=$dark onAccent/accent',
         );
         expect(
-          _contrast(OrbitColors.accent, OrbitColors.accentSoft),
+          _contrast(CloudFilesColors.accent, CloudFilesColors.accentSoft),
           greaterThanOrEqualTo(4.5),
           reason: 'seed=$seed dark=$dark accent/accentSoft',
         );
@@ -394,12 +394,12 @@ void main() {
       tester.view.devicePixelRatio = 1;
       await tester.pumpWidget(
         MaterialApp(
-          theme: orbitTheme(),
+          theme: cloudfilesTheme(),
           home: Builder(
             builder: (context) => Scaffold(
               body: Center(
                 child: FilledButton(
-                  onPressed: () => OrbitConfirmDialog.show(
+                  onPressed: () => CloudFilesConfirmDialog.show(
                     context,
                     key: const ValueKey('confirm-layout-test'),
                     title: 'Delete file?',
@@ -445,23 +445,23 @@ void main() {
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         MaterialApp(
-          theme: orbitTheme(),
+          theme: cloudfilesTheme(),
           home: Scaffold(
             body: Builder(
               builder: (context) {
-                final metrics = OrbitExpandableHeader.metricsFor(
+                final metrics = CloudFilesExpandableHeader.metricsFor(
                   context,
                   hasSubtitle: true,
                 );
-                return OrbitExpandableHeaderSnap(
+                return CloudFilesExpandableHeaderSnap(
                   controller: controller,
                   collapseExtent: metrics.collapseExtent,
                   child: CustomScrollView(
                     controller: controller,
                     slivers: [
-                      const OrbitExpandableHeader(
+                      const CloudFilesExpandableHeader(
                         title: 'Settings',
-                        subtitle: 'Orbit vault preferences',
+                        subtitle: 'CloudFiles vault preferences',
                         titleKey: ValueKey('expandable-title'),
                       ),
                       SliverList(

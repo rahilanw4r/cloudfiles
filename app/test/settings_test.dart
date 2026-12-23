@@ -282,7 +282,7 @@ void main() {
             vault: ref.watch(vaultServiceProvider),
             gateway: ref.watch(telegramGatewayProvider),
             stagingRoot: Directory(
-              p.join(support.path, 'orbit', session.vaultId, 'staging'),
+              p.join(support.path, 'cloudfiles', session.vaultId, 'staging'),
             ),
             session: session,
           );
@@ -465,17 +465,17 @@ void main() {
 
   testWidgets('appearance switches dark and light and persists',
       (tester) async {
-    addTearDown(() => setOrbitDarkMode(false));
+    addTearDown(() => setCloudFilesDarkMode(false));
     final app = await startUi(tester);
     await tester.tap(find.byKey(const ValueKey('tab-settings')));
     await tester.pumpAndSettle();
     expect(find.text('APPEARANCE'), findsOneWidget);
-    expect(OrbitColors.isDark, isFalse);
+    expect(CloudFilesColors.isDark, isFalse);
     expect(await ThemeModeStore(app.db).load(), ThemeMode.system);
 
     await tester.tap(find.byKey(const ValueKey('theme-dark')));
     await tester.pumpAndSettle();
-    expect(OrbitColors.isDark, isTrue);
+    expect(CloudFilesColors.isDark, isTrue);
     expect(await ThemeModeStore(app.db).load(), ThemeMode.dark);
     final settingsContext = tester.element(find.byType(Scaffold).first);
     expect(Theme.of(settingsContext).brightness, Brightness.dark);
@@ -487,15 +487,15 @@ void main() {
           )
           .first,
     );
-    expect(OrbitColors.surfaceRaised, const Color(0xFF1D2026));
+    expect(CloudFilesColors.surfaceRaised, const Color(0xFF1D2026));
     expect(
       (darkSearchBox.decoration as BoxDecoration).color,
-      OrbitColors.surfaceRaised,
+      CloudFilesColors.surfaceRaised,
     );
 
     await tester.tap(find.byKey(const ValueKey('theme-light')));
     await tester.pumpAndSettle();
-    expect(OrbitColors.isDark, isFalse);
+    expect(CloudFilesColors.isDark, isFalse);
     expect(await ThemeModeStore(app.db).load(), ThemeMode.light);
     final lightContext = tester.element(find.byType(Scaffold).first);
     expect(Theme.of(lightContext).brightness, Brightness.light);
@@ -507,10 +507,10 @@ void main() {
           )
           .first,
     );
-    expect(OrbitColors.surfaceRaised, const Color(0xFFFFFFFF));
+    expect(CloudFilesColors.surfaceRaised, const Color(0xFFFFFFFF));
     expect(
       (lightSearchBox.decoration as BoxDecoration).color,
-      OrbitColors.surfaceRaised,
+      CloudFilesColors.surfaceRaised,
     );
     await stopUi(tester);
   });
@@ -600,8 +600,8 @@ void main() {
   testWidgets('dynamic color toggle defaults on, toggles, and persists',
       (tester) async {
     addTearDown(() {
-      setOrbitDynamicSeed(null);
-      setOrbitDarkMode(false);
+      setCloudFilesDynamicSeed(null);
+      setCloudFilesDarkMode(false);
     });
     final app = await startUi(tester);
     await tester.tap(find.byKey(const ValueKey('tab-settings')));

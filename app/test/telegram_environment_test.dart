@@ -73,7 +73,7 @@ void main() {
   ensureHostSqlCipherForTests();
 
   Future<Directory> tempSupport() async {
-    final support = await Directory.systemTemp.createTemp('orbit-tg-env-');
+    final support = await Directory.systemTemp.createTemp('cloudfiles-tg-env-');
     addTearDown(() {
       if (support.existsSync()) support.deleteSync(recursive: true);
     });
@@ -337,10 +337,10 @@ void main() {
     Directory support,
     VaultSession session,
   ) async {
-    final root = Directory(p.join(support.path, 'orbit', session.vaultId))
+    final root = Directory(p.join(support.path, 'cloudfiles', session.vaultId))
       ..createSync(recursive: true);
-    final db = OrbitDatabase.at(
-      File(p.join(root.path, 'orbit.sqlite')),
+    final db = CloudFilesDatabase.at(
+      File(p.join(root.path, 'cloudfiles.sqlite')),
       databaseKeyHex: databaseKeyFor(session.masterKey),
     );
     try {

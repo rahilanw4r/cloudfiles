@@ -96,7 +96,7 @@ class VaultSnapshot {
     this.appliedOpIds = const <String>[],
   });
 
-  final List<OrbitNode> nodes;
+  final List<CloudFilesNode> nodes;
   final List<VersionWithParts> versions;
   final int opCount;
 
@@ -160,12 +160,12 @@ class MetadataSync {
     metadataFormatVersion,
   ]);
 
-  Future<void> appendOp(OrbitOp op) async {
+  Future<void> appendOp(CloudFilesOp op) async {
     final message = _encrypt(_opToJson(op), _metadataKey);
     await _gateway.postMessage(message);
   }
 
-  Future<List<OrbitOp>> loadOps() async => (await _loadAll()).ops;
+  Future<List<CloudFilesOp>> loadOps() async => (await _loadAll()).ops;
 
   Future<void> saveSnapshot(VaultSnapshot snapshot) async {
     final message = _encrypt(_snapshotToJson(snapshot), _snapshotKey);
@@ -175,7 +175,7 @@ class MetadataSync {
   Future<VaultSnapshot?> loadLatestSnapshot() async =>
       (await _loadAll()).latestSnapshot;
 
-  Future<({List<OrbitOp> ops, VaultSnapshot? latestSnapshot})>
+  Future<({List<CloudFilesOp> ops, VaultSnapshot? latestSnapshot})>
       loadSummary() async {
     final loaded = await _loadAll();
     return (ops: loaded.ops, latestSnapshot: loaded.latestSnapshot);
@@ -188,7 +188,7 @@ class MetadataSync {
     final gateway = _gateway;
     if (gateway is! MutableMetadataGateway) return 0;
     final stored = await gateway.loadStoredMessages();
-    final ops = <({StoredMetadataMessage message, OrbitOp op})>[];
+    final ops = <({StoredMetadataMessage message, CloudFilesOp op})>[];
     final snapshots = <({StoredMetadataMessage message, VaultSnapshot snap})>[];
     for (final message in stored) {
       final metadata = _tryDecrypt(message.bytes, _metadataKey);
@@ -234,7 +234,7 @@ class MetadataSync {
   /// Writes the latest snapshot and then replays the whole op log through
   /// [OpReducer]. The full log is still on the channel in Phase 1, so replaying
   /// from the start keeps field clocks correct without compacting history.
-  Future<RestoreResult> restoreInto(OrbitDatabase db) async {
+  Future<RestoreResult> restoreInto(CloudFilesDatabase db) async {
     final loaded = await _loadAll();
     final snapshot = loaded.latestSnapshot;
     if (snapshot != null) {
@@ -262,7 +262,7 @@ class MetadataSync {
 
   Future<_LoadedMetadata> _loadAll() async {
     final messages = await _gateway.loadMessages();
-    final ops = <OrbitOp>[];
+    final ops = <CloudFilesOp>[];
     final snapshots = <VaultSnapshot>[];
     for (final message in messages) {
       final metadata = _tryDecrypt(message, _metadataKey);
@@ -338,11 +338,11 @@ class MetadataSync {
 class _LoadedMetadata {
   const _LoadedMetadata({required this.ops, this.latestSnapshot});
 
-  final List<OrbitOp> ops;
+  final List<CloudFilesOp> ops;
   final VaultSnapshot? latestSnapshot;
 }
 
-Map<String, Object?> _opToJson(OrbitOp op) => {
+Map<String, Object?> _opToJson(CloudFilesOp op) => {
       't': 'op',
       'id': op.id,
       'k': op.kind.index,
@@ -354,12 +354,12 @@ Map<String, Object?> _opToJson(OrbitOp op) => {
       if (op.versionId != null) 'version': op.versionId,
     };
 
-OrbitOp _opFromJson(Map<String, Object?> json) {
+CloudFilesOp _opFromJson(Map<String, Object?> json) {
   final kindIndex = _int(json, 'k');
   if (kindIndex < 0 || kindIndex >= OpKind.values.length) {
     throw const MetadataFormatError('unknown op kind');
   }
-  return OrbitOp(
+  return CloudFilesOp(
     id: _string(json, 'id'),
     clock: _clockFromJson(json['clock']),
     deviceId: _string(json, 'device'),
@@ -448,7 +448,7 @@ List<Object?> _optionalList(Map<String, Object?> json, String key) {
   throw MetadataFormatError('missing list "$key"');
 }
 
-Map<String, Object?> _nodeToJson(OrbitNode node) => {
+Map<String, Object?> _nodeToJson(CloudFilesNode node) => {
       'id': node.id,
       'parent': node.parentId,
       'name': node.name,
@@ -459,13 +459,13 @@ Map<String, Object?> _nodeToJson(OrbitNode node) => {
         'deleted': _clockToJson(node.deletedClock!),
     };
 
-OrbitNode _nodeFromJson(Map<String, Object?> json) {
+CloudFilesNode _nodeFromJson(Map<String, Object?> json) {
   final kindIndex = _int(json, 'kind');
   if (kindIndex < 0 || kindIndex >= NodeKind.values.length) {
     throw const MetadataFormatError('unknown node kind');
   }
   final deleted = json['deleted'];
-  return OrbitNode(
+  return CloudFilesNode(
     id: _string(json, 'id'),
     parentId: _optionalString(json, 'parent'),
     name: _string(json, 'name'),

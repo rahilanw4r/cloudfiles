@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 import 'viewer_preferences.dart';
 
@@ -49,10 +49,10 @@ class _ViewerSettingsSheetState extends State<ViewerSettingsSheet> {
       child: SingleChildScrollView(
         key: const ValueKey('viewer-settings-sheet'),
         padding: const EdgeInsets.fromLTRB(
-          OrbitSpacing.four,
-          OrbitSpacing.two,
-          OrbitSpacing.four,
-          OrbitSpacing.four,
+          CloudFilesSpacing.four,
+          CloudFilesSpacing.two,
+          CloudFilesSpacing.four,
+          CloudFilesSpacing.four,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -64,22 +64,22 @@ class _ViewerSettingsSheetState extends State<ViewerSettingsSheet> {
                 height: 4,
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.24),
-                  borderRadius: BorderRadius.circular(OrbitRadii.full),
+                  borderRadius: BorderRadius.circular(CloudFilesRadii.full),
                 ),
               ),
             ),
-            const SizedBox(height: OrbitSpacing.four),
+            const SizedBox(height: CloudFilesSpacing.four),
             Text(
               l10n.viewerSettingsTitle,
               style: theme.textTheme.titleLarge?.copyWith(
-                color: OrbitViewerColors.text,
+                color: CloudFilesViewerColors.text,
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: OrbitSpacing.three),
+            const SizedBox(height: CloudFilesSpacing.three),
             _ToggleRow(
               rowKey: const ValueKey('viewer-settings-filmstrip'),
-              glyph: OrbitGlyph.library,
+              glyph: CloudFilesGlyph.library,
               title: l10n.viewerFilmstripTitle,
               body: l10n.viewerFilmstripBody,
               value: _prefs.showFilmstrip,
@@ -89,7 +89,7 @@ class _ViewerSettingsSheetState extends State<ViewerSettingsSheet> {
             ),
             _ToggleRow(
               rowKey: const ValueKey('viewer-settings-autoplay'),
-              glyph: OrbitGlyph.play,
+              glyph: CloudFilesGlyph.play,
               title: l10n.viewerAutoplayTitle,
               body: l10n.viewerAutoplayBody,
               value: _prefs.autoPlayVideo,
@@ -99,7 +99,7 @@ class _ViewerSettingsSheetState extends State<ViewerSettingsSheet> {
             ),
             _ToggleRow(
               rowKey: const ValueKey('viewer-settings-loop'),
-              glyph: OrbitGlyph.loop,
+              glyph: CloudFilesGlyph.loop,
               title: l10n.viewerLoopTitle,
               body: l10n.viewerLoopBody,
               value: _prefs.loopVideo,
@@ -125,7 +125,7 @@ class _ToggleRow extends StatelessWidget {
   });
 
   final Key rowKey;
-  final OrbitGlyph glyph;
+  final CloudFilesGlyph glyph;
   final String title;
   final String body;
   final bool value;
@@ -135,12 +135,12 @@ class _ToggleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(
-      color: OrbitViewerColors.textMuted,
+      color: CloudFilesViewerColors.textMuted,
     );
     return MergeSemantics(
       child: Padding(
         key: rowKey,
-        padding: const EdgeInsets.symmetric(vertical: OrbitSpacing.two),
+        padding: const EdgeInsets.symmetric(vertical: CloudFilesSpacing.two),
         child: Row(
           children: [
             Container(
@@ -151,9 +151,9 @@ class _ToggleRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               alignment: Alignment.center,
-              child: OrbitIcon(glyph, size: 21, color: OrbitViewerColors.text),
+              child: CloudFilesIcon(glyph, size: 21, color: CloudFilesViewerColors.text),
             ),
-            const SizedBox(width: OrbitSpacing.three),
+            const SizedBox(width: CloudFilesSpacing.three),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -161,7 +161,7 @@ class _ToggleRow extends StatelessWidget {
                   Text(
                     title,
                     style: theme.textTheme.titleMedium?.copyWith(
-                      color: OrbitViewerColors.text,
+                      color: CloudFilesViewerColors.text,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -170,13 +170,13 @@ class _ToggleRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: OrbitSpacing.two),
+            const SizedBox(width: CloudFilesSpacing.two),
             Switch(
               value: value,
               onChanged: onChanged,
-              activeColor: OrbitViewerColors.accent,
-              activeTrackColor: OrbitViewerColors.accent.withOpacity(0.32),
-              inactiveThumbColor: OrbitViewerColors.textMuted,
+              activeColor: CloudFilesViewerColors.accent,
+              activeTrackColor: CloudFilesViewerColors.accent.withOpacity(0.32),
+              inactiveThumbColor: CloudFilesViewerColors.textMuted,
               inactiveTrackColor: Colors.white.withOpacity(0.12),
             ),
           ],

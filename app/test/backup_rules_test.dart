@@ -54,7 +54,7 @@ void main() {
   group('BackupRulesStore', () {
     test('persists through the settings table across store instances',
         () async {
-      final db = OrbitDatabase.memory();
+      final db = CloudFilesDatabase.memory();
       addTearDown(db.close);
       final store = BackupRulesStore(db);
       expect(await store.load(), const BackupRules());
@@ -68,7 +68,7 @@ void main() {
     });
 
     test('watch emits saved rules', () async {
-      final db = OrbitDatabase.memory();
+      final db = CloudFilesDatabase.memory();
       addTearDown(db.close);
       final store = BackupRulesStore(db);
       final emitted = store.watch().firstWhere((r) => r.wifiOnly);
@@ -180,9 +180,9 @@ void main() {
   group('BackupScanner', () {
     test('finds media to depth 3, filters others, handles missing dir',
         () async {
-      final db = OrbitDatabase.memory();
+      final db = CloudFilesDatabase.memory();
       addTearDown(db.close);
-      final root = Directory.systemTemp.createTempSync('orbit-scan-');
+      final root = Directory.systemTemp.createTempSync('cloudfiles-scan-');
       addTearDown(() => root.deleteSync(recursive: true));
       File media(String rel) {
         final file = File(p.join(root.path, rel));
@@ -210,9 +210,9 @@ void main() {
     });
 
     test('skips seen files and finds changed or new files again', () async {
-      final db = OrbitDatabase.memory();
+      final db = CloudFilesDatabase.memory();
       addTearDown(db.close);
-      final root = Directory.systemTemp.createTempSync('orbit-scan-seen-');
+      final root = Directory.systemTemp.createTempSync('cloudfiles-scan-seen-');
       addTearDown(() => root.deleteSync(recursive: true));
       final file = File(p.join(root.path, 'one.jpg'));
       file.writeAsBytesSync([1], flush: true);
@@ -234,7 +234,7 @@ void main() {
     });
 
     test('seen set is capped at the newest 5000 entries', () async {
-      final db = OrbitDatabase.memory();
+      final db = CloudFilesDatabase.memory();
       addTearDown(db.close);
       final scanner = BackupScanner(db);
       await scanner.markSeenAll([
@@ -275,9 +275,9 @@ void main() {
     });
 
     test('importer marks seen only after a successful enqueue', () async {
-      final db = OrbitDatabase.memory();
+      final db = CloudFilesDatabase.memory();
       addTearDown(db.close);
-      final root = Directory.systemTemp.createTempSync('orbit-import-');
+      final root = Directory.systemTemp.createTempSync('cloudfiles-import-');
       addTearDown(() => root.deleteSync(recursive: true));
       for (final name in ['good.jpg', 'bad.jpg']) {
         File(p.join(root.path, name)).writeAsBytesSync([1], flush: true);
@@ -567,7 +567,7 @@ class _GateHarness {
   });
 
   final Directory root;
-  final OrbitDatabase db;
+  final CloudFilesDatabase db;
   final LocalGateway gateway;
   final VaultSession session;
   final VaultService vault;
@@ -598,7 +598,7 @@ class _GateHarness {
 }
 
 Future<_GateHarness> _openGateHarness() async {
-  final root = Directory.systemTemp.createTempSync('orbit-gate-');
+  final root = Directory.systemTemp.createTempSync('cloudfiles-gate-');
   addTearDown(() => root.deleteSync(recursive: true));
   final appDirectory = Directory(p.join(root.path, 'app'))
     ..createSync(recursive: true);
@@ -607,7 +607,7 @@ Future<_GateHarness> _openGateHarness() async {
   final stagingRoot = Directory(p.join(root.path, 'staging'));
   final gateway = await LocalGateway.open(dataDirectory);
   final metadataGateway = LocalMetadataGateway(dataDirectory);
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   final session = VaultSession.fromMasterKey(
     Uint8List.fromList(List<int>.generate(32, (i) => i + 1)),
@@ -658,7 +658,7 @@ UploadJob _payload(JobRow row) {
 }
 
 Future<JobRow> _waitForJob(
-  OrbitDatabase db,
+  CloudFilesDatabase db,
   String jobId,
   bool Function(JobRow row) matches,
 ) async {

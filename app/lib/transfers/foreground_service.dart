@@ -22,7 +22,7 @@ typedef ForegroundUpdater = Future<bool> Function({
 /// Stops the Android foreground service.
 typedef ForegroundStopper = Future<void> Function();
 
-const String _notificationTitle = 'Orbit is transferring';
+const String _notificationTitle = 'CloudFiles is transferring';
 const int _foregroundServiceId = 256;
 
 /// Keeps the process alive while the transfer queue has work.
@@ -187,7 +187,7 @@ void _initPlatformOnce() {
   _platformInitialized = true;
   FlutterForegroundTask.init(
     androidNotificationOptions: AndroidNotificationOptions(
-      channelId: 'orbit_transfers',
+      channelId: 'cloudfiles_transfers',
       channelName: 'Transfers',
       channelDescription: 'Shown while an import is running.',
       onlyAlertOnce: true,

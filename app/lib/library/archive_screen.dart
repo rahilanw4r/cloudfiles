@@ -5,8 +5,8 @@ import '../l10n/l10n.dart';
 import '../main.dart';
 import '../ui/components.dart';
 import '../ui/format.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 import '../vault/vault_service.dart';
 import 'archive_service.dart';
@@ -68,12 +68,12 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
     final l10n = context.l10n;
     return Scaffold(
       key: const ValueKey('archive-screen'),
-      backgroundColor: OrbitColors.background,
+      backgroundColor: CloudFilesColors.background,
       appBar: AppBar(
         leading: IconButton(
           key: const ValueKey('archive-back'),
           tooltip: l10n.actionBack,
-          icon: const OrbitIcon(OrbitGlyph.back),
+          icon: const CloudFilesIcon(CloudFilesGlyph.back),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text(
@@ -88,7 +88,7 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
           future: _entriesFuture,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: OrbitLoadingBlock());
+              return const Center(child: CloudFilesLoadingBlock());
             }
             if (snapshot.hasError) {
               return _errorView(snapshot.error!);
@@ -112,10 +112,10 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(
-            OrbitSpacing.four,
-            OrbitSpacing.three,
-            OrbitSpacing.four,
-            OrbitSpacing.two,
+            CloudFilesSpacing.four,
+            CloudFilesSpacing.three,
+            CloudFilesSpacing.four,
+            CloudFilesSpacing.two,
           ),
           sliver: SliverToBoxAdapter(child: _summaryCard(context, entries)),
         ),
@@ -124,9 +124,9 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
         if (entries.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
-            child: OrbitEmptyState(
+            child: CloudFilesEmptyState(
               key: const ValueKey('archive-empty'),
-              glyph: OrbitGlyph.archive,
+              glyph: CloudFilesGlyph.archive,
               title: l10n.archiveEmptyTitle,
               body: l10n.archiveEmptyBody,
             ),
@@ -134,15 +134,15 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
         else
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
-              OrbitSpacing.four,
-              OrbitSpacing.two,
-              OrbitSpacing.four,
-              OrbitSpacing.six,
+              CloudFilesSpacing.four,
+              CloudFilesSpacing.two,
+              CloudFilesSpacing.four,
+              CloudFilesSpacing.six,
             ),
             sliver: SliverList.builder(
               itemCount: entries.length,
               itemBuilder: (context, index) => Padding(
-                padding: const EdgeInsets.only(bottom: OrbitSpacing.two),
+                padding: const EdgeInsets.only(bottom: CloudFilesSpacing.two),
                 child: _entryRow(context, entries[index], index),
               ),
             ),
@@ -165,9 +165,9 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
         totalSize += entry.size;
       }
     }
-    return OrbitCard(
+    return CloudFilesCard(
       child: Padding(
-        padding: const EdgeInsets.all(OrbitSpacing.four),
+        padding: const EdgeInsets.all(CloudFilesSpacing.four),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -177,24 +177,24 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleMedium,
             ),
-            const SizedBox(height: OrbitSpacing.two),
+            const SizedBox(height: CloudFilesSpacing.two),
             Wrap(
-              spacing: OrbitSpacing.three,
-              runSpacing: OrbitSpacing.one,
+              spacing: CloudFilesSpacing.three,
+              runSpacing: CloudFilesSpacing.one,
               children: [
                 _stat(
                   context,
-                  OrbitGlyph.file,
+                  CloudFilesGlyph.file,
                   l10n.filesCount(files),
                 ),
                 _stat(
                   context,
-                  OrbitGlyph.folder,
+                  CloudFilesGlyph.folder,
                   l10n.foldersCount(folders),
                 ),
                 _stat(
                   context,
-                  OrbitGlyph.storage,
+                  CloudFilesGlyph.storage,
                   formatBytes(totalSize),
                 ),
               ],
@@ -205,17 +205,17 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
     );
   }
 
-  Widget _stat(BuildContext context, OrbitGlyph glyph, String label) {
+  Widget _stat(BuildContext context, CloudFilesGlyph glyph, String label) {
     final theme = Theme.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        OrbitIcon(glyph, size: 16, color: OrbitColors.textSecondary),
-        const SizedBox(width: OrbitSpacing.one),
+        CloudFilesIcon(glyph, size: 16, color: CloudFilesColors.textSecondary),
+        const SizedBox(width: CloudFilesSpacing.one),
         Text(
           label,
           style: theme.textTheme.bodySmall?.copyWith(
-            color: OrbitColors.textSecondary,
+            color: CloudFilesColors.textSecondary,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -235,14 +235,14 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
     final leaf = segments.isEmpty ? entry.path : segments.last;
     return Material(
       key: ValueKey('archive-entry-$index'),
-      color: OrbitColors.surfaceRaised,
+      color: CloudFilesColors.surfaceRaised,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(OrbitRadii.large),
-        side: BorderSide(color: OrbitColors.hairline.withOpacity(0.7)),
+        borderRadius: BorderRadius.circular(CloudFilesRadii.large),
+        side: BorderSide(color: CloudFilesColors.hairline.withOpacity(0.7)),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(OrbitSpacing.three),
+        padding: const EdgeInsets.all(CloudFilesSpacing.three),
         child: Row(
           children: [
             TypeTile(
@@ -250,7 +250,7 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
               folder: entry.isDirectory,
               size: 44,
             ),
-            const SizedBox(width: OrbitSpacing.three),
+            const SizedBox(width: CloudFilesSpacing.three),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -285,26 +285,26 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
     final shownErrors = result.errors.take(5).toList();
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        OrbitSpacing.four,
+        CloudFilesSpacing.four,
         0,
-        OrbitSpacing.four,
-        OrbitSpacing.two,
+        CloudFilesSpacing.four,
+        CloudFilesSpacing.two,
       ),
-      child: OrbitCard(
+      child: CloudFilesCard(
         child: Padding(
           key: const ValueKey('archive-result'),
-          padding: const EdgeInsets.all(OrbitSpacing.four),
+          padding: const EdgeInsets.all(CloudFilesSpacing.four),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
-                  OrbitIcon(
-                    OrbitGlyph.checkCircle,
-                    color: OrbitColors.success,
+                  CloudFilesIcon(
+                    CloudFilesGlyph.checkCircle,
+                    color: CloudFilesColors.success,
                     size: 22,
                   ),
-                  const SizedBox(width: OrbitSpacing.two),
+                  const SizedBox(width: CloudFilesSpacing.two),
                   Expanded(
                     child: Text(
                       l10n.archiveExtractionComplete,
@@ -313,34 +313,34 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: OrbitSpacing.two),
+              const SizedBox(height: CloudFilesSpacing.two),
               Text(
                 _extractSummary(result, l10n),
                 style: theme.textTheme.bodyMedium,
               ),
               for (final error in shownErrors)
                 Padding(
-                  padding: const EdgeInsets.only(top: OrbitSpacing.one),
+                  padding: const EdgeInsets.only(top: CloudFilesSpacing.one),
                   child: Text(
                     error,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: OrbitColors.danger,
+                      color: CloudFilesColors.danger,
                     ),
                   ),
                 ),
               if (result.errors.length > shownErrors.length)
                 Padding(
-                  padding: const EdgeInsets.only(top: OrbitSpacing.one),
+                  padding: const EdgeInsets.only(top: CloudFilesSpacing.one),
                   child: Text(
                     l10n.archiveMoreErrors(
                       result.errors.length - shownErrors.length,
                     ),
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: OrbitColors.textSecondary,
+                      color: CloudFilesColors.textSecondary,
                     ),
                   ),
                 ),
-              const SizedBox(height: OrbitSpacing.three),
+              const SizedBox(height: CloudFilesSpacing.three),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: OutlinedButton(
@@ -361,35 +361,35 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
     final l10n = context.l10n;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(OrbitSpacing.six),
+        padding: const EdgeInsets.all(CloudFilesSpacing.six),
         child: Column(
           key: const ValueKey('archive-error'),
           mainAxisSize: MainAxisSize.min,
           children: [
-            OrbitIcon(
-              OrbitGlyph.alert,
+            CloudFilesIcon(
+              CloudFilesGlyph.alert,
               size: 48,
-              color: OrbitColors.danger,
+              color: CloudFilesColors.danger,
             ),
-            const SizedBox(height: OrbitSpacing.four),
+            const SizedBox(height: CloudFilesSpacing.four),
             Text(
               l10n.archiveOpenFailedTitle,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium,
             ),
-            const SizedBox(height: OrbitSpacing.two),
+            const SizedBox(height: CloudFilesSpacing.two),
             Text(
               _describeError(error, l10n),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: OrbitColors.textSecondary,
+                color: CloudFilesColors.textSecondary,
               ),
             ),
-            const SizedBox(height: OrbitSpacing.six),
+            const SizedBox(height: CloudFilesSpacing.six),
             FilledButton.icon(
               key: const ValueKey('archive-retry'),
               onPressed: _retry,
-              icon: const OrbitIcon(OrbitGlyph.rotate),
+              icon: const CloudFilesIcon(CloudFilesGlyph.rotate),
               label: Text(l10n.actionRetry),
             ),
           ],
@@ -408,17 +408,17 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
         : l10n.archiveExtractAll;
     return Container(
       decoration: BoxDecoration(
-        color: OrbitColors.background,
-        border: Border(top: BorderSide(color: OrbitColors.hairline)),
+        color: CloudFilesColors.background,
+        border: Border(top: BorderSide(color: CloudFilesColors.hairline)),
       ),
       child: SafeArea(
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            OrbitSpacing.four,
-            OrbitSpacing.three,
-            OrbitSpacing.four,
-            OrbitSpacing.three,
+            CloudFilesSpacing.four,
+            CloudFilesSpacing.three,
+            CloudFilesSpacing.four,
+            CloudFilesSpacing.three,
           ),
           child: SizedBox(
             width: double.infinity,
@@ -428,8 +428,8 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: OrbitSpacing.four,
-                  vertical: OrbitSpacing.three,
+                  horizontal: CloudFilesSpacing.four,
+                  vertical: CloudFilesSpacing.three,
                 ),
               ),
               child: Row(
@@ -441,12 +441,12 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
                       height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: OrbitColors.onAccent,
+                        color: CloudFilesColors.onAccent,
                       ),
                     )
                   else
-                    const OrbitIcon(OrbitGlyph.unarchive),
-                  const SizedBox(width: OrbitSpacing.two),
+                    const CloudFilesIcon(CloudFilesGlyph.unarchive),
+                  const SizedBox(width: CloudFilesSpacing.two),
                   Flexible(
                     child: Text(
                       label,
@@ -492,20 +492,20 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
         _extracting = false;
         _result = result;
       });
-      OrbitToast.showOn(
+      CloudFilesToast.showOn(
         messenger,
         _extractSummary(result, l10n),
-        bottomOffset: OrbitToast.barClearance,
+        bottomOffset: CloudFilesToast.barClearance,
       );
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
         _extracting = false;
       });
-      OrbitToast.showOn(
+      CloudFilesToast.showOn(
         messenger,
         _describeError(error, l10n),
-        bottomOffset: OrbitToast.barClearance,
+        bottomOffset: CloudFilesToast.barClearance,
       );
     }
   }

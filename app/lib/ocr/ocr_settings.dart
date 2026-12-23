@@ -11,7 +11,7 @@ String encodeOcrEnabled(bool enabled) => enabled ? '1' : '0';
 class OcrSettingsStore {
   OcrSettingsStore(this._db);
 
-  final OrbitDatabase _db;
+  final CloudFilesDatabase _db;
 
   Future<bool> load() async {
     final row = await (_db.select(_db.settings)

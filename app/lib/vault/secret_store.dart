@@ -6,7 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../core_crypto/block_crypto.dart';
 
-const String masterKeyStorageName = 'orbit_master_key_v1';
+const String masterKeyStorageName = 'cloudfiles_master_key_v1';
 
 class SecretStoreError implements Exception {
   const SecretStoreError(this.message);
@@ -93,14 +93,14 @@ class SecureStorageSecretStore implements SecretStore {
   Future<bool> exists() => _storage.containsKey(key: masterKeyStorageName);
 }
 
-const String telegramApiIdStorageKey = 'orbit_api_id_v1';
-const String telegramApiHashStorageKey = 'orbit_api_hash_v1';
-const String telegramChatIdStorageKey = 'orbit_telegram_chat_id_v1';
+const String telegramApiIdStorageKey = 'cloudfiles_api_id_v1';
+const String telegramApiHashStorageKey = 'cloudfiles_api_hash_v1';
+const String telegramChatIdStorageKey = 'cloudfiles_telegram_chat_id_v1';
 const String telegramParityChatIdStorageKey =
-    'orbit_telegram_parity_chat_id_v1';
-const String telegramBackendStorageKey = 'orbit_backend_v1';
-const String telegramTdlibDbKeyStorageKey = 'orbit_tdlib_db_key_v1';
-const String telegramPendingRestoreStorageKey = 'orbit_pending_restore_v1';
+    'cloudfiles_telegram_parity_chat_id_v1';
+const String telegramBackendStorageKey = 'cloudfiles_backend_v1';
+const String telegramTdlibDbKeyStorageKey = 'cloudfiles_tdlib_db_key_v1';
+const String telegramPendingRestoreStorageKey = 'cloudfiles_pending_restore_v1';
 
 const String vaultBackendLocal = 'local';
 const String vaultBackendTelegram = 'telegram';
@@ -313,16 +313,16 @@ String deriveVaultId(List<int> masterKey) {
   if (masterKey.length != 32) {
     throw ArgumentError.value(masterKey.length, 'masterKey');
   }
-  final derived = deriveOrbitKey(masterKey, 'vaultid').sublist(0, 16);
+  final derived = deriveCloudFilesKey(masterKey, 'vaultid').sublist(0, 16);
   return derived.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 }
 
 class VaultSession {
   VaultSession._(this._masterKey)
-      : _metadataKey = deriveOrbitKey(_masterKey, 'metadata'),
-        _snapshotKey = deriveOrbitKey(_masterKey, 'snapshot'),
-        _filewrapKey = deriveOrbitKey(_masterKey, 'filewrap'),
-        _dedupKey = deriveOrbitKey(_masterKey, 'dedup');
+      : _metadataKey = deriveCloudFilesKey(_masterKey, 'metadata'),
+        _snapshotKey = deriveCloudFilesKey(_masterKey, 'snapshot'),
+        _filewrapKey = deriveCloudFilesKey(_masterKey, 'filewrap'),
+        _dedupKey = deriveCloudFilesKey(_masterKey, 'dedup');
 
   factory VaultSession.fromMasterKey(List<int> masterKey) {
     if (masterKey.length != 32) {

@@ -262,7 +262,7 @@ class ThumbnailCache {
   }
 
   Uint8List _aadFor(String nodeId) => Uint8List.fromList([
-        ...utf8.encode('orbit-thumb-v1'),
+        ...utf8.encode('cloudfiles-thumb-v1'),
         ...utf8.encode(nodeId),
       ]);
 

@@ -95,14 +95,14 @@ String? backupBlockReason(
   return null;
 }
 
-Future<String?> readSetting(OrbitDatabase db, String key) async {
+Future<String?> readSetting(CloudFilesDatabase db, String key) async {
   final row = await (db.select(db.settings)..where((t) => t.key.equals(key)))
       .getSingleOrNull();
   return row?.value;
 }
 
 Future<void> writeSetting(
-  OrbitDatabase db,
+  CloudFilesDatabase db,
   String key,
   String value,
 ) {
@@ -115,7 +115,7 @@ Future<void> writeSetting(
 class BackupRulesStore {
   BackupRulesStore(this._db);
 
-  final OrbitDatabase _db;
+  final CloudFilesDatabase _db;
 
   Future<BackupRules> load() async =>
       BackupRules.decode(await readSetting(_db, backupRulesSettingsKey));
@@ -227,7 +227,7 @@ bool isCameraMediaPath(String path) {
 class BackupScanner {
   BackupScanner(this._db);
 
-  final OrbitDatabase _db;
+  final CloudFilesDatabase _db;
 
   Future<List<CameraSeenEntry>> loadSeen() async {
     final raw = await readSetting(_db, cameraSeenSettingsKey);

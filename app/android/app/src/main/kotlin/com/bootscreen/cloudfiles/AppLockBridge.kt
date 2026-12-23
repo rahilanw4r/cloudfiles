@@ -247,7 +247,7 @@ class AppLockBridge(
                 result.error("clipboard_failed", "Clipboard unavailable.", null)
                 return
             }
-            val clip = ClipData.newPlainText("orbit-secret", text)
+            val clip = ClipData.newPlainText("cloudfiles-secret", text)
             val extras = PersistableBundle().apply {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
@@ -280,7 +280,7 @@ class AppLockBridge(
     companion object {
         private const val CHANNEL_NAME = "cloudfiles/app_lock"
         private const val CONFIRM_CREDENTIAL_REQUEST_CODE = 0x0A12
-        private const val PREFS_NAME = "orbit_lock_ui"
+        private const val PREFS_NAME = "cloudfiles_lock_ui"
         private const val PREF_SECURE_FLAG = "secure_flag"
         private const val LEGACY_EXTRA_IS_SENSITIVE =
             "android.content.extra.IS_SENSITIVE"

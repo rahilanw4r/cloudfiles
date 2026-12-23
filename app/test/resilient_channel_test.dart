@@ -280,7 +280,7 @@ void main() {
   });
 
   test('parity helpers validate and number shards from one', () {
-    expect(orbitParityChannelTitle, 'CloudFiles Parity');
+    expect(cloudfilesParityChannelTitle, 'CloudFiles Parity');
     expect(resilientModeSettingKey, 'resilient_mode_v1');
     expect(parityBindingFormatVersion, 1);
     final uploadId = parityUploadIdFor('version-abc_123');

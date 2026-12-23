@@ -37,7 +37,7 @@ class _FakeFileService extends VaultService {
 }
 
 _FakeFileService _service(Uint8List bytes) {
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   return _FakeFileService(
     db: db,
@@ -56,7 +56,7 @@ _FakeFileService _service(Uint8List bytes) {
 Widget _app(Widget home, VaultService service) {
   return ProviderScope(
     overrides: [vaultServiceProvider.overrideWithValue(service)],
-    child: MaterialApp(theme: orbitTheme(), home: home),
+    child: MaterialApp(theme: cloudfilesTheme(), home: home),
   );
 }
 

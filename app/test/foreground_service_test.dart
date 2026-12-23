@@ -111,9 +111,9 @@ void main() {
 
     expect(await service.update([_row(JobState.active, job)]), isTrue);
 
-    expect(platform.lastTitle, 'Orbit is transferring');
+    expect(platform.lastTitle, 'CloudFiles is transferring');
     expect(platform.starts.single, '$expectedPercent% complete');
-    expect(platform.starts.single, isNot(contains('Orbit is transferring')));
+    expect(platform.starts.single, isNot(contains('CloudFiles is transferring')));
     expect(platform.starts.single, isNot(contains('holiday.mp4')));
   });
 
@@ -123,9 +123,9 @@ void main() {
       isTrue,
     );
 
-    expect(platform.lastTitle, 'Orbit is transferring');
+    expect(platform.lastTitle, 'CloudFiles is transferring');
     expect(platform.starts.single, endsWith('complete'));
-    expect(platform.starts.single, isNot(contains('Orbit is transferring')));
+    expect(platform.starts.single, isNot(contains('CloudFiles is transferring')));
     expect(platform.starts.single, isNot(contains('queued.bin')));
   });
 

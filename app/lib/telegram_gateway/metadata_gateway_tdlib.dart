@@ -10,14 +10,14 @@ import 'part_envelope.dart';
 import 'tdlib_gateway.dart';
 import 'tdlib_transport.dart';
 
-/// Caption marker on new metadata documents. Legacy Orbit metadata documents
-/// have an empty caption and an `orbit-meta-*.bin` file name; both forms are
+/// Caption marker on new metadata documents. Legacy CloudFiles metadata documents
+/// have an empty caption and an `cloudfiles-meta-*.bin` file name; both forms are
 /// accepted so old vaults keep restoring.
-const String orbitMetadataCaption = 'orbit-meta-v1';
+const String cloudfilesMetadataCaption = 'cloudfiles-meta-v1';
 
 /// [MetadataGateway] over the vault chat. Metadata messages are documents
 /// with the metadata caption marker, or legacy documents with an empty
-/// caption and an `orbit-meta-*.bin` file name. Part captions and unrelated
+/// caption and an `cloudfiles-meta-*.bin` file name. Part captions and unrelated
 /// documents are skipped.
 class TdlibMetadataGateway implements MetadataGateway, MutableMetadataGateway {
   TdlibMetadataGateway({
@@ -81,7 +81,7 @@ class TdlibMetadataGateway implements MetadataGateway, MutableMetadataGateway {
         router: _router,
         chatId: _requireChatId(),
         path: file.path,
-        caption: orbitMetadataCaption,
+        caption: cloudfilesMetadataCaption,
         timeout: _uploadTimeout,
       );
     } finally {
@@ -160,7 +160,7 @@ class TdlibMetadataGateway implements MetadataGateway, MutableMetadataGateway {
     if (document == null) return false;
     final caption = tdlibMessageCaption(message);
     if (caption.startsWith(partHeaderMarker)) return false;
-    if (caption == orbitMetadataCaption) return true;
+    if (caption == cloudfilesMetadataCaption) return true;
     if (caption.isNotEmpty) return false;
     final info = tdlibAsMap(tdlibAsMap(message['content'])?['document']);
     return _isLegacyMetadataFileName(tdlibAsString(info?['file_name']));
@@ -168,7 +168,7 @@ class TdlibMetadataGateway implements MetadataGateway, MutableMetadataGateway {
 
   bool _isLegacyMetadataFileName(String fileName) {
     final base = p.basename(fileName);
-    const prefix = 'orbit-meta-';
+    const prefix = 'cloudfiles-meta-';
     const suffix = '.bin';
     return base.startsWith(prefix) &&
         base.endsWith(suffix) &&
@@ -202,7 +202,7 @@ class TdlibMetadataGateway implements MetadataGateway, MutableMetadataGateway {
 
   Future<File> _writeTemp(List<int> bytes) async {
     final file = File(
-      p.join(_tempDirectory.path, 'orbit-meta-${_randomHex()}.bin'),
+      p.join(_tempDirectory.path, 'cloudfiles-meta-${_randomHex()}.bin'),
     );
     try {
       await _tempDirectory.create(recursive: true);

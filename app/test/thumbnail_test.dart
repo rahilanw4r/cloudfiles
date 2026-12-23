@@ -123,14 +123,14 @@ class _Harness {
   final Directory root;
   final Directory appDirectory;
   final Directory dataDirectory;
-  final OrbitDatabase db;
+  final CloudFilesDatabase db;
   final LocalGateway gateway;
   final VaultSession session;
   final VaultService service;
 }
 
 Future<_Harness> _harness() async {
-  final root = Directory.systemTemp.createTempSync('orbit-thumb-');
+  final root = Directory.systemTemp.createTempSync('cloudfiles-thumb-');
   addTearDown(() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
@@ -140,7 +140,7 @@ Future<_Harness> _harness() async {
     ..createSync(recursive: true);
   final gateway = await LocalGateway.open(dataDirectory);
   final metadataGateway = LocalMetadataGateway(dataDirectory);
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   final session = VaultSession.fromMasterKey(
     Uint8List.fromList(List<int>.generate(32, (index) => index + 1)),
@@ -181,7 +181,7 @@ void main() {
     late ThumbnailCache cache;
 
     setUp(() {
-      root = Directory.systemTemp.createTempSync('orbit-thumb-cache-');
+      root = Directory.systemTemp.createTempSync('cloudfiles-thumb-cache-');
       addTearDown(() {
         if (root.existsSync()) root.deleteSync(recursive: true);
       });
@@ -310,7 +310,7 @@ void main() {
       final cacheFile = File(
         p.join(
           harness.appDirectory.path,
-          'orbit',
+          'cloudfiles',
           harness.session.vaultId,
           'cache',
           'thumbs',

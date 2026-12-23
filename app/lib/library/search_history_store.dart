@@ -4,7 +4,7 @@ import '../db/database.dart';
 class SearchHistoryStore {
   SearchHistoryStore(this._db);
 
-  final OrbitDatabase _db;
+  final CloudFilesDatabase _db;
 
   Future<void> add(String query, {int? usedAt}) => _db.addRecentSearch(
         query,

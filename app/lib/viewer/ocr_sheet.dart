@@ -11,8 +11,8 @@ import '../main.dart';
 import '../ocr/mlkit_ocr_service.dart' show maxOcrPdfBytes;
 import '../ocr/ocr_service.dart';
 import '../ocr/tagging.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 
 const Set<String> _ocrImageExtensions = {
@@ -124,7 +124,7 @@ class _OcrSheetState extends ConsumerState<OcrSheet> {
           throw const OcrException('The PDF is too large for on-device OCR.');
         }
         final pdfDir =
-            Directory(p.join(Directory.systemTemp.path, 'orbit-pdf'));
+            Directory(p.join(Directory.systemTemp.path, 'cloudfiles-pdf'));
         pdfDir.createSync(recursive: true);
         pdfFile =
             await vault.decryptToTempFile(widget.nodeId, directory: pdfDir);
@@ -290,10 +290,10 @@ class _OcrSheetState extends ConsumerState<OcrSheet> {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              OrbitSpacing.four,
-              OrbitSpacing.three,
-              OrbitSpacing.four,
-              OrbitSpacing.four,
+              CloudFilesSpacing.four,
+              CloudFilesSpacing.three,
+              CloudFilesSpacing.four,
+              CloudFilesSpacing.four,
             ),
             child: Column(
               key: const ValueKey('ocr-sheet'),
@@ -301,15 +301,15 @@ class _OcrSheetState extends ConsumerState<OcrSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _header(context, l10n, theme),
-                const SizedBox(height: OrbitSpacing.two),
+                const SizedBox(height: CloudFilesSpacing.two),
                 _notice(l10n, theme),
                 if (_loading) ...[
-                  const SizedBox(height: OrbitSpacing.four),
-                  const OrbitLoadingBlock(),
+                  const SizedBox(height: CloudFilesSpacing.four),
+                  const CloudFilesLoadingBlock(),
                 ] else
                   Flexible(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.only(top: OrbitSpacing.three),
+                      padding: const EdgeInsets.only(top: CloudFilesSpacing.three),
                       child: _body(l10n, theme),
                     ),
                   ),
@@ -328,8 +328,8 @@ class _OcrSheetState extends ConsumerState<OcrSheet> {
   ) {
     return Row(
       children: [
-        OrbitIcon(OrbitGlyph.scan, color: OrbitColors.accent),
-        const SizedBox(width: OrbitSpacing.two),
+        CloudFilesIcon(CloudFilesGlyph.scan, color: CloudFilesColors.accent),
+        const SizedBox(width: CloudFilesSpacing.two),
         Expanded(
           child: Text(l10n.ocrSheetTitle, style: theme.textTheme.titleLarge),
         ),
@@ -337,7 +337,7 @@ class _OcrSheetState extends ConsumerState<OcrSheet> {
           key: const ValueKey('ocr-close'),
           tooltip: l10n.actionClose,
           onPressed: () => Navigator.of(context).pop(),
-          icon: const OrbitIcon(OrbitGlyph.close),
+          icon: const CloudFilesIcon(CloudFilesGlyph.close),
         ),
       ],
     );
@@ -346,18 +346,18 @@ class _OcrSheetState extends ConsumerState<OcrSheet> {
   Widget _notice(AppLocalizations l10n, ThemeData theme) {
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: OrbitSpacing.three,
-        vertical: OrbitSpacing.two,
+        horizontal: CloudFilesSpacing.three,
+        vertical: CloudFilesSpacing.two,
       ),
       decoration: BoxDecoration(
-        color: OrbitColors.accentSoft,
-        borderRadius: BorderRadius.circular(OrbitRadii.small),
+        color: CloudFilesColors.accentSoft,
+        borderRadius: BorderRadius.circular(CloudFilesRadii.small),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          OrbitIcon(OrbitGlyph.lock, size: 16, color: OrbitColors.accent),
-          const SizedBox(width: OrbitSpacing.two),
+          CloudFilesIcon(CloudFilesGlyph.lock, size: 16, color: CloudFilesColors.accent),
+          const SizedBox(width: CloudFilesSpacing.two),
           Expanded(
             child: Text(l10n.ocrNotice, style: theme.textTheme.bodySmall),
           ),
@@ -378,16 +378,16 @@ class _OcrSheetState extends ConsumerState<OcrSheet> {
             l10n.ocrSaveFailed,
             key: const ValueKey('ocr-save-failed'),
             style: theme.textTheme.bodySmall?.copyWith(
-              color: OrbitColors.danger,
+              color: CloudFilesColors.danger,
             ),
           ),
-          const SizedBox(height: OrbitSpacing.two),
+          const SizedBox(height: CloudFilesSpacing.two),
         ],
         if (_text.isNotEmpty) _recognizedSection(l10n, theme),
         if (_failure == null && !_scanning && _text.isNotEmpty)
           Align(
             alignment: Alignment.centerLeft,
-            child: OrbitBusyButton(
+            child: CloudFilesBusyButton(
               key: const ValueKey('ocr-scan-again'),
               busy: _scanning || _saving,
               outlined: true,
@@ -395,7 +395,7 @@ class _OcrSheetState extends ConsumerState<OcrSheet> {
               child: Text(l10n.ocrScanAgain),
             ),
           ),
-        const SizedBox(height: OrbitSpacing.three),
+        const SizedBox(height: CloudFilesSpacing.three),
         _tagsSection(l10n, theme),
       ],
     );
@@ -403,7 +403,7 @@ class _OcrSheetState extends ConsumerState<OcrSheet> {
 
   Widget _scanningStatus(AppLocalizations l10n) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: OrbitSpacing.three),
+      padding: const EdgeInsets.only(bottom: CloudFilesSpacing.three),
       child: Row(
         children: [
           const SizedBox(
@@ -411,7 +411,7 @@ class _OcrSheetState extends ConsumerState<OcrSheet> {
             height: 20,
             child: CircularProgressIndicator(strokeWidth: 2),
           ),
-          const SizedBox(width: OrbitSpacing.two),
+          const SizedBox(width: CloudFilesSpacing.two),
           Expanded(
             child: Text(
               l10n.ocrScanning,
@@ -431,7 +431,7 @@ class _OcrSheetState extends ConsumerState<OcrSheet> {
     final retryLabel =
         failure == _OcrFailure.empty ? l10n.ocrScanAgain : l10n.actionRetry;
     return Padding(
-      padding: const EdgeInsets.only(bottom: OrbitSpacing.three),
+      padding: const EdgeInsets.only(bottom: CloudFilesSpacing.three),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -440,15 +440,15 @@ class _OcrSheetState extends ConsumerState<OcrSheet> {
             key: const ValueKey('ocr-status'),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: failure == _OcrFailure.unavailable
-                  ? OrbitColors.textSecondary
-                  : OrbitColors.danger,
+                  ? CloudFilesColors.textSecondary
+                  : CloudFilesColors.danger,
             ),
           ),
           if (failure != _OcrFailure.unavailable) ...[
-            const SizedBox(height: OrbitSpacing.two),
+            const SizedBox(height: CloudFilesSpacing.two),
             Align(
               alignment: Alignment.centerLeft,
-              child: OrbitBusyButton(
+              child: CloudFilesBusyButton(
                 key: const ValueKey('ocr-retry'),
                 busy: _scanning || _saving,
                 outlined: true,
@@ -467,16 +467,16 @@ class _OcrSheetState extends ConsumerState<OcrSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l10n.ocrRecognizedText, style: theme.textTheme.titleSmall),
-        const SizedBox(height: OrbitSpacing.two),
+        const SizedBox(height: CloudFilesSpacing.two),
         Container(
           constraints: const BoxConstraints(maxHeight: 220),
           decoration: BoxDecoration(
-            color: OrbitColors.surface,
-            borderRadius: BorderRadius.circular(OrbitRadii.small),
-            border: Border.all(color: OrbitColors.hairline),
+            color: CloudFilesColors.surface,
+            borderRadius: BorderRadius.circular(CloudFilesRadii.small),
+            border: Border.all(color: CloudFilesColors.hairline),
           ),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(OrbitSpacing.three),
+            padding: const EdgeInsets.all(CloudFilesSpacing.three),
             child: SelectableText(
               _excerpt(_text),
               key: const ValueKey('ocr-text'),
@@ -494,10 +494,10 @@ class _OcrSheetState extends ConsumerState<OcrSheet> {
       children: [
         Text(l10n.ocrTagsLabel, style: theme.textTheme.titleSmall),
         if (_tags.isNotEmpty) ...[
-          const SizedBox(height: OrbitSpacing.two),
+          const SizedBox(height: CloudFilesSpacing.two),
           Wrap(
-            spacing: OrbitSpacing.two,
-            runSpacing: OrbitSpacing.two,
+            spacing: CloudFilesSpacing.two,
+            runSpacing: CloudFilesSpacing.two,
             children: [
               for (final entry in _tags)
                 InputChip(
@@ -507,7 +507,7 @@ class _OcrSheetState extends ConsumerState<OcrSheet> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  deleteIcon: const OrbitIcon(OrbitGlyph.close, size: 18),
+                  deleteIcon: const CloudFilesIcon(CloudFilesGlyph.close, size: 18),
                   deleteButtonTooltipMessage:
                       l10n.ocrRemoveTagSemantics(entry.tag),
                   onDeleted:
@@ -516,7 +516,7 @@ class _OcrSheetState extends ConsumerState<OcrSheet> {
             ],
           ),
         ],
-        const SizedBox(height: OrbitSpacing.three),
+        const SizedBox(height: CloudFilesSpacing.three),
         Row(
           children: [
             Expanded(
@@ -531,13 +531,13 @@ class _OcrSheetState extends ConsumerState<OcrSheet> {
                   counterText: '',
                   isDense: true,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(OrbitRadii.small),
+                    borderRadius: BorderRadius.circular(CloudFilesRadii.small),
                   ),
                 ),
                 onSubmitted: (_) => unawaited(_addTag()),
               ),
             ),
-            const SizedBox(width: OrbitSpacing.two),
+            const SizedBox(width: CloudFilesSpacing.two),
             IconButton.filled(
               key: const ValueKey('ocr-tag-add'),
               tooltip: l10n.ocrTagAddTooltip,
@@ -548,17 +548,17 @@ class _OcrSheetState extends ConsumerState<OcrSheet> {
                       height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: OrbitColors.onAccent,
+                        color: CloudFilesColors.onAccent,
                       ),
                     )
-                  : const OrbitIcon(OrbitGlyph.add),
+                  : const CloudFilesIcon(CloudFilesGlyph.add),
             ),
           ],
         ),
-        const SizedBox(height: OrbitSpacing.three),
+        const SizedBox(height: CloudFilesSpacing.three),
         SizedBox(
           width: double.infinity,
-          child: OrbitBusyButton(
+          child: CloudFilesBusyButton(
             key: const ValueKey('ocr-save'),
             busy: _saving,
             expanded: true,
@@ -567,12 +567,12 @@ class _OcrSheetState extends ConsumerState<OcrSheet> {
           ),
         ),
         if (_saved) ...[
-          const SizedBox(height: OrbitSpacing.two),
+          const SizedBox(height: CloudFilesSpacing.two),
           Text(
             l10n.ocrSaved,
             key: const ValueKey('ocr-saved'),
             style: theme.textTheme.bodySmall?.copyWith(
-              color: OrbitColors.success,
+              color: CloudFilesColors.success,
             ),
           ),
         ],

@@ -55,7 +55,7 @@ void main() {
     });
   });
 
-  group('deriveOrbitKey matches package HKDF', () {
+  group('deriveCloudFilesKey matches package HKDF', () {
     test('metadata label cross-check', () async {
       final master = _randomBytes(32, 9);
       final hkdf = Hkdf(hmac: Hmac.sha256(), outputLength: 32);
@@ -63,16 +63,16 @@ void main() {
         secretKey: SecretKey(master),
         info: utf8.encode('metadata'),
       );
-      final mine = deriveOrbitKey(master, 'metadata');
+      final mine = deriveCloudFilesKey(master, 'metadata');
       expect(mine, derived.bytes);
       expect(mine.length, 32);
-      expect(deriveOrbitKey(master, 'snapshot'), isNot(mine));
+      expect(deriveCloudFilesKey(master, 'snapshot'), isNot(mine));
     });
   });
 
   group('wrap and unwrap file key', () {
     test('round trip with random nonce stored', () {
-      final wrapKey = deriveOrbitKey(_fileKey, 'filewrap');
+      final wrapKey = deriveCloudFilesKey(_fileKey, 'filewrap');
       final wrapped = wrapFileKey(wrapKey, _fileKey);
       expect(wrapped.length, 24 + 32 + 16);
       expect(unwrapFileKey(wrapKey, wrapped), _fileKey);
@@ -87,7 +87,7 @@ void main() {
     });
 
     test('non-32-byte unwrapped key fails with explicit CryptoFailure', () {
-      final wrapKey = deriveOrbitKey(_fileKey, 'filewrap');
+      final wrapKey = deriveCloudFilesKey(_fileKey, 'filewrap');
       const cipher = DartXchacha20.poly1305Aead();
       final shortBox = cipher.encryptSync(
         List<int>.filled(16, 7),

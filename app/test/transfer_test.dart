@@ -10,8 +10,8 @@ import 'package:cloudfiles/telegram_gateway/gateway.dart';
 
 final _fileKey = Uint8List.fromList(List<int>.generate(32, (i) => i * 3 + 2));
 final _masterKey = Uint8List.fromList(List<int>.generate(32, (i) => 200 - i));
-final _wrappingKey = deriveOrbitKey(_masterKey, 'filewrap');
-final _dedupSecret = deriveOrbitKey(_masterKey, 'dedup');
+final _wrappingKey = deriveCloudFilesKey(_masterKey, 'filewrap');
+final _dedupSecret = deriveCloudFilesKey(_masterKey, 'dedup');
 var _counter = 0;
 
 HybridClock _clock() {

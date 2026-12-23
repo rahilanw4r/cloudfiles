@@ -1,6 +1,6 @@
 # libsodium Android build
 
-Goal: give Orbit a shared `libsodium.so` for Android so XChaCha20-Poly1305 block
+Goal: give CloudFiles a shared `libsodium.so` for Android so XChaCha20-Poly1305 block
 crypto can move behind Dart FFI.
 
 ## Pinned source

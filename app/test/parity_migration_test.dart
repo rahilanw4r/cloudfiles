@@ -15,7 +15,7 @@ HybridClock _clock() => const HybridClock(
       deviceId: 'parity-db-test',
     );
 
-OrbitNode _node() => OrbitNode(
+CloudFilesNode _node() => CloudFilesNode(
       id: 'node-1',
       parentId: null,
       name: 'kept.txt',
@@ -28,7 +28,7 @@ void main() {
   ensureHostSqlCipherForTests();
 
   test('parity set rows round trip and replace', () async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
 
     await db.saveParitySet(
@@ -68,11 +68,11 @@ void main() {
   });
 
   test('a v1 shaped file migrates to v2 with parity tables empty', () async {
-    final dir = await Directory.systemTemp.createTemp('orbit-parity-mig-');
+    final dir = await Directory.systemTemp.createTemp('cloudfiles-parity-mig-');
     addTearDown(() => dir.delete(recursive: true));
-    final file = File('${dir.path}/orbit.sqlite');
+    final file = File('${dir.path}/cloudfiles.sqlite');
 
-    final created = OrbitDatabase(NativeDatabase(file));
+    final created = CloudFilesDatabase(NativeDatabase(file));
     await created.saveNode(_node());
     await created.saveVersion(
       FileVersion(
@@ -123,7 +123,7 @@ void main() {
     raw.execute('PRAGMA user_version = 1');
     raw.dispose();
 
-    final migrated = OrbitDatabase(NativeDatabase(file));
+    final migrated = CloudFilesDatabase(NativeDatabase(file));
     expect(migrated.schemaVersion, 6);
     expect(
       (await migrated.childrenOf(null)).map((row) => row.name),

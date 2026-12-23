@@ -66,7 +66,7 @@ Uint8List _part(int number) => Uint8List(64)..fillRange(0, 64, number);
 
 void main() {
   test('captured out-of-order parts within the window cut downloads', () async {
-    final root = Directory.systemTemp.createTempSync('orbit-parity-collector-');
+    final root = Directory.systemTemp.createTempSync('cloudfiles-parity-collector-');
     addTearDown(() => root.deleteSync(recursive: true));
     final collection = _collection(root);
     final gateway = _DownloadGateway();
@@ -94,7 +94,7 @@ void main() {
 
   test('a lagging part abandons capture instead of buffering the whole file',
       () async {
-    final root = Directory.systemTemp.createTempSync('orbit-parity-overflow-');
+    final root = Directory.systemTemp.createTempSync('cloudfiles-parity-overflow-');
     addTearDown(() => root.deleteSync(recursive: true));
     final collection = _collection(root);
     final gateway = _DownloadGateway();

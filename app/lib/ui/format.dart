@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../core_models/file_kinds.dart' as kinds;
 import '../core_models/file_kinds.dart' show FileFilter;
 import '../l10n/l10n.dart';
-import 'orbit_icons.dart';
+import 'cloudfiles_icons.dart';
 import 'tokens.dart';
 
 export '../core_models/file_kinds.dart' show FileFilter;
@@ -46,7 +46,7 @@ bool matchesFileFilter(String name, FileFilter filter) {
 class FileVisual {
   const FileVisual(this.glyph, this.tint);
 
-  final OrbitGlyph glyph;
+  final CloudFilesGlyph glyph;
   final Color tint;
 }
 
@@ -56,73 +56,73 @@ class FileVisual {
 /// theme text colors.
 Color categoryTint(kinds.FileCategory category) => switch (category) {
       kinds.FileCategory.images =>
-        OrbitColors.isDark ? const Color(0xFF7FB0F8) : const Color(0xFF1D4ED8),
+        CloudFilesColors.isDark ? const Color(0xFF7FB0F8) : const Color(0xFF1D4ED8),
       kinds.FileCategory.videos =>
-        OrbitColors.isDark ? const Color(0xFFC4B5FD) : const Color(0xFF6D28D9),
+        CloudFilesColors.isDark ? const Color(0xFFC4B5FD) : const Color(0xFF6D28D9),
       kinds.FileCategory.audio =>
-        OrbitColors.isDark ? const Color(0xFF67E8F9) : const Color(0xFF0C6680),
+        CloudFilesColors.isDark ? const Color(0xFF67E8F9) : const Color(0xFF0C6680),
       kinds.FileCategory.documents =>
-        OrbitColors.isDark ? const Color(0xFFF7BD52) : const Color(0xFF9A4406),
+        CloudFilesColors.isDark ? const Color(0xFFF7BD52) : const Color(0xFF9A4406),
       kinds.FileCategory.other =>
-        OrbitColors.isDark ? const Color(0xFFA6B4C8) : const Color(0xFF475569),
+        CloudFilesColors.isDark ? const Color(0xFFA6B4C8) : const Color(0xFF475569),
     };
 
-OrbitGlyph fileGlyph(String name, {bool folder = false}) {
-  if (folder) return OrbitGlyph.folder;
+CloudFilesGlyph fileGlyph(String name, {bool folder = false}) {
+  if (folder) return CloudFilesGlyph.folder;
   final extension = kinds.lowerExtensionOf(name);
-  if (kinds.photoExtensions.contains(extension)) return OrbitGlyph.image;
-  if (kinds.videoExtensions.contains(extension)) return OrbitGlyph.movie;
-  if (kinds.audioExtensions.contains(extension)) return OrbitGlyph.musicNote;
+  if (kinds.photoExtensions.contains(extension)) return CloudFilesGlyph.image;
+  if (kinds.videoExtensions.contains(extension)) return CloudFilesGlyph.movie;
+  if (kinds.audioExtensions.contains(extension)) return CloudFilesGlyph.musicNote;
   if (kinds.documentExtensions.contains(extension)) {
-    return OrbitGlyph.document;
+    return CloudFilesGlyph.document;
   }
-  return OrbitGlyph.file;
+  return CloudFilesGlyph.file;
 }
 
 FileVisual fileVisual(String name, {bool folder = false}) {
-  if (folder) return FileVisual(OrbitGlyph.folder, OrbitColors.accent);
+  if (folder) return FileVisual(CloudFilesGlyph.folder, CloudFilesColors.accent);
   final extension = kinds.lowerExtensionOf(name);
   if (kinds.photoExtensions.contains(extension)) {
     return FileVisual(
-      OrbitGlyph.image,
+      CloudFilesGlyph.image,
       categoryTint(kinds.FileCategory.images),
     );
   }
   if (kinds.videoExtensions.contains(extension)) {
     return FileVisual(
-      OrbitGlyph.movie,
+      CloudFilesGlyph.movie,
       categoryTint(kinds.FileCategory.videos),
     );
   }
   if (kinds.audioExtensions.contains(extension)) {
     return FileVisual(
-      OrbitGlyph.musicNote,
+      CloudFilesGlyph.musicNote,
       categoryTint(kinds.FileCategory.audio),
     );
   }
   if (kinds.documentExtensions.contains(extension)) {
     return FileVisual(
-      OrbitGlyph.document,
+      CloudFilesGlyph.document,
       categoryTint(kinds.FileCategory.documents),
     );
   }
   return FileVisual(
-    OrbitGlyph.file,
+    CloudFilesGlyph.file,
     categoryTint(kinds.FileCategory.other),
   );
 }
 
-OrbitGlyph filterGlyph(FileFilter filter) => switch (filter) {
-      FileFilter.all => OrbitGlyph.folder,
-      FileFilter.images => OrbitGlyph.image,
-      FileFilter.videos => OrbitGlyph.movie,
-      FileFilter.audio => OrbitGlyph.musicNote,
-      FileFilter.documents => OrbitGlyph.document,
-      FileFilter.other => OrbitGlyph.file,
+CloudFilesGlyph filterGlyph(FileFilter filter) => switch (filter) {
+      FileFilter.all => CloudFilesGlyph.folder,
+      FileFilter.images => CloudFilesGlyph.image,
+      FileFilter.videos => CloudFilesGlyph.movie,
+      FileFilter.audio => CloudFilesGlyph.musicNote,
+      FileFilter.documents => CloudFilesGlyph.document,
+      FileFilter.other => CloudFilesGlyph.file,
     };
 
 /// Thin outline glyphs for home category cards and other custom-icon surfaces.
-OrbitGlyph pinnedCategoryGlyph(FileFilter filter) => filterGlyph(filter);
+CloudFilesGlyph pinnedCategoryGlyph(FileFilter filter) => filterGlyph(filter);
 
 /// Legacy Material fallbacks. Prefer [filterGlyph] and [pinnedCategoryGlyph].
 IconData filterIcon(FileFilter filter) => switch (filter) {
@@ -144,7 +144,7 @@ IconData pinnedCategoryIcon(FileFilter filter) => switch (filter) {
     };
 
 Color filterTint(FileFilter filter) => switch (filter) {
-      FileFilter.all => OrbitColors.accent,
+      FileFilter.all => CloudFilesColors.accent,
       FileFilter.images => categoryTint(kinds.FileCategory.images),
       FileFilter.videos => categoryTint(kinds.FileCategory.videos),
       FileFilter.audio => categoryTint(kinds.FileCategory.audio),

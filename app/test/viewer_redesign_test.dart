@@ -43,7 +43,7 @@ Future<void> _openViewer(
 
 void main() {
   test('viewer preferences round-trip and corrupt values fall back', () async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final store = ViewerPreferencesStore(db);
     expect((await store.load()).showFilmstrip, isTrue);

@@ -349,7 +349,7 @@ bool _sameBytes(List<int> left, List<int> right) {
 /// propagates and already sent parts stay in storage.
 ///
 /// [fileKey] is the per-file key. [wrappingKey] and [dedupSecret] come
-/// from the master key through deriveOrbitKey with the filewrap and
+/// from the master key through deriveCloudFilesKey with the filewrap and
 /// dedup labels. The wrapping key must never derive from the file key.
 /// The dedup secret must stay constant across the vault or equal
 /// content under different file keys will never match.

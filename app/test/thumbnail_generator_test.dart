@@ -157,13 +157,13 @@ class _VaultHarness {
 
   final Directory appDirectory;
   final Directory dataDirectory;
-  final OrbitDatabase db;
+  final CloudFilesDatabase db;
   final VaultSession session;
   final VaultService service;
 }
 
 Future<_VaultHarness> _vaultHarness(ThumbnailGenerator generator) async {
-  final root = Directory.systemTemp.createTempSync('orbit-thumbgen-');
+  final root = Directory.systemTemp.createTempSync('cloudfiles-thumbgen-');
   addTearDown(() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
@@ -172,7 +172,7 @@ Future<_VaultHarness> _vaultHarness(ThumbnailGenerator generator) async {
   final dataDirectory = Directory(p.join(root.path, 'data'))
     ..createSync(recursive: true);
   final gateway = await LocalGateway.open(dataDirectory);
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   final session = VaultSession.fromMasterKey(
     Uint8List.fromList(List<int>.generate(32, (index) => index + 1)),
@@ -881,7 +881,7 @@ void main() {
       final first = await harness.service.thumbnailFor(nodeId);
       expect(first, isNotNull);
 
-      final node = await harness.db.orbitNodeById(nodeId);
+      final node = await harness.db.cloudfilesNodeById(nodeId);
       expect(node, isNotNull);
       node!.name = 'note.bin';
       await harness.db.saveNode(node);

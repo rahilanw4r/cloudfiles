@@ -1,4 +1,4 @@
-# Orbit UX research
+# CloudFiles UX research
 
 Research pass for the polish work on the shell, Recent, Search, Settings, Health, Transfers, and onboarding. The goal was to borrow the calm, dense-by-default feel of iOS and One UI without copying platform chrome.
 
@@ -12,17 +12,17 @@ Research pass for the polish work on the shell, Recent, Search, Settings, Health
 - **Typography and empty states.** System text styles scale with dynamic type, hierarchy comes from weight and size rather than color alone, and empty states explain the next action instead of showing blank space. (Apple HIG; iOS typography references)
 - **Haptics confirm meaning.** Selection ticks belong on choices, tabs, and press targets; success or warning feedback is reserved for outcomes. Constant vibration trains people to turn it off. (Apple HIG sensory feedback guidance; One UI feedback guidance)
 
-## What Orbit applied
+## What CloudFiles applied
 
-- **Theme and motion.** Added `OrbitPageTransitionsBuilder` with a 260 ms fade and small horizontal slide, 200 ms reverse, and zero-duration `OrbitPageRoute` when `MediaQuery.disableAnimations` is on. Added a 180 ms tab fade with reduced-motion bypass. Refined text weights (700 headings, 600 row titles), dialog radius 24, bottom sheet radius 28 with a 36x4 grabber and zero elevation, and floating snackbars with a 16 radius. (See `app/lib/ui/theme.dart` and `app/lib/app_shell.dart`.)
+- **Theme and motion.** Added `CloudFilesPageTransitionsBuilder` with a 260 ms fade and small horizontal slide, 200 ms reverse, and zero-duration `CloudFilesPageRoute` when `MediaQuery.disableAnimations` is on. Added a 180 ms tab fade with reduced-motion bypass. Refined text weights (700 headings, 600 row titles), dialog radius 24, bottom sheet radius 28 with a 36x4 grabber and zero elevation, and floating snackbars with a 16 radius. (See `app/lib/ui/theme.dart` and `app/lib/app_shell.dart`.)
 - **Palette contrast.** Tuned light secondary text, accent, danger, success, and warning colors, and switched dark `onAccent` to a deep navy so text on the brighter dark accent clears WCAG AA. Added `ux_polish_test.dart` contrast checks for every text pair on background, surface, and raised surface. (See `app/lib/ui/tokens.dart`.)
-- **Cards and rows.** Card radius moved to 22 with a hairline border, `OrbitRowDivider` insets separators to the row text, `IconBadge` uses a soft tinted tile, and `SectionHeading` is a quiet uppercase label without a trailing rule.
-- **Titles and empty states.** `PageTitle` now accepts optional `trailing`, `onBack`, and `subtitle`. `OrbitEmptyState` uses a soft accent disc with centered typography and one or two actions, without wrapping itself in a card.
+- **Cards and rows.** Card radius moved to 22 with a hairline border, `CloudFilesRowDivider` insets separators to the row text, `IconBadge` uses a soft tinted tile, and `SectionHeading` is a quiet uppercase label without a trailing rule.
+- **Titles and empty states.** `PageTitle` now accepts optional `trailing`, `onBack`, and `subtitle`. `CloudFilesEmptyState` uses a soft accent disc with centered typography and one or two actions, without wrapping itself in a card.
 - **Glass surfaces.** `GlassSurface` got a crisper inner highlight and rim, with the same blur cap and high-contrast fallback. Pills and icon buttons add a selection haptic and a 0.94 press scale.
 - **Shell.** The floating bottom bar and wide navigation rail use the glass surface, a two-layer soft shadow, and the selected pill tint from the theme. Tabs keep their mounted state while a short fade masks the swap.
 - **Recent.** Rows sit in a grouped inset card per day with a count beside the heading, 52 dp thumbnails, and compact timetable text. Opening an image passes the image rows as `GalleryEntry` data plus `initialIndex` to `ViewerScreen`.
 - **Search.** The field has a focus ring, the clear action has haptic feedback, results are inset cards with thumbnails for images, and opening an image passes the image results as the viewer gallery.
-- **Settings, Health, Transfers.** Content is centered to 720 px on wide layouts, sections use inset dividers, the health ring animates in unless motion is disabled, and navigation uses `OrbitPageRoute`. All existing keys, labels, and App updates behavior are unchanged.
+- **Settings, Health, Transfers.** Content is centered to 720 px on wide layouts, sections use inset dividers, the health ring animates in unless motion is disabled, and navigation uses `CloudFilesPageRoute`. All existing keys, labels, and App updates behavior are unchanged.
 - **Onboarding.** The onboarding theme now shares sheet, dialog, and snackbar treatment; steps use a 220 ms fade and rise; wordmark and card radii match the updated type and radius scale.
 
 ## Premium pass research (2026-12)
@@ -38,7 +38,7 @@ Sources: Material Design 3 spacing and grids (m3.material.io), Android adaptive 
 
 ## What was deferred
 
-- A true iOS Photos style Recents grid with zoom levels and pinch to change density. Orbit needs mixed file types and filenames in the same list, so the grouped row list stays. Fixed-column natural aspect tiles have shipped. Justified variable-width rows remain deferred.
+- A true iOS Photos style Recents grid with zoom levels and pinch to change density. CloudFiles needs mixed file types and filenames in the same list, so the grouped row list stays. Fixed-column natural aspect tiles have shipped. Justified variable-width rows remain deferred.
 - A unified single-scroll Library and Photos style collections. The tab shell and library navigation are shared with other screens and remain as designed.
 - Custom sheet detents and a tappable grabber. The theme sets the visual grabber; sheets still use the default single detent.
 - Context menus and swipe actions on rows.

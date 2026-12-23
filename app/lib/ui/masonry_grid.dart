@@ -3,10 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
-/// One placed tile inside an [OrbitMasonryLayout]. [index] is the original
+/// One placed tile inside an [CloudFilesMasonryLayout]. [index] is the original
 /// item index in the source list; cells are stored sorted by scroll offset.
-class OrbitMasonryCell {
-  const OrbitMasonryCell({
+class CloudFilesMasonryCell {
+  const CloudFilesMasonryCell({
     required this.index,
     required this.crossAxisOffset,
     required this.scrollOffset,
@@ -26,11 +26,11 @@ class OrbitMasonryCell {
 /// Pure geometry for a natural-aspect masonry grid. Tiles keep the column
 /// width and take their own height, and each next tile lands in the shortest
 /// column so no blank bands appear under shorter tiles.
-class OrbitMasonryLayout {
-  OrbitMasonryLayout._(this.cells, this.extent)
+class CloudFilesMasonryLayout {
+  CloudFilesMasonryLayout._(this.cells, this.extent)
       : _prefixMaxBottom = _buildPrefixMaxBottom(cells);
 
-  factory OrbitMasonryLayout.compute({
+  factory CloudFilesMasonryLayout.compute({
     required int itemCount,
     required int columns,
     required double width,
@@ -38,14 +38,14 @@ class OrbitMasonryLayout {
     required double Function(int index) aspectRatioAt,
   }) {
     if (itemCount <= 0 || columns <= 0 || width <= 0) {
-      return OrbitMasonryLayout._(const <OrbitMasonryCell>[], 0);
+      return CloudFilesMasonryLayout._(const <CloudFilesMasonryCell>[], 0);
     }
     final columnWidth = math.max(
       1.0,
       (width - spacing * (columns - 1)) / columns,
     );
     final heights = List<double>.filled(columns, 0);
-    final cells = <OrbitMasonryCell>[];
+    final cells = <CloudFilesMasonryCell>[];
     for (var i = 0; i < itemCount; i++) {
       var column = 0;
       for (var candidate = 1; candidate < columns; candidate++) {
@@ -60,7 +60,7 @@ class OrbitMasonryLayout {
       final height = columnWidth / aspect;
       final y = heights[column];
       cells.add(
-        OrbitMasonryCell(
+        CloudFilesMasonryCell(
           index: i,
           crossAxisOffset: column * (columnWidth + spacing),
           scrollOffset: y,
@@ -79,14 +79,14 @@ class OrbitMasonryLayout {
       0,
       (maxBottom, cell) => math.max(maxBottom, cell.bottom),
     );
-    return OrbitMasonryLayout._(List.unmodifiable(cells), bottom);
+    return CloudFilesMasonryLayout._(List.unmodifiable(cells), bottom);
   }
 
-  final List<OrbitMasonryCell> cells;
+  final List<CloudFilesMasonryCell> cells;
   final double extent;
   final List<double> _prefixMaxBottom;
 
-  static List<double> _buildPrefixMaxBottom(List<OrbitMasonryCell> cells) {
+  static List<double> _buildPrefixMaxBottom(List<CloudFilesMasonryCell> cells) {
     var maxBottom = 0.0;
     return [
       for (final cell in cells) maxBottom = math.max(maxBottom, cell.bottom),
@@ -94,16 +94,16 @@ class OrbitMasonryLayout {
   }
 }
 
-/// Sliver grid that lays out tiles with [OrbitMasonryLayout] while keeping
+/// Sliver grid that lays out tiles with [CloudFilesMasonryLayout] while keeping
 /// child construction lazy.
-class OrbitMasonrySliver extends StatelessWidget {
-  const OrbitMasonrySliver({
+class CloudFilesMasonrySliver extends StatelessWidget {
+  const CloudFilesMasonrySliver({
     super.key,
     required this.layout,
     required this.itemBuilder,
   });
 
-  final OrbitMasonryLayout layout;
+  final CloudFilesMasonryLayout layout;
   final Widget Function(BuildContext context, int index) itemBuilder;
 
   @override
@@ -112,7 +112,7 @@ class OrbitMasonrySliver extends StatelessWidget {
       return const SliverToBoxAdapter(child: SizedBox.shrink());
     }
     return SliverGrid(
-      gridDelegate: _OrbitMasonryDelegate(layout),
+      gridDelegate: _CloudFilesMasonryDelegate(layout),
       delegate: SliverChildBuilderDelegate(
         (context, sortedIndex) =>
             itemBuilder(context, layout.cells[sortedIndex].index),
@@ -122,24 +122,24 @@ class OrbitMasonrySliver extends StatelessWidget {
   }
 }
 
-class _OrbitMasonryDelegate extends SliverGridDelegate {
-  const _OrbitMasonryDelegate(this.layout);
+class _CloudFilesMasonryDelegate extends SliverGridDelegate {
+  const _CloudFilesMasonryDelegate(this.layout);
 
-  final OrbitMasonryLayout layout;
+  final CloudFilesMasonryLayout layout;
 
   @override
   SliverGridLayout getLayout(SliverConstraints constraints) =>
-      _OrbitMasonryGridLayout(layout);
+      _CloudFilesMasonryGridLayout(layout);
 
   @override
-  bool shouldRelayout(covariant _OrbitMasonryDelegate oldDelegate) =>
+  bool shouldRelayout(covariant _CloudFilesMasonryDelegate oldDelegate) =>
       oldDelegate.layout != layout;
 }
 
-class _OrbitMasonryGridLayout extends SliverGridLayout {
-  const _OrbitMasonryGridLayout(this.layout);
+class _CloudFilesMasonryGridLayout extends SliverGridLayout {
+  const _CloudFilesMasonryGridLayout(this.layout);
 
-  final OrbitMasonryLayout layout;
+  final CloudFilesMasonryLayout layout;
 
   @override
   int getMinChildIndexForScrollOffset(double scrollOffset) {

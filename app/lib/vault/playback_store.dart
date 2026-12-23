@@ -4,7 +4,7 @@ import '../db/database.dart';
 class PlaybackPositionStore {
   PlaybackPositionStore(this._db);
 
-  final OrbitDatabase _db;
+  final CloudFilesDatabase _db;
 
   Future<void> save(String nodeId, int positionMs, {int? updatedAt}) =>
       _db.savePlaybackPosition(

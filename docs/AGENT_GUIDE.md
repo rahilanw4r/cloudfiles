@@ -1,4 +1,4 @@
-# Orbit agent guide
+# CloudFiles agent guide
 
 This guide gives coding agents the context and workflows that used to live in
 one maintainer's head. Read `AGENTS.md` and `CONTRIBUTING.md` first, then this
@@ -6,9 +6,9 @@ file before changing behavior.
 
 ## Goal and current release
 
-Orbit is a local-first encrypted file vault for Android. Files are encrypted on
+CloudFiles is a local-first encrypted file vault for Android. Files are encrypted on
 the phone before they reach storage. Optional Telegram backup stores ciphertext
-in channels the user owns. The app has no Orbit-run server, no analytics, and no
+in channels the user owns. The app has no CloudFiles-run server, no analytics, and no
 crash reporting SDK.
 
 The current release is named in `app/pubspec.yaml`. Pre-live work for the next
@@ -42,7 +42,7 @@ Requirements for full local verification:
   for APK and e2e work.
 - Host libsodium (`libsodium23` on Debian or Ubuntu) for native crypto tests.
 - Host SQLCipher for encrypted database tests. `app/test/sqlcipher_host.dart`
-  searches `$ORBIT_SQLCIPHER_LIB`, `app/build/sqlcipher_host/libsqlcipher.so`,
+  searches `$CLOUDFILES_SQLCIPHER_LIB`, `app/build/sqlcipher_host/libsqlcipher.so`,
   and system library paths. Without it, database tests skip and the output
   reports skipped tests. A skipped database test is not proof.
 
@@ -64,7 +64,7 @@ flutter test --concurrency=1
 flutter build apk --debug
 ```
 
-Recovery CLI checks (`tool/orbit_cli/`):
+Recovery CLI checks (`tool/cloudfiles_cli/`):
 
 ```bash
 dart pub get
@@ -90,7 +90,7 @@ Android e2e (`app/e2e/`, needs a booted emulator with `sample.mp4` in
 
 ```bash
 cd app
-flutter build apk --debug --dart-define=ORBIT_E2E=1
+flutter build apk --debug --dart-define=CLOUDFILES_E2E=1
 cd e2e
 npm install
 npm test
@@ -102,12 +102,12 @@ npm test
 
 `app/lib/main.dart` owns the provider graph and the bootstrap state machine.
 
-- `OrbitRoot` paints a branded loading frame while it resolves the support
+- `CloudFilesRoot` paints a branded loading frame while it resolves the support
   directory, then hands off to `Bootstrap`.
 - `Bootstrap` reads the master key from `SecretStore`, creates a
   `VaultSession` from it, and opens one `VaultEnvironment`.
 - `VaultEnvironment.open` in `app/lib/vault/vault_environment.dart` creates
-  `orbit/<vaultId>/` under app support, opens the SQLCipher database, chooses
+  `cloudfiles/<vaultId>/` under app support, opens the SQLCipher database, chooses
   local or Telegram gateways from stored credentials, and resolves the vault
   channel.
 - `VaultOpenIntent` has three values: `createNew`, `restoreFromPhrase`, and
@@ -118,7 +118,7 @@ npm test
   open. Reopen relies on the local index and restores from metadata when the
   index is empty.
 - `BootstrapReady` builds a `ProviderScope` with the database, session,
-  gateways, metadata gateway, and app directory. `OrbitApp` then builds
+  gateways, metadata gateway, and app directory. `CloudFilesApp` then builds
   `OnboardingScreen` when there is no session, or `AppShell` when a vault is
   open.
 
@@ -183,7 +183,7 @@ Video and audio never load the whole file into memory. The path is:
 4. `GatewayBlockSource` maps HTTP byte ranges to cipher blocks, fetches one
    contiguous ciphertext run per needed block range, decrypts only overlapping
    blocks, and keeps a small plaintext block cache.
-5. Android Media3 (`OrbitMedia3Bridge.kt`) plays the loopback URL.
+5. Android Media3 (`CloudFilesMedia3Bridge.kt`) plays the loopback URL.
 
 TDLib range reads have two protocol constraints that caused restore playback
 bugs:
@@ -211,13 +211,13 @@ shape TDLib returns.
   browsing. At the root it shows the search pill, Recent cards, six Category
   cards, Collections, and root file rows.
 - `app/lib/library/category_screen.dart` and `recent_screen.dart` share the
-  timeline layout: filter tabs, date headers, `OrbitMasonrySliver` for the
+  timeline layout: filter tabs, date headers, `CloudFilesMasonrySliver` for the
   natural-aspect grid, list mode, selection, and the month scrubber.
 - `app/lib/library/library_view_store.dart` persists sort, filter, folder, and
   view settings, and holds `thumbnailAspectProvider`. Aspect ratios come from
   thumbnail JPEG headers.
 - `app/lib/viewer/` owns image, video, audio, PDF, document, and OCR UI.
-- `app/lib/ui/orbit_feedback.dart` owns shared toast, confirm dialog, busy
+- `app/lib/ui/cloudfiles_feedback.dart` owns shared toast, confirm dialog, busy
   button, loading block, and skeleton widgets.
 
 Use Riverpod providers from `main.dart` or the feature file. Do not construct a
@@ -252,7 +252,7 @@ Never hand-edit `lib/l10n/gen/`. The format gate excludes that folder.
 ### Change a viewer or preview
 
 - Image viewer: `app/lib/viewer/viewer_screen.dart`.
-- Media player: `app/lib/viewer/media_view.dart` and `orbit_player.dart`.
+- Media player: `app/lib/viewer/media_view.dart` and `cloudfiles_player.dart`.
 - PDF: `pdf_view.dart` and `pdf_helpers.dart`.
 - Documents, Office formats, and text: `document_preview.dart` and
   `document_reader.dart`.
@@ -316,7 +316,7 @@ byte compatible. Never log keys, plaintext, or tokens.
 | Library home, grid, folders | `library_shell_test.dart`, `library_file_manager_test.dart`, `category_screen_test.dart`, `recent_test.dart`, `masonry_grid_test.dart`, `search_rewind_test.dart`, `archive_screen_test.dart`, `trash_screen_test.dart` |
 | Design, accessibility, layout | `ux_polish_test.dart`, `accessibility_ux_test.dart`, `responsive_layout_test.dart`, `shell_accessibility_test.dart`, `l10n_test.dart` |
 | Updates, lock, sharing | `update_test.dart`, `app_lock_test.dart`, `share_service_test.dart`, `share_inbox_test.dart` |
-| Recovery CLI | `tool/orbit_cli/test/orbit_recover_test.dart` |
+| Recovery CLI | `tool/cloudfiles_cli/test/cloudfiles_recover_test.dart` |
 
 Harness notes:
 
@@ -365,7 +365,7 @@ touching the gateway.
 
 ### Release build fails
 
-Release builds require `app/android/key.properties` and the Orbit release
+Release builds require `app/android/key.properties` and the CloudFiles release
 keystore. See `docs/RELEASE.md`. The release workflow reconstructs the keystore
 from repository secrets. Never add a debug-key fallback and never commit the
 keystore or passwords.
@@ -375,7 +375,7 @@ keystore or passwords.
 Live device proof is separate from unit tests. Capture `adb logcat` for
 `GatewayFailure`, TDLib errors, and Media3 errors. Do not paste keys, tokens,
 loopback URLs, or vault paths into public issues. Use
-`sanitizeMediaError` and `sanitizeOrbitPlaybackError` when surfacing details.
+`sanitizeMediaError` and `sanitizeCloudFilesPlaybackError` when surfacing details.
 
 ## Definition of done
 
@@ -413,8 +413,8 @@ generated plaintext, personal screenshots, or temporary logs.
 | `app/lib/security/` | App lock, lock screen, stores |
 | `app/lib/updates/` | GitHub release checks and installer sheet |
 | `app/lib/ui/` | Tokens, theme, components, gallery, masonry grid, feedback widgets |
-| `app/android/app/src/main/kotlin/com/sachind6/orbit/` | Native bridges and services |
+| `app/android/app/src/main/kotlin/com/cloudfiles/cloudfiles/` | Native bridges and services |
 | `app/test/` | Flutter unit, widget, golden, and migration tests |
 | `app/e2e/` | Android end-to-end suite |
-| `tool/orbit_cli/` | Offline recovery CLI |
+| `tool/cloudfiles_cli/` | Offline recovery CLI |
 | `docs/` | Design, UX, release, format, recovery, ADRs, site |

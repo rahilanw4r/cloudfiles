@@ -4,20 +4,20 @@ import '../core_models/models.dart';
 /// [HybridClock] comparison. Field clocks are tracked beside each node so
 /// a newer rename does not block an older move and vice versa.
 class OpReducer {
-  final Map<String, OrbitNode> _nodes = {};
+  final Map<String, CloudFilesNode> _nodes = {};
   final Map<String, HybridClock> _nameClock = {};
   final Map<String, HybridClock> _parentClock = {};
   final Map<String, HybridClock> _versionClock = {};
   final Map<String, String> currentVersionByNode = {};
 
-  Map<String, OrbitNode> get nodes => Map.unmodifiable(_nodes);
+  Map<String, CloudFilesNode> get nodes => Map.unmodifiable(_nodes);
 
   /// Seeds state already compacted into a snapshot, so replaying only the
   /// ops after it keeps every node. Field clocks use the node clock, which
   /// is at or after every field clock, so later ops still win.
-  void seed(Iterable<OrbitNode> snapshotNodes) {
+  void seed(Iterable<CloudFilesNode> snapshotNodes) {
     for (final node in snapshotNodes) {
-      _nodes[node.id] = OrbitNode(
+      _nodes[node.id] = CloudFilesNode(
         id: node.id,
         parentId: node.parentId,
         name: node.name,
@@ -32,7 +32,7 @@ class OpReducer {
     }
   }
 
-  void apply(OrbitOp op) {
+  void apply(CloudFilesOp op) {
     switch (op.kind) {
       case OpKind.createFolder:
         _createFolder(op);
@@ -51,13 +51,13 @@ class OpReducer {
     }
   }
 
-  void _createFolder(OrbitOp op) {
+  void _createFolder(CloudFilesOp op) {
     if (_nodes.containsKey(op.nodeId)) {
       _rename(op);
       _move(op);
       return;
     }
-    _nodes[op.nodeId] = OrbitNode(
+    _nodes[op.nodeId] = CloudFilesNode(
       id: op.nodeId,
       parentId: op.parentId,
       name: op.name ?? '',
@@ -69,7 +69,7 @@ class OpReducer {
     _parentClock[op.nodeId] = op.clock;
   }
 
-  void _putVersion(OrbitOp op) {
+  void _putVersion(CloudFilesOp op) {
     final node = _nodes[op.nodeId] ?? _createFileNode(op);
     final clock = _versionClock[op.nodeId];
     if (clock == null || op.clock > clock) {
@@ -82,8 +82,8 @@ class OpReducer {
     }
   }
 
-  OrbitNode _createFileNode(OrbitOp op) {
-    final node = OrbitNode(
+  CloudFilesNode _createFileNode(CloudFilesOp op) {
+    final node = CloudFilesNode(
       id: op.nodeId,
       parentId: op.parentId,
       name: op.name ?? '',
@@ -97,7 +97,7 @@ class OpReducer {
     return node;
   }
 
-  void _rename(OrbitOp op) {
+  void _rename(CloudFilesOp op) {
     final node = _nodes[op.nodeId];
     if (node == null || op.name == null) return;
     final clock = _nameClock[op.nodeId];
@@ -108,7 +108,7 @@ class OpReducer {
     }
   }
 
-  void _move(OrbitOp op) {
+  void _move(CloudFilesOp op) {
     final node = _nodes[op.nodeId];
     if (node == null) return;
     final clock = _parentClock[op.nodeId];
@@ -131,7 +131,7 @@ class OpReducer {
     return false;
   }
 
-  void _delete(OrbitOp op) {
+  void _delete(CloudFilesOp op) {
     final node = _nodes[op.nodeId];
     if (node == null) return;
     final deleted = node.deletedClock;
@@ -141,7 +141,7 @@ class OpReducer {
     }
   }
 
-  void _restore(OrbitOp op) {
+  void _restore(CloudFilesOp op) {
     final node = _nodes[op.nodeId];
     final deleted = node?.deletedClock;
     if (node == null || deleted == null) return;
@@ -151,7 +151,7 @@ class OpReducer {
     }
   }
 
-  void _purge(OrbitOp op) {
+  void _purge(CloudFilesOp op) {
     final node = _nodes[op.nodeId];
     if (node == null) return;
     if (op.clock >= node.updatedClock) {
@@ -163,14 +163,14 @@ class OpReducer {
     }
   }
 
-  void _touch(OrbitNode node, HybridClock clock) {
+  void _touch(CloudFilesNode node, HybridClock clock) {
     if (clock > node.updatedClock) node.updatedClock = clock;
   }
 
   /// Replay only ops at or before [clockBound], in clock order.
   /// This powers time travel over the node map.
-  static Map<String, OrbitNode> replayTo(
-    List<OrbitOp> ops,
+  static Map<String, CloudFilesNode> replayTo(
+    List<CloudFilesOp> ops,
     HybridClock clockBound,
   ) {
     final reducer = OpReducer();

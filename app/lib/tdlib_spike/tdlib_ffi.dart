@@ -103,7 +103,7 @@ class TdJsonClient {
     double timeoutSeconds = 2.0,
   }) {
     final directory = databaseDirectory.isEmpty
-        ? '${Directory.systemTemp.path}/orbit-tdlib-spike'
+        ? '${Directory.systemTemp.path}/cloudfiles-tdlib-spike'
         : databaseDirectory;
     send(
       client,
@@ -120,7 +120,7 @@ class TdJsonClient {
         'api_id': apiId,
         'api_hash': apiHash,
         'system_language_code': 'en',
-        'device_model': 'Orbit TDLib spike',
+        'device_model': 'CloudFiles TDLib spike',
         'system_version': Platform.operatingSystemVersion,
         'application_version': '1.0.0',
       }),

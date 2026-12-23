@@ -37,7 +37,7 @@ class _TestApp {
   final InMemorySecretStore store;
   final List<int> masterKey;
   final VaultSession session;
-  final OrbitDatabase db;
+  final CloudFilesDatabase db;
   final LocalGateway gateway;
   final LocalMetadataGateway metadata;
   final VaultService service;
@@ -59,13 +59,13 @@ Future<_TestApp> _pumpApp(
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   }
   final root =
-      previous?.root ?? Directory.systemTemp.createTempSync('orbit-fm-ui-');
+      previous?.root ?? Directory.systemTemp.createTempSync('cloudfiles-fm-ui-');
   final store = previous?.store ?? InMemorySecretStore();
   final masterKey =
       previous?.masterKey ?? generateMasterKey(random: Random(11));
   if (previous == null) await store.writeMasterKey(masterKey);
   final session = previous?.session ?? VaultSession.fromMasterKey(masterKey);
-  final db = previous?.db ?? OrbitDatabase.memory();
+  final db = previous?.db ?? CloudFilesDatabase.memory();
   final gateway = previous?.gateway ?? await LocalGateway.open(root);
   final metadata = previous?.metadata ?? LocalMetadataGateway(root);
   if (previous == null) {
@@ -87,12 +87,12 @@ Future<_TestApp> _pumpApp(
         appDirectoryProvider.overrideWithValue(root),
         ...overrides,
       ],
-      child: const OrbitApp(),
+      child: const CloudFilesApp(),
     ),
   );
   await tester.pumpAndSettle();
   final container = ProviderScope.containerOf(
-    tester.element(find.byType(OrbitApp)),
+    tester.element(find.byType(CloudFilesApp)),
     listen: false,
   );
   return _TestApp(

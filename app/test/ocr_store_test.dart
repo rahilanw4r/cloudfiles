@@ -23,7 +23,7 @@ HybridClock _clock(int tick) => HybridClock(
       deviceId: 'ocr-store-test',
     );
 
-OrbitNode _node(
+CloudFilesNode _node(
   String id,
   String name, {
   String? parentId,
@@ -31,7 +31,7 @@ OrbitNode _node(
   bool deleted = false,
 }) {
   final clock = _clock(id.hashCode & 0xffff);
-  final node = OrbitNode(
+  final node = CloudFilesNode(
     id: id,
     parentId: parentId,
     name: name,
@@ -43,12 +43,12 @@ OrbitNode _node(
   return node;
 }
 
-Future<({OrbitDatabase db, VaultService service})> _vault() async {
-  final root = Directory.systemTemp.createTempSync('orbit-ocr-vault-');
+Future<({CloudFilesDatabase db, VaultService service})> _vault() async {
+  final root = Directory.systemTemp.createTempSync('cloudfiles-ocr-vault-');
   addTearDown(() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   final gateway = await LocalGateway.open(root);
   final session = VaultSession.fromMasterKey(
@@ -71,10 +71,10 @@ void main() {
   ensureHostSqlCipherForTests();
 
   test('schema v4 migrates to v6 with OCR and tag tables', () async {
-    final dir = await Directory.systemTemp.createTemp('orbit-ocr-mig-');
+    final dir = await Directory.systemTemp.createTemp('cloudfiles-ocr-mig-');
     addTearDown(() => dir.delete(recursive: true));
-    final file = File('${dir.path}/orbit.sqlite');
-    final created = OrbitDatabase(NativeDatabase(file));
+    final file = File('${dir.path}/cloudfiles.sqlite');
+    final created = CloudFilesDatabase(NativeDatabase(file));
     await created.saveNode(_node('node-1', 'scan.png'));
     await created.close();
 
@@ -89,7 +89,7 @@ void main() {
     raw.execute('PRAGMA user_version = 4');
     raw.dispose();
 
-    final migrated = OrbitDatabase(NativeDatabase(file));
+    final migrated = CloudFilesDatabase(NativeDatabase(file));
     expect(migrated.schemaVersion, 6);
     expect(
       (await migrated.childrenOf(null)).map((row) => row.name),
@@ -117,7 +117,7 @@ void main() {
   });
 
   test('saveOcr and tags round trip, normalize, and cap', () async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
 
     await db.saveOcr(
@@ -179,7 +179,7 @@ void main() {
 
   test('combined search matches names, tags, and OCR text while hiding trash',
       () async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
 
     await db.saveNode(_node('folder', 'Photos', kind: NodeKind.folder));
@@ -251,7 +251,7 @@ void main() {
   });
 
   test('combined search escapes LIKE wildcards in OCR and tags', () async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     await db.saveNode(_node('pct', 'pct.png'));
     await db.saveNode(_node('x', 'x.png'));
@@ -321,7 +321,7 @@ void main() {
   });
 
   test('OCR setting defaults off and persists in settings table', () async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final store = OcrSettingsStore(db);
     expect(await store.load(), isFalse);

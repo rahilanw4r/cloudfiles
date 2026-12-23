@@ -1,11 +1,11 @@
-# Orbit file manager and viewer plan
+# CloudFiles file manager and viewer plan
 
-Status: implemented in Orbit 0.21.0; release packaging fixed in 0.21.1 and 0.21.2; viewer UI redesigned in 0.22.0. This document is retained as the research and scope record.
-Date: 2026-12-18. Baseline: Orbit 0.20.0.
+Status: implemented in CloudFiles 0.21.0; release packaging fixed in 0.21.1 and 0.21.2; viewer UI redesigned in 0.22.0. This document is retained as the research and scope record.
+Date: 2026-12-18. Baseline: CloudFiles 0.20.0.
 
 ## Diagnosis
 
-Orbit is a solid encrypted vault with good import, search matching, categories, image swiping, OCR, and local recovery. It does not yet feel like a file manager because most organizing actions and real viewer features are missing.
+CloudFiles is a solid encrypted vault with good import, search matching, categories, image swiping, OCR, and local recovery. It does not yet feel like a file manager because most organizing actions and real viewer features are missing.
 
 The main gaps are not cosmetic:
 
@@ -37,7 +37,7 @@ Researched against Samsung My Files, Google Files, Apple Files, Solid Explorer, 
 - Delete to Trash with Undo, batch restore, batch purge, Empty Trash, item size/date/origin, and a restore conflict rule.
 - Share out through the Android sharesheet and Open with through the Android intent resolver using scoped FileProvider grants.
 - Details with type, size, created/modified dates, location, media metadata, checksum, and encryption state.
-- Compress/extract ZIP, storage dashboard, largest files, and duplicate detection. Orbit already stores a dedup hash that makes duplicate detection cheap.
+- Compress/extract ZIP, storage dashboard, largest files, and duplicate detection. CloudFiles already stores a dedup hash that makes duplicate detection cheap.
 - Drag and drop on tablets and with a mouse.
 
 ### Viewers
@@ -54,7 +54,7 @@ Researched against Samsung My Files, Google Files, Apple Files, Solid Explorer, 
 
 Effort: S small, M medium, L large.
 
-### P0: makes Orbit feel like a file manager
+### P0: makes CloudFiles feel like a file manager
 
 | Item | Effort | Notes |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ Recommended path:
 2. Engine upgrade to `pdfrx 1.0.101`, the newest version compatible with Dart 3.5.4 / Flutter 3.24.5. It uses PDFium and gives continuous scroll by default, pinch zoom, text selection, search helper, links, outline API, scroll thumbnails, page memory cache, and password provider.
    - Cost: about 4.8 MB across both ABIs, about 53 MB APK.
    - Risk: enables native CMake build, downloads PDFium at build time, and needs NDK available in this environment and CI. Compatible version is from January 2025, so PDFium is older.
-   - Orbit must build its own UI for search, outline, thumbnails, night mode, and double-tap zoom. No annotation editor in this version.
+   - CloudFiles must build its own UI for search, outline, thumbnails, night mode, and double-tap zoom. No annotation editor in this version.
 3. Alternative: `syncfusion_flutter_pdfviewer 29.1.38` has most features out of the box but requires a commercial or Community License, registration, a frozen April 2025 release, and conflicts with `pdfx` dependencies. Not recommended for an MIT repository unless pdfrx fails its build spike.
 4. Not recommended: AGPL MuPDF, AndroidX beta PDF viewer needing minSdk 28 and Kotlin 2.1, PDF.js in WebView (large surface, bridge complexity).
 
@@ -120,9 +120,9 @@ Recommended path:
    - Speed 0.5x to 2x, fit/crop/16:9/4:3, gesture layer (double-tap side seek, horizontal scrub, vertical brightness/volume, long-press 2x, lock), auto-hide controls, resume position table, buffering and replay states, error detail with token redaction, PiP with `floating 6.0.0`, wakelock, localized labels and 48dp targets.
    - External subtitles via `SubRipCaptionFile` / `WebVTTCaptionFile` can be added if sidecar files are supported.
    - Note: Android 14+ PiP needs manifest flag, `supportsPictureInPicture`, pause exception while in PiP, and a small layout switch.
-2. Phase 2 replace `video_player` with a small local `orbit_player` plugin on **Media3 1.8.1**:
+2. Phase 2 replace `video_player` with a small local `cloudfiles_player` plugin on **Media3 1.8.1**:
    - Media3 1.4.1 is already in the APK; 1.8.1 supports compileSdk 35 and minSdk 21 with Kotlin 1.8-compatible dependencies.
-   - Texture-backed ExoPlayer with Orbit controls keeps the loopback server and encryption intact.
+   - Texture-backed ExoPlayer with CloudFiles controls keeps the loopback server and encryption intact.
    - Adds embedded audio track and subtitle track selection, speed, side-loaded subtitles, cue callbacks, `MediaSessionService` notification, background playback, audio focus, and pause on headphone unplug.
    - Keeps APK growth small and avoids legacy engine risk. Main cost is owning a small Kotlin plugin and testing it on both ABIs.
 3. Alternative: pinned `media_kit` (libmpv) gives rich subtitle/audio tracks and legacy containers but adds about 12 MB (APK about 60 MB), requires pinning older plugin versions, and carries LGPL-family obligations and compileSdk drift risk. Use only if broad codec/subtitle coverage is a hard requirement.

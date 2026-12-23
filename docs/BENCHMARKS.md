@@ -35,9 +35,9 @@ Every reported number names its device surface. Emulator numbers are labelled as
 
 ## Measured, 2026-12-15, desktop_v1, real Drift database
 
-Surface. This dev machine, Linux x64, 12 cores, Flutter 3.24.5, Dart 3.5.4. Tool runs used a file-backed SQLCipher `OrbitDatabase` in a temp file. The gate test used a memory database. Desktop only. No phone or emulator numbers appear in this section. Load average on 12 cores rose from 2.9 at the start of the 1M run to 7.6 at the end, so read the wide folder and recent p95 values as single-run desktop readings with variance. Their mean and p50 values sit in the same lines.
+Surface. This dev machine, Linux x64, 12 cores, Flutter 3.24.5, Dart 3.5.4. Tool runs used a file-backed SQLCipher `CloudFilesDatabase` in a temp file. The gate test used a memory database. Desktop only. No phone or emulator numbers appear in this section. Load average on 12 cores rose from 2.9 at the start of the 1M run to 7.6 at the end, so read the wide folder and recent p95 values as single-run desktop readings with variance. Their mean and p50 values sit in the same lines.
 
-How to run. `dart run tool/benchmark.dart --quick` seeds 20,000 nodes. Plain `dart run tool/benchmark.dart` seeds 200,000. `--scale=1000000` seeds 1M and exists to keep normal runs fast. The gate runs with `ORBIT_BENCH=1 flutter test test/benchmark_gate_test.dart` and skips with a reason when the variable is absent. Plain Dart can load `lib/db/database.dart` because that file selects `lib/db/cipher_loader_stub.dart` when `dart.library.ui` is unavailable. Flutter paths import the real `sqlcipher_flutter_libs` loader.
+How to run. `dart run tool/benchmark.dart --quick` seeds 20,000 nodes. Plain `dart run tool/benchmark.dart` seeds 200,000. `--scale=1000000` seeds 1M and exists to keep normal runs fast. The gate runs with `CLOUDFILES_BENCH=1 flutter test test/benchmark_gate_test.dart` and skips with a reason when the variable is absent. Plain Dart can load `lib/db/database.dart` because that file selects `lib/db/cipher_loader_stub.dart` when `dart.library.ui` is unavailable. Flutter paths import the real `sqlcipher_flutter_libs` loader.
 
 Tree shape. `lib/bench/drift_seed.dart` writes a deterministic tree (seed 42, fanout 32) in batches of 5,000 rows. FTS triggers fire per row, as they do for app writes. The root folder holds 33 children. A deep folder (`root > deep-1 > deep-2 > wide-folder`) holds `nodeCount / 10` children, capped at 100,000: 2,000 at 20k nodes, 20,000 at 200k, 100,000 at 1M. Remaining nodes fill a breadth-first tree under the root. Seeding time is printed on its own line and excluded from query timings. Each query loop ran one untimed warmup, then 50 timed runs, except recent (20 runs) and broad search (10 runs). The harness throws when returned row counts differ from seeded counts, so a fast line cannot hide skipped work.
 
@@ -102,7 +102,7 @@ benchmark_gate surface=desktop_v1 nodes=200000 wide_children=20000 folder_open_p
 
 Surface. Same 12 core Linux x64 dev machine, Flutter 3.24.5, Dart 3.5.4, host SQLCipher. Default runs use the 200,000 node deterministic Drift seed (20,000 wide-folder children, 20,000 row seed batch). Load average during the final default tool run was 2.95. Numbers compare against the 2026-12-15 `desktop_v1` section above and the pre-fix audit probes run on the same machine. These are desktop readings, not phone results.
 
-How to rerun. `dart run tool/benchmark.dart`, the targeted index probe `dart run tool/perf_probe.dart`, and `/tmp/opencode/bench_after_crypto.dart` for the crypto and HMAC probes (the last is a scratch script, not committed). `ORBIT_BENCH=1 flutter test test/benchmark_gate_test.dart` still runs the CI regression gate.
+How to rerun. `dart run tool/benchmark.dart`, the targeted index probe `dart run tool/perf_probe.dart`, and `/tmp/opencode/bench_after_crypto.dart` for the crypto and HMAC probes (the last is a scratch script, not committed). `CLOUDFILES_BENCH=1 flutter test test/benchmark_gate_test.dart` still runs the CI regression gate.
 
 Crypto. Tool output, one default run per side, 64 MiB per block size, `encryptBlock` through the default libsodium backend:
 
@@ -134,7 +134,7 @@ childrenPageWithMeta deep cursor 100   n/a             1.192 ms median  20
 
 How each win works. `librarySummary` now groups `(kind, ext)` over a partial live index instead of running `lower(name) LIKE` over a recursive tree, and subtracts live descendants of tombstones only when tombstones exist. `watchRecentFiles` fetches 1,000 indexed candidates, checks ancestors in batched IN queries per depth, and loads another candidate page only when trashed rows hide visible ones. Bounded search takes the first 1,000 matching FTS rowids, joins them, then sorts and limits 200; unbounded broad search is unchanged at about 209 ms, which is why the UI passes limit 200. Paged library rows carry child counts and newest sizes through correlated index seeks, removing the separate counts and sizes watchers and their growing IN lists.
 
-Caveats. Desktop SQLCipher only. The seed stores one node shape and no file versions for most rows; the correlated size seek is bounded by the v4 `(node_id, created_physical, created_counter, created_device)` index, and watch queries were not measured with 100k live versions on Android. The 2 to 4x scan estimate from switching `temp_store=MEMORY` and `cache_size=-16 MiB` is not separately isolated here. Phone targets still need on-device gates. CI gate run with `ORBIT_BENCH=1 flutter test test/benchmark_gate_test.dart`: `benchmark_gate surface=desktop_v1 nodes=200000 wide_children=20000 folder_open_p95_ms=1.267 wide_folder_p95_ms=199.058 search_p95_ms=1.553 folder_ceiling_ms=250.0 wide_ceiling_ms=1000.0 search_ceiling_ms=500.0`. The wide folder line still measures the legacy all-rows `childrenOf` path, not the paged UI query.
+Caveats. Desktop SQLCipher only. The seed stores one node shape and no file versions for most rows; the correlated size seek is bounded by the v4 `(node_id, created_physical, created_counter, created_device)` index, and watch queries were not measured with 100k live versions on Android. The 2 to 4x scan estimate from switching `temp_store=MEMORY` and `cache_size=-16 MiB` is not separately isolated here. Phone targets still need on-device gates. CI gate run with `CLOUDFILES_BENCH=1 flutter test test/benchmark_gate_test.dart`: `benchmark_gate surface=desktop_v1 nodes=200000 wide_children=20000 folder_open_p95_ms=1.267 wide_folder_p95_ms=199.058 search_p95_ms=1.553 folder_ceiling_ms=250.0 wide_ceiling_ms=1000.0 search_ceiling_ms=500.0`. The wide folder line still measures the legacy all-rows `childrenOf` path, not the paged UI query.
 
 Import pipeline. Verified by tests rather than a timed Android microbenchmark. Queue completion of a 2 part upload records parity with `downloadCalls == 0`. A cached share or picker source moves into staging and no longer copies bytes when rename succeeds on the same volume. A staging row with a surviving source restarts its copy and completes after queue recreation. The desktop `LocalGateway` is a demo backend and is not representative of Telegram network throughput, so no upload throughput claim is made from it.
 
@@ -149,7 +149,7 @@ No new phone frame-rate claim. The video path was changed at three structural po
 
 ## Phone benchmark gate
 
-Status. Harness landed in `app/integration_test/phone_benchmark_test.dart`. A 100,000-node smoke run (`--dart-define=ORBIT_BENCH_NODES=100000 --dart-define=ORBIT_BENCH_SURFACE=android_emulator`) passed on an Android 14 x86_64 emulator with the same 50 ms / 50 ms / 100 ms thresholds and `full_gate=false`. Full 1M-node numbers and physical arm64 proof are still required.
+Status. Harness landed in `app/integration_test/phone_benchmark_test.dart`. A 100,000-node smoke run (`--dart-define=CLOUDFILES_BENCH_NODES=100000 --dart-define=CLOUDFILES_BENCH_SURFACE=android_emulator`) passed on an Android 14 x86_64 emulator with the same 50 ms / 50 ms / 100 ms thresholds and `full_gate=false`. Full 1M-node numbers and physical arm64 proof are still required.
 
 How to run. On a connected Android device:
 
@@ -160,12 +160,12 @@ cd app && flutter test integration_test/phone_benchmark_test.dart -d <device-id>
 Smoke run with fewer nodes for build and harness checks:
 
 ```
-cd app && flutter test integration_test/phone_benchmark_test.dart -d <device-id> --dart-define=ORBIT_BENCH_NODES=100000
+cd app && flutter test integration_test/phone_benchmark_test.dart -d <device-id> --dart-define=CLOUDFILES_BENCH_NODES=100000
 ```
 
-Omit `ORBIT_BENCH_NODES` or set it to `1000000` for the full 1M gate. The smoke run asserts the same thresholds and prints `full_gate=false`, so it is not a 1M result. The desktop CI gate command is unchanged: `ORBIT_BENCH=1 flutter test test/benchmark_gate_test.dart` from `app/`.
+Omit `CLOUDFILES_BENCH_NODES` or set it to `1000000` for the full 1M gate. The smoke run asserts the same thresholds and prints `full_gate=false`, so it is not a 1M result. The desktop CI gate command is unchanged: `CLOUDFILES_BENCH=1 flutter test test/benchmark_gate_test.dart` from `app/`.
 
-What is measured. Each run seeds a fresh file-backed SQLCipher `OrbitDatabase.at` under a temp directory with `seedDriftDatabase` (`fanOut=32`, `seed=42`), 1,000,000 nodes by default. It runs one untimed warmup, then 50 timed runs each for:
+What is measured. Each run seeds a fresh file-backed SQLCipher `CloudFilesDatabase.at` under a temp directory with `seedDriftDatabase` (`fanOut=32`, `seed=42`), 1,000,000 nodes by default. It runs one untimed warmup, then 50 timed runs each for:
 
 - Root folder paged open: `childrenPageWithMeta(benchRootId, limit: 100, afterKindNameId: null)`. Target p95 under 50 ms.
 - Wide folder first page: `childrenPageWithMeta(seed.wideFolderId, limit: 100, afterKindNameId: null)`. Target p95 under 50 ms. At 1M nodes the wide folder holds 100,000 children.
@@ -174,6 +174,6 @@ What is measured. Each run seeds a fresh file-backed SQLCipher `OrbitDatabase.at
 
 Every timed query must return rows or the harness throws. It prints one `bench phone_gate` line with the surface, node count, wide children count, p95 values, `targets=50/50/100`, `full_gate`, `phone_targets_met`, hit counts, and seed time. The temp database and directory are deleted in `finally`.
 
-Surface naming. `ORBIT_BENCH_SURFACE` defaults to `android_device` and is printed on the result line. Pass `--dart-define=ORBIT_BENCH_SURFACE=<label>` on an emulator, for example `emulator_api34_software`, and never report emulator numbers as phone numbers. A phone claim needs a physical arm64 run with the device surface named.
+Surface naming. `CLOUDFILES_BENCH_SURFACE` defaults to `android_device` and is printed on the result line. Pass `--dart-define=CLOUDFILES_BENCH_SURFACE=<label>` on an emulator, for example `emulator_api34_software`, and never report emulator numbers as phone numbers. A phone claim needs a physical arm64 run with the device surface named.
 
 Expectations. On `desktop_v1`, seeding 1M nodes took 53.2 s. Phone and emulator seeding will take longer, so the harness timeout is 20 minutes and the device should stay plugged in and awake. Budget hundreds of MB of free app-cache space for the 1M encrypted database plus FTS index, and transient process memory for seeding and the 50 query runs. Neither disk nor memory has been measured on a phone yet.

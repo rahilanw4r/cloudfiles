@@ -281,7 +281,7 @@ class UpdateRouter {
         const GatewayFailure('update router is closed'),
       );
     }
-    final extra = 'orbit-${++_counter}';
+    final extra = 'cloudfiles-${++_counter}';
     final copy = Map<String, Object?>.from(request)..['@extra'] = extra;
     final pending = _PendingRequest(Completer<Map<String, dynamic>>());
     _pending[extra] = pending;

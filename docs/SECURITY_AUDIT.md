@@ -1,4 +1,4 @@
-# Orbit internal security and robustness audit
+# CloudFiles internal security and robustness audit
 
 **Internal audit only. This is a static review by a project worker, not an independent third-party security audit.** It does not replace the independent audit listed in `STATUS.md` and `SECURITY.md`.
 
@@ -14,12 +14,12 @@ The table below tracks which 2026-12-18 findings have been addressed on this bra
 | H2 | Resolved | `VaultService` tracks `_appliedOpIds` and skips compaction when unseen ops exist; `MetadataSync.compact()` preserves unseen ops and older snapshots referencing them |
 | H3 | Resolved | `validateReusedPartRef`, `verifyStoredPart`, and `verifySinglePart` verify reused and single-part uploads before acceptance/finalization |
 | M1 | Resolved | `UpdateService.download` requires a valid 64-hex `expectedSha256`, HTTPS allowlisted GitHub hosts, size limits, and timeouts |
-| M2 | Resolved | `OrbitVersion.parse` validates pre-release identifiers and `UpdateService.download` enforces containment under `cache/updates` |
-| M3 | Resolved | `app/lib/vault/startup_cleanup.dart` sweeps `<support>/orbit-tmp` and `<legacy>/orbit-ocr` / `orbit-pdf`, and `MainActivity.cleanupStaleCache` immediately sweeps `orbit-ocr` and `orbit-pdf` plus 24h cleanup for `shared`, `picked`, and `updates` |
+| M2 | Resolved | `CloudFilesVersion.parse` validates pre-release identifiers and `UpdateService.download` enforces containment under `cache/updates` |
+| M3 | Resolved | `app/lib/vault/startup_cleanup.dart` sweeps `<support>/cloudfiles-tmp` and `<legacy>/cloudfiles-ocr` / `cloudfiles-pdf`, and `MainActivity.cleanupStaleCache` immediately sweeps `cloudfiles-ocr` and `cloudfiles-pdf` plus 24h cleanup for `shared`, `picked`, and `updates` |
 | M4 | Resolved | `main.dart` calls `telegramStore.deleteTdlibDatabaseKey()` during start-over reset |
 | M5 | Resolved | `tdlib_gateway.dart` and `metadata_gateway_tdlib.dart` enforce request timeouts and `maxPages` bounds on history scans |
 | M6 | Open | `MetadataSync._loadAll` still throws `MetadataFormatError` on any unauthenticated document; `TdlibMetadataGateway` skips non-metadata documents |
-| M7 | Partial | `sodium_memzero` is called in `sodium_crypto.dart` and `hmac_sha256.dart`, `orbit_recover.dart` zeroes keys in `finally`, and `VaultSession.lock()` runs on `Bootstrap` dispose and start-over reset; Dart heap copies still remain while unlocked or behind the UI-only app lock gate |
+| M7 | Partial | `sodium_memzero` is called in `sodium_crypto.dart` and `hmac_sha256.dart`, `cloudfiles_recover.dart` zeroes keys in `finally`, and `VaultSession.lock()` runs on `Bootstrap` dispose and start-over reset; Dart heap copies still remain while unlocked or behind the UI-only app lock gate |
 | M8 | Resolved | `_migratePlaintext` atomically renames `tempFile` over the target before verifying and scrubbing sidecars |
 | L1 | Resolved | `UpdateController` checks `_isUsableApk` before launching the installer |
 | L2 | Open | `LocalGateway` still writes `gateway/index.json` in plaintext |
@@ -31,7 +31,7 @@ The table below tracks which 2026-12-18 findings have been addressed on this bra
 | L8 | Partial | `tdlib_ffi.dart` checks `raw == nullptr` and enforces a NUL-terminator bound; `tdlib_transport.dart` enforces a queue cap |
 | L9 | Open | Metadata AEAD entries do not yet include monotonic sequence / anti-rollback chaining |
 | L10 | Partial | Foreground notification uses a generic title with `VISIBILITY_PRIVATE`; recovery phrase copy uses `AppLockBridge.copySensitive` (`EXTRA_IS_SENSITIVE` + 60s auto-clear) |
-| L11 | Resolved | `network_security_config.xml` sets explicit `<base-config cleartextTrafficPermitted="false" />`; `VaultService` and `orbit_recover.dart` resolve symlinks and refuse symlink targets |
+| L11 | Resolved | `network_security_config.xml` sets explicit `<base-config cleartextTrafficPermitted="false" />`; `VaultService` and `cloudfiles_recover.dart` resolve symlinks and refuse symlink targets |
 | L12 | Partial | FloodWait retry wraps uploads and some TDLib calls; metadata writes remain outside `_FloodWaitGateway` |
 | L13 | Partial | Stale debug-key fallback note removed from `README.md` and workflow actions are SHA-pinned; CI still builds debug only |
 
@@ -82,10 +82,10 @@ No Critical issue was found under the assumptions above. The highest-impact find
 
 - `THREAT_MODEL.md:14` says a stolen unlocked device is mitigated by app lock and platform keystore. `THREAT_MODEL.md:26-30` claims biometric and auto-lock, optional secure screen, opt-in scrubbed crash reporting, and three-word recovery phrase confirmation. `THREAT_MODEL.md:40` says session keys are overwritten on lock.
 - No biometric, `local_auth`, `FLAG_SECURE`, auto-lock, or crash reporting implementation exists in `app/lib` or `app/android/app/src/main`, and `app/pubspec.yaml` has no auth or crash dependency. Only one lock glyph is UI chrome (`app/lib/app_shell.dart:409`).
-- `VaultSession.lock()` exists at `app/lib/vault/secret_store.dart:314` but no caller in `app/lib` invokes it. `app/android/app/src/main/kotlin/com/sachind6/orbit/MainActivity.kt:52` keeps the cached engine alive after the activity is destroyed, so the Dart isolate, database handles, and session keys remain in memory while the process lives.
+- `VaultSession.lock()` exists at `app/lib/vault/secret_store.dart:314` but no caller in `app/lib` invokes it. `app/android/app/src/main/kotlin/com/cloudfiles/cloudfiles/MainActivity.kt:52` keeps the cached engine alive after the activity is destroyed, so the Dart isolate, database handles, and session keys remain in memory while the process lives.
 - `pickConfirmationWords` and `confirmWords` exist at `app/lib/vault/recovery_phrase.dart:71,92` only in tests; onboarding is one-tap and never asks for confirmation (`app/lib/onboarding/onboarding_screen.dart:106-129`).
 
-**Impact:** Anyone who can open the Android device while it is unlocked can open Orbit and read the vault. Swiping the task away does not lock or dispose the cached engine. Users reading the threat model may rely on protections that do not exist. Because `lock` is unused, its zeroization behavior is also untested in production paths.
+**Impact:** Anyone who can open the Android device while it is unlocked can open CloudFiles and read the vault. Swiping the task away does not lock or dispose the cached engine. Users reading the threat model may rely on protections that do not exist. Because `lock` is unused, its zeroization behavior is also untested in production paths.
 
 **Preconditions:** Physical or remote control of an unlocked Android session, or process memory inspection.
 
@@ -117,7 +117,7 @@ No Critical issue was found under the assumptions above. The highest-impact find
 - `TdlibGateway.listPartRefs` decodes any message whose caption authenticates with the same vault and upload id and whose document has a remote file id (`app/lib/telegram_gateway/tdlib_gateway.dart:458-499`). It never checks that upload completed, that remote size matches the authenticated header part size, or that a block decrypts.
 - `finalizeImport` calls `_generateParity`; `_generateParity` returns immediately when `parts.length < 2` (`app/lib/vault/vault_service.dart:286-333,542-550`). A single-part file is finalized without reading the part back. On completion the queue deletes the plaintext staging copy (`TransferQueue._processJob` completion path, `app/lib/transfers/transfer_queue.dart:1580-1625`).
 
-**Impact:** If the process dies during an upload, TDLib can leave a message with an incomplete or corrupted document. On resume Orbit trusts that part, and a single-part file (at most 256 KiB times 16 blocks, about 4 MiB, or a bundle member) can be finalized and its staging plaintext deleted while the stored ciphertext is unreadable. Multi-part files fail later in parity generation, leave the job failed, and retry forever with the same bad part.
+**Impact:** If the process dies during an upload, TDLib can leave a message with an incomplete or corrupted document. On resume CloudFiles trusts that part, and a single-part file (at most 256 KiB times 16 blocks, about 4 MiB, or a bundle member) can be finalized and its staging plaintext deleted while the stored ciphertext is unreadable. Multi-part files fail later in parity generation, leave the job failed, and retry forever with the same bad part.
 
 **Preconditions:** Process kill or transport failure during upload that leaves a retrievable message for the upload id, followed by resume. This is the advertised crash-resume path.
 
@@ -129,11 +129,11 @@ No Critical issue was found under the assumptions above. The highest-impact find
 
 **Evidence**
 
-- `UpdateRelease.parse` makes the digest nullable (`app/lib/updates/update_service.dart:107,117,159-169`). `UpdateService.download` computes SHA-256 but only compares it when `expected != null` (`app/lib/updates/update_service.dart:371,415-423`). A release without an asset `digest` or the exact `SHA-256 of \`Orbit.apk\`` line installs unverified bytes.
+- `UpdateRelease.parse` makes the digest nullable (`app/lib/updates/update_service.dart:107,117,159-169`). `UpdateService.download` computes SHA-256 but only compares it when `expected != null` (`app/lib/updates/update_service.dart:371,415-423`). A release without an asset `digest` or the exact `SHA-256 of \`CloudFiles.apk\`` line installs unverified bytes.
 - `downloadUrl` only checks non-empty `Uri.tryParse` (`app/lib/updates/update_service.dart:154-158`). It does not require HTTPS, GitHub hosts, or reject loopback. `network_security_config.xml:4-6` permits cleartext to `127.0.0.1` and `localhost`.
 - `IoUpdateHttpClient` sets only `connectionTimeout = 15s` (`app/lib/updates/update_service.dart:225-250`). There is no read timeout. `checkForUpdate` joins the full response with no cap (`app/lib/updates/update_service.dart:345`). `download` streams with no maximum byte count or content-length check (`app/lib/updates/update_service.dart:393-410`).
 
-**Impact:** Android package signature verification still prevents installation of an APK not signed by the Orbit key, so this is not a direct code-execution path. It weakens the stated "verify the published digest" control, allows a stalled server to hang the sheet indefinitely, and allows a malicious or broken release response to fill app cache. A loopback URL could be served by a local app if release metadata were ever influenced.
+**Impact:** Android package signature verification still prevents installation of an APK not signed by the CloudFiles key, so this is not a direct code-execution path. It weakens the stated "verify the published digest" control, allows a stalled server to hang the sheet indefinitely, and allows a malicious or broken release response to fill app cache. A loopback URL could be served by a local app if release metadata were ever influenced.
 
 **Preconditions:** Tampered release metadata or response, brownout network/DoS, or missing digest in a future release. APK signature remains the last barrier.
 
@@ -145,15 +145,15 @@ No Critical issue was found under the assumptions above. The highest-impact find
 
 **Evidence**
 
-- `OrbitVersion.parse` strips build metadata and takes everything after the first `-` as `preRelease` without character or length validation (`app/lib/updates/update_service.dart:32-52`). `UpdateRelease.parse` calls `_versionFrom(tagName)` first, which accepts a direct parse of the whole tag (`app/lib/updates/update_service.dart:123,175-183`).
-- The download target is `p.join(directory.path, 'Orbit-${release.version}.apk')` (`app/lib/updates/update_service.dart:370`). A tag such as `1.2.3-a/../../../files/x` yields path segments with `..` that escape `cache/updates` and reach app support storage.
-- `UpdateBridge.installApk` later rejects paths whose canonical form is not under `cache/updates` or does not end in `.apk` (`app/android/app/src/main/kotlin/com/sachind6/orbit/UpdateBridge.kt:95-106`), so this does not let the attacker install the file. It does let the download write files elsewhere in the app sandbox before install is refused.
+- `CloudFilesVersion.parse` strips build metadata and takes everything after the first `-` as `preRelease` without character or length validation (`app/lib/updates/update_service.dart:32-52`). `UpdateRelease.parse` calls `_versionFrom(tagName)` first, which accepts a direct parse of the whole tag (`app/lib/updates/update_service.dart:123,175-183`).
+- The download target is `p.join(directory.path, 'CloudFiles-${release.version}.apk')` (`app/lib/updates/update_service.dart:370`). A tag such as `1.2.3-a/../../../files/x` yields path segments with `..` that escape `cache/updates` and reach app support storage.
+- `UpdateBridge.installApk` later rejects paths whose canonical form is not under `cache/updates` or does not end in `.apk` (`app/android/app/src/main/kotlin/com/cloudfiles/cloudfiles/UpdateBridge.kt:95-106`), so this does not let the attacker install the file. It does let the download write files elsewhere in the app sandbox before install is refused.
 
 **Impact:** A compromised or malformed release tag can write arbitrary `.apk` named files within app-private storage, overwrite update/shared cache files, or fill disk. A legitimate tag with unusual chars breaks the updater. FileProvider scope and install path checks contain the damage.
 
 **Preconditions:** Control of GitHub release metadata or a mistaken tag containing `/` and `..`.
 
-**Fix:** Validate pre-release as semver identifiers (`[0-9A-Za-z-]+` dot-separated, bounded length), reject `/`, `\`, and `..`, and use a safe filename such as `Orbit-${major}.${minor}.${patch}-${sha256(version).substring(0,12)}.apk` or a fixed `Orbit.apk`. Also assert the canonical target path is inside `cache/updates` in Dart before opening the file.
+**Fix:** Validate pre-release as semver identifiers (`[0-9A-Za-z-]+` dot-separated, bounded length), reject `/`, `\`, and `..`, and use a safe filename such as `CloudFiles-${major}.${minor}.${patch}-${sha256(version).substring(0,12)}.apk` or a fixed `CloudFiles.apk`. Also assert the canonical target path is inside `cache/updates` in Dart before opening the file.
 
 ### M3. Plaintext temp and cache files survive crashes and are not swept
 
@@ -168,7 +168,7 @@ No Critical issue was found under the assumptions above. The highest-impact find
 
 **Impact:** Contradicts `THREAT_MODEL.md:16,37` ("Plaintext staging copies exist only while an import is paused or failed" and PDF temp deleted on close). App-private storage plus disabled backup limits exposure to an unlocked device, forensic extraction, or a rooted device, but plaintext then persists indefinitely. Paused/failed import staging is intentional; the unreferenced cache and temp leftovers are not.
 
-**Fix:** Use one dedicated orbit-owned temp directory under cache for decrypted PDFs and bundle plaintext (or dedicated known prefixes under the vault root), sweep its contents at startup, and sweep `cache/shared` and `cache/picked` for files not referenced by an active job. Delete cache/picked copies after successful move or failed enqueue, and delete shared cache files after transfer or on failure. Do not sweep the active staging root beyond existing `.pending`/`.tmp` rules.
+**Fix:** Use one dedicated cloudfiles-owned temp directory under cache for decrypted PDFs and bundle plaintext (or dedicated known prefixes under the vault root), sweep its contents at startup, and sweep `cache/shared` and `cache/picked` for files not referenced by an active job. Delete cache/picked copies after successful move or failed enqueue, and delete shared cache files after transfer or on failure. Do not sweep the active staging root beyond existing `.pending`/`.tmp` rules.
 
 ### M4. "Start over" leaves TDLib session, database, cache, and database key
 
@@ -178,11 +178,11 @@ No Critical issue was found under the assumptions above. The highest-impact find
 
 - `_startOver` deletes only the local vault folder, removes the master key, and calls `telegramStore.clear()` (`app/lib/main.dart:881-906`).
 - `TelegramCredentialStore.clear()` deletes API credentials, chat id, and backend setting, but intentionally keeps the TDLib database key (`app/lib/vault/secret_store.dart:209-238`).
-- TDLib uses one shared directory `<support>/orbit/telegram-tdlib` with file, chat info, and message databases enabled (`app/lib/onboarding/telegram_signin_screen.dart:36-53`). The production environment opens it again with the same stored key and never logs out or deletes the directory (`app/lib/main.dart:619-690`).
+- TDLib uses one shared directory `<support>/cloudfiles/telegram-tdlib` with file, chat info, and message databases enabled (`app/lib/onboarding/telegram_signin_screen.dart:36-53`). The production environment opens it again with the same stored key and never logs out or deletes the directory (`app/lib/main.dart:619-690`).
 
 **Impact:** A reset or handover leaves the Telegram account session material, encrypted TDLib database, cached documents, and the key that decrypts them on the device. The UI says reset removes vault access and local data. It also keeps old TDLib state across a different vault/account later; reusing the sign-in screen after a reset can find an already authorized session.
 
-**Fix:** On reset, call `logOut` and close TDLib, then delete `orbit/telegram-tdlib` and `telegram-tmp` directories, and delete the TDLib database key. Make reset failure explicit if cleanup cannot complete. Consider scoping TDLib directories by vault id or treating them as a sensitive vault asset in backup policy (already excluded by backup rules).
+**Fix:** On reset, call `logOut` and close TDLib, then delete `cloudfiles/telegram-tdlib` and `telegram-tmp` directories, and delete the TDLib database key. Make reset failure explicit if cleanup cannot complete. Consider scoping TDLib directories by vault id or treating them as a sensitive vault asset in backup policy (already excluded by backup rules).
 
 ### M5. TDLib request timeouts and unbounded history/metadata loads
 
@@ -263,7 +263,7 @@ No Critical issue was found under the assumptions above. The highest-impact find
 
 **Severity:** Low. **Type:** Privacy transparency.
 
-`OrbitApp` calls `checkForUpdate(silent: true)` on startup (`app/lib/main.dart:494-496`), which sends a request to `https://api.github.com/repos/SachinD6/orbit/releases/latest` with `User-Agent: Orbit` (`app/lib/updates/update_service.dart:10-11,276-279`). README says "No server we operate" and "no telemetry" (`README.md:43`), which is technically true for Orbit's servers and no analytics SDK exists, but startup contacts GitHub and discloses IP/user agent. Add a setting or disclose the update check in the privacy text and threat model.
+`CloudFilesApp` calls `checkForUpdate(silent: true)` on startup (`app/lib/main.dart:494-496`), which sends a request to `https://api.github.com/repos/rahilanw4r/cloudfiles/releases/latest` with `User-Agent: CloudFiles` (`app/lib/updates/update_service.dart:10-11,276-279`). README says "No server we operate" and "no telemetry" (`README.md:43`), which is technically true for CloudFiles's servers and no analytics SDK exists, but startup contacts GitHub and discloses IP/user agent. Add a setting or disclose the update check in the privacy text and threat model.
 
 ### L5. `openUrl` accepts arbitrary URI schemes from Dart
 
@@ -331,7 +331,7 @@ Metadata and snapshot entries are independently authenticated with random nonces
 - **Core crypto construction.** HKDF-SHA256 with distinct labels (`metadata`, `snapshot`, `filewrap`, `dedup`, `vaultid`, `thumb`, `database`) and no master key reuse (`block_crypto.dart:47-52`, `secret_store.dart:272-285`, `database.dart:1444-1458`). Fresh 32-byte file keys per version and per bundle; XChaCha20-Poly1305 with HMAC-derived per-block nonces, AAD binding format, block index, total blocks, final flag, and length; empty-block rule prevents dropping or extending the final block (`block_crypto.dart:89-181`). File key wrapping uses random nonce (`block_crypto.dart:54-83`). Metadata and snapshot use separate keys, random 24-byte nonces, and AAD binding vault id plus format version (`metadata_sync.dart:154-157,277-318`). Part captions are encrypted envelopes with no names and validated payload lengths/ids (`part_envelope.dart:129-175,820-867`). Keyed HMAC dedup is stored only in encrypted metadata/jobs (`block_crypto.dart:407-409`).
 - **SQLCipher local index.** Raw HKDF-derived key, `PRAGMA cipher_version` guard against silent plaintext SQLite fallback, WAL-mode migration tests assert plaintext file is replaced and wrong key fails (`database.dart:1444-1470`, `test/database_encryption_test.dart`). Schema v4 migration is additive plus index replacement and extension backfill; no destructive table drop found. Thumbnail cache is encrypted with per-node AAD and random nonce (`thumbnail_cache.dart:56-82,117-125,198-207`).
 - **Streaming server design.** Binds only `InternetAddress.loopbackIPv4` on port 0, 256-bit per-start token, constant-time token compare, only GET/HEAD, path segments exactly `v`, token, version id (`stream_server.dart:46-128`). Range parser rejects multiple ranges with 416, validates suffix/start/end, clamps end to file, rejects zero suffix and out-of-range starts (`range_parser.dart:44-120`). Large responses stream in chunks with `bufferOutput = false` and flush backpressure (`stream_server.dart:191-234`). Plaintext stays in memory, never in a disk cache.
-- **Storage path handling.** LocalGateway validates remote file ids against `^[0-9a-f]{32}$` before path use (`local_gateway.dart:275-280`). Share inbox resolves symlinks and enforces containment under cache/shared (`share_inbox.dart:84-124`). Picker and share names strip path separators and control chars and cap length (Kotlin sanitize/displayNameFor). Export sanitizes names and deduplicates (`vault_service.dart:1242-1259`); CLI mirrors the rules and refuses `--out` inside `--data` (`tool/orbit_cli/bin/orbit_recover.dart:115-141,313-316`). Parity shard paths are validated by health repair (`health_scan.dart:337-364`) and generation rejects `/`, `\`, `.`, `..` version ids (`vault_service.dart:327-333,351-357`).
+- **Storage path handling.** LocalGateway validates remote file ids against `^[0-9a-f]{32}$` before path use (`local_gateway.dart:275-280`). Share inbox resolves symlinks and enforces containment under cache/shared (`share_inbox.dart:84-124`). Picker and share names strip path separators and control chars and cap length (Kotlin sanitize/displayNameFor). Export sanitizes names and deduplicates (`vault_service.dart:1242-1259`); CLI mirrors the rules and refuses `--out` inside `--data` (`tool/cloudfiles_cli/bin/cloudfiles_recover.dart:115-141,313-316`). Parity shard paths are validated by health repair (`health_scan.dart:337-364`) and generation rejects `/`, `\`, `.`, `..` version ids (`vault_service.dart:327-333,351-357`).
 - **Archive preview limits.** Total archive bytes, entry count, per-entry size, extracted character count, sheets/rows/columns/cells, slides, and chapters are capped (`document_preview.dart:8-19,335-384`). `_readEntry` checks declared size before decoding and decoded size after. `archive 4.7.1` caps inflate output at declared uncompressed size, so the 8 MiB entry cap also bounds decompression memory. Zip paths are only matched against archive entries, never written to the filesystem. Text preview caps at 1 MiB. Unsafe SVG is shown as source, not rendered by `document_preview`.
 - **TDLib hygiene.** `TdlibParameters.toString`, `TelegramAppCredentials.toString`, and auth state `toString` redact API hash, DB key, and QR login link. TDLib database uses a per-install random 32-byte key from secure storage encoded to base64 (`secret_store.dart:209-223`, `telegram_signin_screen.dart:36-62`); production enables encrypted TDLib databases. Temp files uploaded to TDLib are ciphertext parent parts or encrypted metadata and are deleted in `finally` (`tdlib_gateway.dart:379-391,517-523`; `metadata_gateway_tdlib.dart:118-154`). Caption max is read from TDLib with a conservative 1024 fallback and headers are checked before temp write (`tdlib_gateway.dart:372-377,437-455`). Part headers validate vault id and upload id on channel scans (`tdlib_gateway.dart:472-499`). FloodWait is parsed for both wait variants, clamped, and retried with a cap on uploads. Discovery only tries authenticated metadata and never provisions over a recovery/network failure (`vault_environment.dart:140-174`).
 - **Credential and secret handling.** Secure storage uses encrypted shared preferences; master key length validated; generated master key zeroed in onboarding `finally` blocks (`onboarding_screen.dart:106-129`); Telegram credentials saved only after auth reaches ready (`telegram_signin_screen.dart:407-421`). No analytics or crash SDK present. No app logging of names, keys, or session data found (only debug spike prints). Update release notes render as plain text with markdown/code fences stripped and no HTML/remote content (`update_sheet.dart`).
@@ -360,7 +360,7 @@ Blockers before broad public release or stronger security claims:
 - [ ] Fix M7 zeroization or revise the threat model to state actual limits; decide whether session keys should be evicted on background/lock.
 - [ ] Fix M8 migration ordering and add interruption/failure tests.
 - [ ] Complete live proof on physical arm64 hardware: multi-GB upload, process-kill resume, FloodWait, second-device trial discovery/restore, background completion, PDF/video playback, and phone benchmark gates. Resolve `docs/adr/ADR-005-telegram-terms-risk.md` with a written Telegram answer before promoting the Telegram backend broadly.
-- [ ] Obtain an independent third-party security audit before calling Orbit a security product or making audit-backed claims. This document is internal and static only.
+- [ ] Obtain an independent third-party security audit before calling CloudFiles a security product or making audit-backed claims. This document is internal and static only.
 
 Before enabling roadmap features:
 

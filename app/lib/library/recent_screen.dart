@@ -15,8 +15,8 @@ import '../ui/components.dart';
 import '../ui/format.dart';
 import '../ui/masonry_grid.dart';
 import '../ui/motion.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 import '../ui/theme.dart';
 import '../vault/vault_service.dart';
@@ -64,7 +64,7 @@ final _recentSizesProvider =
 /// Breadcrumb path to the folder [folderId], or `Vault` at the root.
 String vaultLocationFor(
   String? folderId,
-  Map<String, OrbitNode> nodesById,
+  Map<String, CloudFilesNode> nodesById,
   AppLocalizations l10n,
 ) {
   final parts = <String>[];
@@ -117,20 +117,20 @@ Future<NodeAction?> showNodeActionSheet(
       Widget actionTile(
         NodeAction action,
         String label, {
-        OrbitGlyph? glyph,
+        CloudFilesGlyph? glyph,
         IconData? icon,
         bool filled = false,
         Color? color,
       }) {
-        final tint = color ?? OrbitColors.textPrimary;
+        final tint = color ?? CloudFilesColors.textPrimary;
         return ListTile(
           key: ValueKey('node-action-${action.name}'),
           dense: true,
           contentPadding: const EdgeInsets.symmetric(
-            horizontal: OrbitSpacing.two,
+            horizontal: CloudFilesSpacing.two,
           ),
           leading: glyph != null
-              ? OrbitIcon(glyph, size: 22, color: tint, filled: filled)
+              ? CloudFilesIcon(glyph, size: 22, color: tint, filled: filled)
               : Icon(icon, size: 22, color: tint),
           title: Text(
             label,
@@ -151,10 +151,10 @@ Future<NodeAction?> showNodeActionSheet(
           ),
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
-              OrbitSpacing.four,
-              OrbitSpacing.four,
-              OrbitSpacing.four,
-              OrbitSpacing.four,
+              CloudFilesSpacing.four,
+              CloudFilesSpacing.four,
+              CloudFilesSpacing.four,
+              CloudFilesSpacing.four,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -171,7 +171,7 @@ Future<NodeAction?> showNodeActionSheet(
                         size: 48,
                         loadThumbnail: loadThumbnail,
                       ),
-                    const SizedBox(width: OrbitSpacing.three),
+                    const SizedBox(width: CloudFilesSpacing.three),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,7 +190,7 @@ Future<NodeAction?> showNodeActionSheet(
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: OrbitColors.textSecondary,
+                              color: CloudFilesColors.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -200,58 +200,58 @@ Future<NodeAction?> showNodeActionSheet(
                     ),
                   ],
                 ),
-                const SizedBox(height: OrbitSpacing.two),
-                Divider(height: 1, color: OrbitColors.hairline),
+                const SizedBox(height: CloudFilesSpacing.two),
+                Divider(height: 1, color: CloudFilesColors.hairline),
                 if (!folder)
                   actionTile(
                     NodeAction.openWith,
                     l10n.actionOpenWith,
-                    glyph: OrbitGlyph.openInNew,
+                    glyph: CloudFilesGlyph.openInNew,
                   ),
                 if (!folder)
                   actionTile(
                     NodeAction.share,
                     l10n.actionShare,
-                    glyph: OrbitGlyph.share,
+                    glyph: CloudFilesGlyph.share,
                   ),
                 actionTile(
                   NodeAction.rename,
                   l10n.actionRename,
-                  glyph: OrbitGlyph.edit,
+                  glyph: CloudFilesGlyph.edit,
                 ),
                 actionTile(
                   NodeAction.details,
                   l10n.actionDetails,
-                  glyph: OrbitGlyph.details,
+                  glyph: CloudFilesGlyph.details,
                 ),
                 if (!folder)
                   actionTile(
                     NodeAction.saveCopy,
                     l10n.librarySaveCopy,
-                    glyph: OrbitGlyph.download,
+                    glyph: CloudFilesGlyph.download,
                   ),
                 actionTile(
                   NodeAction.favorite,
                   isFavorite ? l10n.favoriteRemoveShort : l10n.actionFavorite,
-                  glyph: OrbitGlyph.heart,
+                  glyph: CloudFilesGlyph.heart,
                   filled: isFavorite,
                 ),
                 actionTile(
                   NodeAction.hide,
                   l10n.actionHide,
-                  glyph: OrbitGlyph.visibilityOff,
+                  glyph: CloudFilesGlyph.visibilityOff,
                 ),
                 actionTile(
                   NodeAction.history,
                   l10n.actionHistory,
-                  glyph: OrbitGlyph.history,
+                  glyph: CloudFilesGlyph.history,
                 ),
-                Divider(height: 1, color: OrbitColors.hairline),
+                Divider(height: 1, color: CloudFilesColors.hairline),
                 actionTile(
                   NodeAction.delete,
                   l10n.actionDelete,
-                  glyph: OrbitGlyph.trash,
-                  color: OrbitColors.danger,
+                  glyph: CloudFilesGlyph.trash,
+                  color: CloudFilesColors.danger,
                 ),
               ],
             ),
@@ -353,7 +353,7 @@ Future<bool> _confirmShare(
       : (count == 1
           ? l10n.shareOutsideTitle
           : l10n.shareCountOutsideTitle(count));
-  return OrbitConfirmDialog.show(
+  return CloudFilesConfirmDialog.show(
     context,
     key: const ValueKey('plaintext-dialog'),
     confirmKey: const ValueKey('plaintext-confirm'),
@@ -379,11 +379,11 @@ Future<bool> _shareRows(
   ];
   final messenger = ScaffoldMessenger.of(context);
   if (files.isEmpty) {
-    OrbitToast.showOn(messenger, l10n.shareFoldersUnsupported);
+    CloudFilesToast.showOn(messenger, l10n.shareFoldersUnsupported);
     return false;
   }
   if (files.length > 50) {
-    OrbitToast.showOn(messenger, l10n.shareLimitExceeded);
+    CloudFilesToast.showOn(messenger, l10n.shareLimitExceeded);
     return false;
   }
   final confirmed = await _confirmShare(
@@ -427,7 +427,7 @@ Future<bool> _shareRows(
           // Best effort cleanup; next share and startup sweep clear leftovers.
         }
       }
-      OrbitToast.showOn(
+      CloudFilesToast.showOn(
         messenger,
         openWith ? l10n.openFileNoApp : l10n.shareUnavailable,
       );
@@ -442,7 +442,7 @@ Future<bool> _shareRows(
         // Best effort cleanup; next share and startup sweep clear leftovers.
       }
     }
-    OrbitToast.showOn(messenger, error.message);
+    CloudFilesToast.showOn(messenger, error.message);
     return false;
   } on VaultServiceException catch (error) {
     for (final file in created) {
@@ -452,7 +452,7 @@ Future<bool> _shareRows(
         // Best effort cleanup; next share and startup sweep clear leftovers.
       }
     }
-    OrbitToast.showOn(messenger, error.message);
+    CloudFilesToast.showOn(messenger, error.message);
     return false;
   } on Object {
     for (final file in created) {
@@ -462,7 +462,7 @@ Future<bool> _shareRows(
         // Best effort cleanup; next share and startup sweep clear leftovers.
       }
     }
-    OrbitToast.showOn(messenger, l10n.sharePrepareFailed);
+    CloudFilesToast.showOn(messenger, l10n.sharePrepareFailed);
     return false;
   } finally {
     onBusy?.call(false);
@@ -507,12 +507,12 @@ Future<void> _renameNode(
   final messenger = ScaffoldMessenger.of(context);
   try {
     await ref.read(vaultServiceProvider).rename(row.id, name);
-    OrbitToast.showOn(messenger, l10n.libraryRenamed);
+    CloudFilesToast.showOn(messenger, l10n.libraryRenamed);
     await onChanged?.call();
   } on VaultServiceException catch (error) {
-    OrbitToast.showOn(messenger, error.message);
+    CloudFilesToast.showOn(messenger, error.message);
   } on Object {
-    OrbitToast.showOn(messenger, l10n.libraryRenameFailed);
+    CloudFilesToast.showOn(messenger, l10n.libraryRenameFailed);
   }
 }
 
@@ -537,25 +537,25 @@ void _showDetails(
           : (extension.isEmpty
               ? l10n.commonFile
               : l10n.detailsFileType(extension));
-      final rows = <(OrbitGlyph, String, String)>[
+      final rows = <(CloudFilesGlyph, String, String)>[
         (
-          folder ? OrbitGlyph.folder : OrbitGlyph.library,
+          folder ? CloudFilesGlyph.folder : CloudFilesGlyph.library,
           l10n.detailsType,
           type,
         ),
         (
-          OrbitGlyph.details,
+          CloudFilesGlyph.details,
           l10n.detailsSize,
           folder || size == null ? '—' : formatBytes(size),
         ),
-        (OrbitGlyph.folder, l10n.detailsLocation, location),
+        (CloudFilesGlyph.folder, l10n.detailsLocation, location),
         (
-          OrbitGlyph.recent,
+          CloudFilesGlyph.recent,
           l10n.detailsModified,
           formatFullDate(row.updatedPhysical, l10n: l10n),
         ),
         (
-          OrbitGlyph.lock,
+          CloudFilesGlyph.lock,
           l10n.detailsStored,
           l10n.detailsEncryptedBeforeStorage,
         ),
@@ -564,10 +564,10 @@ void _showDetails(
         top: false,
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
-            OrbitSpacing.four,
-            OrbitSpacing.four,
-            OrbitSpacing.four,
-            OrbitSpacing.six,
+            CloudFilesSpacing.four,
+            CloudFilesSpacing.four,
+            CloudFilesSpacing.four,
+            CloudFilesSpacing.six,
           ),
           child: Column(
             key: const ValueKey('node-details-sheet'),
@@ -575,7 +575,7 @@ void _showDetails(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l10n.actionDetails, style: theme.textTheme.titleLarge),
-              const SizedBox(height: OrbitSpacing.four),
+              const SizedBox(height: CloudFilesSpacing.four),
               Row(
                 children: [
                   if (folder)
@@ -587,7 +587,7 @@ void _showDetails(
                       size: 48,
                       loadThumbnail: loadThumbnail,
                     ),
-                  const SizedBox(width: OrbitSpacing.three),
+                  const SizedBox(width: CloudFilesSpacing.three),
                   Expanded(
                     child: Text(
                       row.name,
@@ -598,40 +598,40 @@ void _showDetails(
                   ),
                 ],
               ),
-              const SizedBox(height: OrbitSpacing.four),
+              const SizedBox(height: CloudFilesSpacing.four),
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: OrbitSpacing.three,
-                  vertical: OrbitSpacing.one,
+                  horizontal: CloudFilesSpacing.three,
+                  vertical: CloudFilesSpacing.one,
                 ),
                 decoration: BoxDecoration(
-                  color: OrbitColors.surface,
-                  borderRadius: BorderRadius.circular(OrbitRadii.large),
-                  border: Border.all(color: OrbitColors.hairline),
+                  color: CloudFilesColors.surface,
+                  borderRadius: BorderRadius.circular(CloudFilesRadii.large),
+                  border: Border.all(color: CloudFilesColors.hairline),
                 ),
                 child: Column(
                   children: [
                     for (final entry in rows)
                       Padding(
                         padding: const EdgeInsets.symmetric(
-                          vertical: OrbitSpacing.two + 2,
+                          vertical: CloudFilesSpacing.two + 2,
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            OrbitIcon(
+                            CloudFilesIcon(
                               entry.$1,
                               size: 20,
-                              color: OrbitColors.accent,
+                              color: CloudFilesColors.accent,
                             ),
-                            const SizedBox(width: OrbitSpacing.three),
+                            const SizedBox(width: CloudFilesSpacing.three),
                             Text(
                               entry.$2,
                               style: theme.textTheme.bodyMedium?.copyWith(
-                                color: OrbitColors.textSecondary,
+                                color: CloudFilesColors.textSecondary,
                               ),
                             ),
-                            const SizedBox(width: OrbitSpacing.four),
+                            const SizedBox(width: CloudFilesSpacing.four),
                             Expanded(
                               child: Text(
                                 entry.$3,
@@ -668,7 +668,7 @@ Future<void> _saveCopy(
       dialogTitle: l10n.librarySaveCopyDialogTitle,
     );
   } on Object {
-    if (context.mounted) OrbitToast.show(context, l10n.folderPickerFailed);
+    if (context.mounted) CloudFilesToast.show(context, l10n.folderPickerFailed);
     return;
   }
   if (target == null || target.isEmpty || !context.mounted) return;
@@ -684,14 +684,14 @@ Future<void> _saveCopy(
       suffix++;
     }
     await ref.read(vaultServiceProvider).exportNodeToFile(row.id, destination);
-    OrbitToast.showOn(
+    CloudFilesToast.showOn(
       messenger,
       l10n.librarySaved(p.basename(destination.path)),
     );
   } on VaultServiceException catch (error) {
-    OrbitToast.showOn(messenger, error.message);
+    CloudFilesToast.showOn(messenger, error.message);
   } on Object {
-    OrbitToast.showOn(messenger, l10n.librarySaveFailed);
+    CloudFilesToast.showOn(messenger, l10n.librarySaveFailed);
   }
 }
 
@@ -714,10 +714,10 @@ Future<void> _showHistory(
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              OrbitSpacing.four,
-              OrbitSpacing.four,
-              OrbitSpacing.four,
-              OrbitSpacing.four,
+              CloudFilesSpacing.four,
+              CloudFilesSpacing.four,
+              CloudFilesSpacing.four,
+              CloudFilesSpacing.four,
             ),
             child: Column(
               key: const ValueKey('node-history-sheet'),
@@ -726,31 +726,31 @@ Future<void> _showHistory(
               children: [
                 Text(l10n.actionHistory,
                     style: Theme.of(sheetContext).textTheme.titleLarge),
-                const SizedBox(height: OrbitSpacing.one),
+                const SizedBox(height: CloudFilesSpacing.one),
                 Text(
                   row.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(sheetContext).textTheme.bodySmall,
                 ),
-                const SizedBox(height: OrbitSpacing.three),
+                const SizedBox(height: CloudFilesSpacing.three),
                 Flexible(
-                  child: FutureBuilder<List<OrbitOp>>(
+                  child: FutureBuilder<List<CloudFilesOp>>(
                     future: future,
                     builder: (context, snapshot) {
                       if (snapshot.hasError) {
                         return Padding(
-                          padding: const EdgeInsets.all(OrbitSpacing.four),
+                          padding: const EdgeInsets.all(CloudFilesSpacing.four),
                           child: Text(l10n.rewindLoadFailed),
                         );
                       }
                       if (!snapshot.hasData) {
-                        return const Center(child: OrbitLoadingBlock());
+                        return const Center(child: CloudFilesLoadingBlock());
                       }
                       final ops = snapshot.data!;
                       if (ops.isEmpty) {
                         return Padding(
-                          padding: const EdgeInsets.all(OrbitSpacing.four),
+                          padding: const EdgeInsets.all(CloudFilesSpacing.four),
                           child: Text(l10n.rewindEmptyTitle),
                         );
                       }
@@ -763,9 +763,9 @@ Future<void> _showHistory(
                             key: ValueKey('history-op-$index'),
                             dense: true,
                             contentPadding: EdgeInsets.zero,
-                            leading: OrbitIcon(
+                            leading: CloudFilesIcon(
                               _historyIcon(op.kind),
-                              color: OrbitColors.accent,
+                              color: CloudFilesColors.accent,
                             ),
                             title: Text(_historyLabel(op, l10n)),
                             subtitle: Text(
@@ -786,17 +786,17 @@ Future<void> _showHistory(
   );
 }
 
-OrbitGlyph _historyIcon(OpKind kind) => switch (kind) {
-      OpKind.createFolder => OrbitGlyph.folder,
-      OpKind.putVersion => OrbitGlyph.download,
-      OpKind.rename => OrbitGlyph.edit,
-      OpKind.move => OrbitGlyph.folder,
-      OpKind.deleteTombstone => OrbitGlyph.trash,
-      OpKind.restore => OrbitGlyph.restore,
-      OpKind.purge => OrbitGlyph.trash,
+CloudFilesGlyph _historyIcon(OpKind kind) => switch (kind) {
+      OpKind.createFolder => CloudFilesGlyph.folder,
+      OpKind.putVersion => CloudFilesGlyph.download,
+      OpKind.rename => CloudFilesGlyph.edit,
+      OpKind.move => CloudFilesGlyph.folder,
+      OpKind.deleteTombstone => CloudFilesGlyph.trash,
+      OpKind.restore => CloudFilesGlyph.restore,
+      OpKind.purge => CloudFilesGlyph.trash,
     };
 
-String _historyLabel(OrbitOp op, AppLocalizations l10n) => switch (op.kind) {
+String _historyLabel(CloudFilesOp op, AppLocalizations l10n) => switch (op.kind) {
       OpKind.createFolder => l10n.historyOpCreatedFolder,
       OpKind.putVersion => l10n.historyOpImportedFile,
       OpKind.rename => l10n.historyOpRenamedTo(op.name ?? ''),
@@ -815,7 +815,7 @@ Future<bool> deleteNodeRows(
 }) async {
   if (rows.isEmpty) return false;
   final l10n = context.l10n;
-  final confirmed = await OrbitConfirmDialog.show(
+  final confirmed = await CloudFilesConfirmDialog.show(
     context,
     key: const ValueKey('delete-dialog'),
     confirmKey: const ValueKey('delete-confirm'),
@@ -837,7 +837,7 @@ Future<bool> deleteNodeRows(
     } else {
       await service.deleteMany([for (final row in rows) row.id]);
     }
-    OrbitToast.showOn(
+    CloudFilesToast.showOn(
       messenger,
       l10n.movedToTrash,
       actionLabel: l10n.actionUndo,
@@ -846,7 +846,7 @@ Future<bool> deleteNodeRows(
     await onChanged?.call();
     return true;
   } on Object {
-    OrbitToast.showOn(messenger, l10n.libraryDeleteFailed);
+    CloudFilesToast.showOn(messenger, l10n.libraryDeleteFailed);
     return false;
   } finally {
     onBusy?.call(false);
@@ -863,16 +863,16 @@ Future<void> _restoreRows(
   try {
     if (rows.length == 1) {
       await service.restoreNode(rows.single.id);
-      OrbitToast.showOn(messenger, l10n.libraryRestored(rows.single.name));
+      CloudFilesToast.showOn(messenger, l10n.libraryRestored(rows.single.name));
     } else {
       await service.restoreMany([for (final row in rows) row.id]);
-      OrbitToast.showOn(messenger, l10n.restoredCountItems(rows.length));
+      CloudFilesToast.showOn(messenger, l10n.restoredCountItems(rows.length));
     }
     await onChanged?.call();
   } on VaultServiceException catch (error) {
-    OrbitToast.showOn(messenger, error.message);
+    CloudFilesToast.showOn(messenger, error.message);
   } on Object {
-    OrbitToast.showOn(messenger, l10n.libraryRestoreFailed);
+    CloudFilesToast.showOn(messenger, l10n.libraryRestoreFailed);
   }
 }
 
@@ -892,14 +892,14 @@ Future<bool> toggleFavoriteNodeRows(
     for (final row in rows) {
       await store.setFavorite(row.id, !remove);
     }
-    OrbitToast.showOn(
+    CloudFilesToast.showOn(
       messenger,
       remove ? l10n.favoriteRemoved : l10n.favoriteAdded,
     );
     await onChanged?.call();
     return true;
   } on Object {
-    OrbitToast.showOn(messenger, l10n.favoriteUpdateFailed);
+    CloudFilesToast.showOn(messenger, l10n.favoriteUpdateFailed);
     return false;
   }
 }
@@ -918,7 +918,7 @@ Future<bool> hideNodeRows(
     for (final row in rows) {
       await store.hide(row.id);
     }
-    OrbitToast.showOn(
+    CloudFilesToast.showOn(
       messenger,
       rows.length == 1
           ? l10n.hiddenFromLibrary
@@ -927,7 +927,7 @@ Future<bool> hideNodeRows(
     await onChanged?.call();
     return true;
   } on Object {
-    OrbitToast.showOn(messenger, l10n.libraryHideFailed);
+    CloudFilesToast.showOn(messenger, l10n.libraryHideFailed);
     return false;
   }
 }
@@ -1027,7 +1027,7 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
     HapticFeedback.selectionClick();
     final imageIndex = galleryIndex[row.id];
     Navigator.of(context).push(
-      OrbitPageRoute<void>(
+      CloudFilesPageRoute<void>(
         builder: (context) => ViewerScreen(
           nodeId: row.id,
           name: row.name,
@@ -1214,8 +1214,8 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
     final tabsScale =
         MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0).toDouble();
     final tabsHeight =
-        (OrbitFilterTabs.baseHeight * tabsScale).clamp(48.0, 96.0).toDouble();
-    final headerMetrics = OrbitExpandableHeader.metricsFor(
+        (CloudFilesFilterTabs.baseHeight * tabsScale).clamp(48.0, 96.0).toDouble();
+    final headerMetrics = CloudFilesExpandableHeader.metricsFor(
       context,
       forceCollapsed: selecting,
     );
@@ -1236,32 +1236,32 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         bottomNavigationBar: selecting
-            ? OrbitScrollVisibility(
+            ? CloudFilesScrollVisibility(
                 visible: !_isDragging,
                 child: _selectionBar(context),
               )
             : null,
         body: SafeArea(
           top: false,
-          child: OrbitTimelineScroll(
+          child: CloudFilesTimelineScroll(
             controller: _scrollController,
             sections: sections,
             topOffset: headerMetrics.collapsedHeight + tabsHeight,
             labelFor: (date) => '${monthShort(l10n, date.month)} ${date.year}',
-            child: OrbitScrollActivityTracker(
+            child: CloudFilesScrollActivityTracker(
               onDraggingChanged: (dragging) {
                 if (_isDragging != dragging && mounted) {
                   setState(() => _isDragging = dragging);
                 }
               },
-              child: OrbitExpandableHeaderSnap(
+              child: CloudFilesExpandableHeaderSnap(
                 controller: _scrollController,
                 collapseExtent: headerMetrics.collapseExtent,
                 child: LayoutBuilder(
                   builder: (context, constraints) => CustomScrollView(
                     controller: _scrollController,
                     slivers: [
-                      OrbitExpandableHeader(
+                      CloudFilesExpandableHeader(
                         title: selecting
                             ? l10n.selectionCount(_selected.length)
                             : l10n.tabRecent,
@@ -1275,10 +1275,10 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
                                 key: const ValueKey('selection-close'),
                                 tooltip: l10n.actionCloseSelection,
                                 onPressed: _clearSelection,
-                                icon: const OrbitIcon(OrbitGlyph.close),
+                                icon: const CloudFilesIcon(CloudFilesGlyph.close),
                               )
                             : null,
-                        bottom: OrbitFilterTabs(
+                        bottom: CloudFilesFilterTabs(
                           active: FileFilter.all,
                           onSelect: _onTabSelect,
                           height: tabsHeight,
@@ -1295,16 +1295,16 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
                                         ? l10n.actionClearAll
                                         : l10n.actionSelectAll,
                                     style: TextStyle(
-                                      color: OrbitColors.accent,
+                                      color: CloudFilesColors.accent,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: OrbitSpacing.two),
+                                const SizedBox(width: CloudFilesSpacing.two),
                               ]
                             : [
                                 _actionCapsule(showViewToggle: rows.isNotEmpty),
-                                const SizedBox(width: OrbitSpacing.four),
+                                const SizedBox(width: CloudFilesSpacing.four),
                               ],
                       ),
                       ..._body(
@@ -1344,10 +1344,10 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
                 row.state == JobState.failed.index)
             .length;
     return Material(
-      color: OrbitColors.surfaceRaised,
+      color: CloudFilesColors.surfaceRaised,
       clipBehavior: Clip.antiAlias,
       shape: StadiumBorder(
-        side: BorderSide(color: OrbitColors.hairline),
+        side: BorderSide(color: CloudFilesColors.hairline),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1361,15 +1361,15 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
               constraints: const BoxConstraints.tightFor(width: 48, height: 48),
               padding: EdgeInsets.zero,
               onPressed: () => setState(() => _grid = !_grid),
-              icon: OrbitIcon(
-                _grid ? OrbitGlyph.list : OrbitGlyph.library,
+              icon: CloudFilesIcon(
+                _grid ? CloudFilesGlyph.list : CloudFilesGlyph.library,
                 size: 21,
               ),
             ),
             Container(
               width: 1,
               height: 20,
-              color: OrbitColors.hairline,
+              color: CloudFilesColors.hairline,
             ),
           ],
           Semantics(
@@ -1386,10 +1386,10 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
               },
               icon: Badge(
                 isLabelVisible: active > 0,
-                backgroundColor: OrbitColors.accent,
-                textColor: OrbitColors.onAccent,
+                backgroundColor: CloudFilesColors.accent,
+                textColor: CloudFilesColors.onAccent,
                 label: Text('$active'),
-                child: const OrbitIcon(OrbitGlyph.swapVert, size: 21),
+                child: const CloudFilesIcon(CloudFilesGlyph.swapVert, size: 21),
               ),
             ),
           ),
@@ -1406,7 +1406,7 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
         SelectionAction(
           key: const ValueKey('recent-batch-delete'),
           icon: Icons.delete_outline_rounded,
-          glyph: OrbitGlyph.trash,
+          glyph: CloudFilesGlyph.trash,
           label: l10n.actionDelete,
           danger: true,
           onTap: _batchDelete,
@@ -1414,21 +1414,21 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
         SelectionAction(
           key: const ValueKey('recent-batch-share'),
           icon: Icons.ios_share_rounded,
-          glyph: OrbitGlyph.share,
+          glyph: CloudFilesGlyph.share,
           label: l10n.actionShare,
           onTap: _batchShare,
         ),
         SelectionAction(
           key: const ValueKey('recent-batch-favorite'),
           icon: Icons.star_border_rounded,
-          glyph: OrbitGlyph.heart,
+          glyph: CloudFilesGlyph.heart,
           label: l10n.actionFavorite,
           onTap: _batchFavorite,
         ),
         SelectionAction(
           key: const ValueKey('recent-batch-hide'),
           icon: Icons.visibility_off_outlined,
-          glyph: OrbitGlyph.visibilityOff,
+          glyph: CloudFilesGlyph.visibilityOff,
           label: l10n.actionHide,
           onTap: _batchHide,
         ),
@@ -1451,7 +1451,7 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
       return [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.all(OrbitSpacing.six),
+            padding: const EdgeInsets.all(CloudFilesSpacing.six),
             child: Text(
               l10n.recentLoadFailed,
               textAlign: TextAlign.center,
@@ -1465,7 +1465,7 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
       return const [
         SliverFillRemaining(
           hasScrollBody: false,
-          child: Center(child: OrbitLoadingBlock()),
+          child: Center(child: CloudFilesLoadingBlock()),
         ),
       ];
     }
@@ -1473,8 +1473,8 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
       return [
         SliverFillRemaining(
           hasScrollBody: false,
-          child: OrbitEmptyState(
-            glyph: OrbitGlyph.recent,
+          child: CloudFilesEmptyState(
+            glyph: CloudFilesGlyph.recent,
             title: l10n.recentEmptyTitle,
             body: l10n.recentEmptyBody,
             primaryLabel: widget.onBrowseLibrary == null
@@ -1547,7 +1547,7 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
     final aspects = ref.watch(thumbnailAspectProvider);
 
     Widget tileFor(NodeRow row) {
-      return OrbitPhotoTile(
+      return CloudFilesPhotoTile(
         key: ValueKey('recent-file-${row.id}'),
         nodeId: row.id,
         name: row.name,
@@ -1569,8 +1569,8 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
         _header(context, group),
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
-          sliver: OrbitMasonrySliver(
-            layout: OrbitMasonryLayout.compute(
+          sliver: CloudFilesMasonrySliver(
+            layout: CloudFilesMasonryLayout.compute(
               itemCount: group.rows.length,
               columns: columns,
               width: (width - 8).clamp(0.0, double.infinity),
@@ -1602,16 +1602,16 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              OrbitSpacing.four,
+              CloudFilesSpacing.four,
               0,
-              OrbitSpacing.four,
-              OrbitSpacing.two,
+              CloudFilesSpacing.four,
+              CloudFilesSpacing.two,
             ),
-            child: OrbitCard(
+            child: CloudFilesCard(
               child: Column(
                 children: [
                   for (var i = 0; i < group.rows.length; i++) ...[
-                    if (i > 0) const OrbitRowDivider(indent: 68),
+                    if (i > 0) const CloudFilesRowDivider(indent: 68),
                     _row(
                       context,
                       group.rows[i],
@@ -1650,7 +1650,7 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
             nodeId: row.id,
             name: row.name,
             size: 44,
-            borderRadius: OrbitRadii.small,
+            borderRadius: CloudFilesRadii.small,
             loadThumbnail: loadThumbnail,
           );
     if (selecting) {
@@ -1673,7 +1673,7 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
     final meta =
         !folder && size != null ? '${formatBytes(size)} · $time' : time;
     return Ink(
-      color: selected ? OrbitColors.accentSoft : Colors.transparent,
+      color: selected ? CloudFilesColors.accentSoft : Colors.transparent,
       child: InkWell(
         key: ValueKey('recent-file-${row.id}'),
         onTap: () => _onRowTap(row, gallery, galleryIndex, selecting),
@@ -1682,13 +1682,13 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
           constraints: const BoxConstraints(minHeight: 60),
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: OrbitSpacing.three,
-              vertical: OrbitSpacing.two,
+              horizontal: CloudFilesSpacing.three,
+              vertical: CloudFilesSpacing.two,
             ),
             child: Row(
               children: [
                 tile,
-                const SizedBox(width: OrbitSpacing.three),
+                const SizedBox(width: CloudFilesSpacing.three),
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -1718,7 +1718,7 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
                     key: ValueKey('recent-menu-${row.id}'),
                     tooltip: l10n.libraryMoreActionsTooltip(row.name),
                     onPressed: () => _openMenu(row),
-                    icon: const OrbitIcon(OrbitGlyph.more, size: 20),
+                    icon: const CloudFilesIcon(CloudFilesGlyph.more, size: 20),
                   ),
               ],
             ),

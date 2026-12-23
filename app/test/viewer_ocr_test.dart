@@ -354,7 +354,7 @@ void main() {
   testWidgets('OCR sheet fits 200 percent text in dark mode', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2.0;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    addTearDown(() => setOrbitDarkMode(false));
+    addTearDown(() => setCloudFilesDarkMode(false));
     final fake = FakeOcrService(
       text: 'Invoice for electricity and internet services ' * 30,
       suggestedTags: [

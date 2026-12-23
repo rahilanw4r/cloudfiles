@@ -1,0 +1,93 @@
+name: Build and Release APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach the APK to (e.g. v0.1.0)"
+        required: true
+        default: "v0.1.0"
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Flutter 3.50.0
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.0"
+          channel: stable
+          cache: true
+
+      - name: Generate temporary CI keystore if secrets unset
+        working-directory: app/android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > release.jks
+            cat > key.properties <<EOF
+          storePassword=$STORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=$PWD/release.jks
+          EOF
+          else
+            PW=$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-20)
+            keytool -genkeypair -v -keystore release.jks \
+              -keyalg RSA -keysize 2048 -validity 10000 -alias cloudfiles \
+              -storepass "$PW" -keypass "$PW" \
+              -dname "CN=CloudFiles, OU=bootscreen, O=bootscreen, L=NA, ST=NA, C=IN"
+            cat > key.properties <<EOF
+          storePassword=$PW
+          keyPassword=$PW
+          keyAlias=cloudfiles
+          storeFile=$PWD/release.jks
+          EOF
+          fi
+
+      - name: Install dependencies & regenerate localizations
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter gen-l10n
+
+      - name: Build release APK
+        working-directory: app
+        run: |
+          rm -f android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+          flutter build apk --release --no-pub
+
+      - name: Prepare APK and SHA-256 checksum
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          cp app/build/app/outputs/flutter-apk/app-release.apk "CloudFiles-${TAG}.apk"
+          sha256sum "CloudFiles-${TAG}.apk" > "CloudFiles-${TAG}.apk.sha256"
+
+      - name: Upload APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "CloudFiles $TAG" --generate-notes
+          fi
+          gh release upload "$TAG" "CloudFiles-${TAG}.apk" "CloudFiles-${TAG}.apk.sha256" --clobber

@@ -31,7 +31,7 @@ const int maxReadFilePartBytes = 2 * 1024 * 1024;
 const int _maxLocalIdCacheEntries = 2000;
 
 /// Title of the supergroup channel that holds one vault's ciphertext.
-const String orbitVaultChannelTitle = 'CloudFiles Storage';
+const String cloudfilesVaultChannelTitle = 'CloudFiles Storage';
 
 /// Result of sending one document and waiting for its upload to finish.
 class TdlibSentDocument {
@@ -64,7 +64,7 @@ class TdlibGateway implements TelegramGateway, PartDeletionGateway {
     required List<int> metadataKey,
     required Directory tempDirectory,
     required PartBlockInfoFor blockInfoFor,
-    String channelTitle = orbitVaultChannelTitle,
+    String channelTitle = cloudfilesVaultChannelTitle,
     String? vaultChatId,
     PartNonceSource? nonceSource,
     Duration uploadTimeout = const Duration(seconds: 60),
@@ -414,7 +414,7 @@ class TdlibGateway implements TelegramGateway, PartDeletionGateway {
 
   Future<File> _writeTempPart(List<int> bytes) async {
     final file = File(
-      p.join(_tempDirectory.path, 'orbit-part-${_randomHex()}.bin'),
+      p.join(_tempDirectory.path, 'cloudfiles-part-${_randomHex()}.bin'),
     );
     try {
       await _tempDirectory.create(recursive: true);

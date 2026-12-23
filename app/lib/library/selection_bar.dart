@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../ui/motion.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 
 class SelectionAction {
@@ -18,7 +18,7 @@ class SelectionAction {
 
   final Key key;
   final IconData icon;
-  final OrbitGlyph? glyph;
+  final CloudFilesGlyph? glyph;
   final bool filledGlyph;
   final String label;
   final VoidCallback onTap;
@@ -45,10 +45,10 @@ class FileSelectionBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         minimum: const EdgeInsets.fromLTRB(
-          OrbitSpacing.three,
+          CloudFilesSpacing.three,
           0,
-          OrbitSpacing.three,
-          OrbitSpacing.three,
+          CloudFilesSpacing.three,
+          CloudFilesSpacing.three,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -56,17 +56,17 @@ class FileSelectionBar extends StatelessWidget {
             Flexible(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: OrbitColors.toastBackground,
-                  borderRadius: BorderRadius.circular(OrbitRadii.nav),
+                  color: CloudFilesColors.toastBackground,
+                  borderRadius: BorderRadius.circular(CloudFilesRadii.nav),
                   border: Border.all(
                     color: Colors.white.withOpacity(
-                      OrbitColors.isDark ? 0.10 : 0.12,
+                      CloudFilesColors.isDark ? 0.10 : 0.12,
                     ),
                   ),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(
-                        OrbitColors.isDark ? 0.36 : 0.20,
+                        CloudFilesColors.isDark ? 0.36 : 0.20,
                       ),
                       blurRadius: 20,
                       offset: const Offset(0, 8),
@@ -75,13 +75,13 @@ class FileSelectionBar extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: OrbitSpacing.two,
-                    vertical: OrbitSpacing.one + 2,
+                    horizontal: CloudFilesSpacing.two,
+                    vertical: CloudFilesSpacing.one + 2,
                   ),
                   child: Wrap(
                     alignment: WrapAlignment.center,
-                    spacing: OrbitSpacing.one,
-                    runSpacing: OrbitSpacing.one,
+                    spacing: CloudFilesSpacing.one,
+                    runSpacing: CloudFilesSpacing.one,
                     children: [
                       for (final action in actions)
                         _ActionButton(
@@ -133,9 +133,9 @@ class _ActionButtonState extends State<_ActionButton> {
   Widget build(BuildContext context) {
     final action = widget.action;
     final color =
-        action.danger ? OrbitViewerColors.danger : OrbitColors.toastForeground;
+        action.danger ? CloudFilesViewerColors.danger : CloudFilesColors.toastForeground;
     final enabled = widget.enabled && !widget.busy;
-    final radius = BorderRadius.circular(OrbitRadii.medium);
+    final radius = BorderRadius.circular(CloudFilesRadii.medium);
     final labelStyle = Theme.of(context).textTheme.labelSmall?.copyWith(
           color: color,
           fontSize: 12,
@@ -149,8 +149,8 @@ class _ActionButtonState extends State<_ActionButton> {
       excludeSemantics: true,
       child: AnimatedScale(
         scale: _pressed && enabled ? 0.94 : 1.0,
-        duration: OrbitMotion.duration(context, OrbitMotion.fast),
-        curve: OrbitMotion.emphasizedDecelerate,
+        duration: CloudFilesMotion.duration(context, CloudFilesMotion.fast),
+        curve: CloudFilesMotion.emphasizedDecelerate,
         child: Material(
           color: Colors.transparent,
           borderRadius: radius,
@@ -171,8 +171,8 @@ class _ActionButtonState extends State<_ActionButton> {
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: OrbitSpacing.two,
-                  vertical: OrbitSpacing.one,
+                  horizontal: CloudFilesSpacing.two,
+                  vertical: CloudFilesSpacing.one,
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -188,7 +188,7 @@ class _ActionButtonState extends State<_ActionButton> {
                         ),
                       )
                     else if (action.glyph != null)
-                      OrbitIcon(
+                      CloudFilesIcon(
                         action.glyph!,
                         size: 22,
                         color: color,

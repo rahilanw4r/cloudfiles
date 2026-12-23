@@ -10,7 +10,7 @@ HybridClock _clock(int millis, int counter, [String device = 'dev-a']) {
   );
 }
 
-OrbitOp _op(
+CloudFilesOp _op(
   String id,
   HybridClock clock,
   OpKind kind, {
@@ -19,7 +19,7 @@ OrbitOp _op(
   String? parentId,
   String? versionId,
 }) {
-  return OrbitOp(
+  return CloudFilesOp(
     id: id,
     clock: clock,
     deviceId: clock.deviceId,
@@ -176,7 +176,7 @@ void main() {
       () {
     final reducer = OpReducer();
     reducer.seed([
-      OrbitNode(
+      CloudFilesNode(
         id: 'x',
         parentId: 'y',
         name: 'X',
@@ -184,7 +184,7 @@ void main() {
         createdClock: _clock(1000, 1),
         updatedClock: _clock(1000, 1),
       ),
-      OrbitNode(
+      CloudFilesNode(
         id: 'y',
         parentId: 'x',
         name: 'Y',
@@ -192,7 +192,7 @@ void main() {
         createdClock: _clock(1000, 1),
         updatedClock: _clock(1000, 1),
       ),
-      OrbitNode(
+      CloudFilesNode(
         id: 'z',
         parentId: null,
         name: 'Z',

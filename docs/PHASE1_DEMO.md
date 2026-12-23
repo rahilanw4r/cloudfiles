@@ -3,7 +3,7 @@
 What works today, proven on an Android emulator with a debug APK.
 
 1. Install the debug APK on an Android device or emulator.
-2. Launch Orbit. Onboarding shows a fresh 24 word recovery phrase with a copy control.
+2. Launch CloudFiles. Onboarding shows a fresh 24 word recovery phrase with a copy control.
 3. Continue, enter the three requested words, create the vault. The master key is stored in the platform keystore wrapper.
 4. The Library opens on an empty folder.
 5. Close and relaunch. Onboarding is skipped because the key is stored.
@@ -33,7 +33,7 @@ cd app
 flutter test --concurrency=1
 flutter build apk --debug
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
-adb shell am start -n com.sachind6.orbit/.MainActivity
+adb shell am start -n com.bootscreen.cloudfiles/.MainActivity
 ```
 
 ## Known limitations

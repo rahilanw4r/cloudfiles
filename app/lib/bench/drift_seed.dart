@@ -47,7 +47,7 @@ class DriftSeedResult {
 /// inserts. FTS triggers fire per row, as they do for app writes. Nodes are
 /// generated lazily in chunks, so seeding 1M rows does not retain the tree.
 Future<DriftSeedResult> seedDriftDatabase(
-  OrbitDatabase db, {
+  CloudFilesDatabase db, {
   required int nodeCount,
   required int fanOut,
   int seed = 42,
@@ -101,7 +101,7 @@ Future<DriftSeedResult> seedDriftDatabase(
   );
 }
 
-NodesCompanion _nodeCompanion(OrbitNode node) => NodesCompanion.insert(
+NodesCompanion _nodeCompanion(CloudFilesNode node) => NodesCompanion.insert(
       id: node.id,
       parentId: Value(node.parentId),
       name: node.name,
@@ -115,7 +115,7 @@ NodesCompanion _nodeCompanion(OrbitNode node) => NodesCompanion.insert(
       ext: Value(indexedExtensionFor(node.name, node.kind.index)),
     );
 
-Iterable<OrbitNode> _benchTree({
+Iterable<CloudFilesNode> _benchTree({
   required int nodeCount,
   required int fanOut,
   required int seed,
@@ -137,7 +137,7 @@ class _TreeBuilder {
   final XorShift32 _random;
   int _ordinal = 0;
 
-  OrbitNode make({
+  CloudFilesNode make({
     required String id,
     required String? parentId,
     required String name,
@@ -149,7 +149,7 @@ class _TreeBuilder {
       deviceId: 'bench-drift',
     );
     _ordinal++;
-    return OrbitNode(
+    return CloudFilesNode(
       id: id,
       parentId: parentId,
       name: name,
@@ -162,7 +162,7 @@ class _TreeBuilder {
   String word() =>
       syntheticNameWords[_random.nextInt(syntheticNameWords.length)];
 
-  Iterable<OrbitNode> chain() sync* {
+  Iterable<CloudFilesNode> chain() sync* {
     yield make(
       id: benchRootId,
       parentId: null,
@@ -189,7 +189,7 @@ class _TreeBuilder {
     );
   }
 
-  Iterable<OrbitNode> wideChildren(int count, List<String> samples) sync* {
+  Iterable<CloudFilesNode> wideChildren(int count, List<String> samples) sync* {
     if (count == 0) {
       samples.addAll(const ['root', 'deep-1', 'wide-folder']);
       return;
@@ -212,7 +212,7 @@ class _TreeBuilder {
     }
   }
 
-  Iterable<OrbitNode> remainder({
+  Iterable<CloudFilesNode> remainder({
     required int count,
     required int fanOut,
   }) sync* {

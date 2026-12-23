@@ -10,15 +10,15 @@ import 'package:cloudfiles/db/database.dart';
 //   flutter test integration_test/phone_benchmark_test.dart -d <device-id>
 // Smoke run with fewer nodes:
 //   flutter test integration_test/phone_benchmark_test.dart -d <device-id> \
-//     --dart-define=ORBIT_BENCH_NODES=100000
-// Label emulator runs with --dart-define=ORBIT_BENCH_SURFACE=emulator_...;
+//     --dart-define=CLOUDFILES_BENCH_NODES=100000
+// Label emulator runs with --dart-define=CLOUDFILES_BENCH_SURFACE=emulator_...;
 // never report emulator numbers as phone numbers.
 const int _nodeCount = int.fromEnvironment(
-  'ORBIT_BENCH_NODES',
+  'CLOUDFILES_BENCH_NODES',
   defaultValue: 1000000,
 );
 const String _surface = String.fromEnvironment(
-  'ORBIT_BENCH_SURFACE',
+  'CLOUDFILES_BENCH_SURFACE',
   defaultValue: 'android_device',
 );
 const int _fullGateNodes = 1000000;
@@ -59,16 +59,16 @@ void main() {
     'phone benchmark gate at $_nodeCount nodes',
     (tester) async {
       if (_nodeCount < 4) {
-        fail('ORBIT_BENCH_NODES must be at least 4, got $_nodeCount');
+        fail('CLOUDFILES_BENCH_NODES must be at least 4, got $_nodeCount');
       }
       final directory = await Directory.systemTemp.createTemp(
-        'orbit-phone-bench-',
+        'cloudfiles-phone-bench-',
       );
-      final file = File('${directory.path}/orbit_phone_bench.sqlite');
+      final file = File('${directory.path}/cloudfiles_phone_bench.sqlite');
       final keyHex = databaseKeyFor(List<int>.generate(32, (i) => 200 - i));
-      OrbitDatabase? openDb;
+      CloudFilesDatabase? openDb;
       try {
-        final db = OrbitDatabase.at(file, databaseKeyHex: keyHex);
+        final db = CloudFilesDatabase.at(file, databaseKeyHex: keyHex);
         openDb = db;
         final seed = await seedDriftDatabase(
           db,

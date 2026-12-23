@@ -6,28 +6,28 @@ import 'package:path/path.dart' as p;
 
 void main() {
   test('startup sweep removes cloudfiles-tmp contents and stale bundle temps', () {
-    final support = Directory.systemTemp.createTempSync('orbit-cleanup-');
+    final support = Directory.systemTemp.createTempSync('cloudfiles-cleanup-');
     addTearDown(() {
       if (support.existsSync()) support.deleteSync(recursive: true);
     });
-    final orbitTmp = Directory(p.join(support.path, 'cloudfiles-tmp'))
+    final cloudfilesTmp = Directory(p.join(support.path, 'cloudfiles-tmp'))
       ..createSync(recursive: true);
-    final nested = File(p.join(orbitTmp.path, 'nested', 'stale.pdf'))
+    final nested = File(p.join(cloudfilesTmp.path, 'nested', 'stale.pdf'))
       ..createSync(recursive: true)
       ..writeAsStringSync('pdf');
-    final loose = File(p.join(orbitTmp.path, 'loose.tmp'))
+    final loose = File(p.join(cloudfilesTmp.path, 'loose.tmp'))
       ..writeAsStringSync('tmp');
-    final vault = Directory(p.join(support.path, 'orbit', 'vault-1'))
+    final vault = Directory(p.join(support.path, 'cloudfiles', 'vault-1'))
       ..createSync(recursive: true);
     final bundle = File(p.join(vault.path, 'bundle-abc.tmp'))
       ..writeAsStringSync('plaintext');
     final keepVaultFile = File(p.join(vault.path, 'keep.txt'))
       ..writeAsStringSync('keep');
-    final otherVault = Directory(p.join(support.path, 'orbit', 'vault-2'))
+    final otherVault = Directory(p.join(support.path, 'cloudfiles', 'vault-2'))
       ..createSync(recursive: true);
     final otherBundle = File(p.join(otherVault.path, 'bundle-def.tmp'))
       ..writeAsStringSync('plaintext');
-    final tdlib = Directory(p.join(support.path, 'orbit', 'telegram-tdlib'))
+    final tdlib = Directory(p.join(support.path, 'cloudfiles', 'telegram-tdlib'))
       ..createSync(recursive: true);
     final tdlibBundle = File(p.join(tdlib.path, 'bundle-tdlib.tmp'))
       ..writeAsStringSync('tdlib');
@@ -36,8 +36,8 @@ void main() {
 
     expect(nested.existsSync(), isFalse);
     expect(loose.existsSync(), isFalse);
-    expect(Directory(p.join(orbitTmp.path, 'nested')).existsSync(), isFalse);
-    expect(orbitTmp.existsSync(), isTrue);
+    expect(Directory(p.join(cloudfilesTmp.path, 'nested')).existsSync(), isFalse);
+    expect(cloudfilesTmp.existsSync(), isTrue);
     expect(bundle.existsSync(), isFalse);
     expect(keepVaultFile.existsSync(), isTrue);
     expect(otherBundle.existsSync(), isFalse);
@@ -45,11 +45,11 @@ void main() {
   });
 
   test('startup sweep removes legacy top-level pdf previews', () {
-    final support = Directory.systemTemp.createTempSync('orbit-cleanup-pdf-');
+    final support = Directory.systemTemp.createTempSync('cloudfiles-cleanup-pdf-');
     addTearDown(() {
       if (support.existsSync()) support.deleteSync(recursive: true);
     });
-    final legacy = Directory.systemTemp.createTempSync('orbit-legacy-tmp-');
+    final legacy = Directory.systemTemp.createTempSync('cloudfiles-legacy-tmp-');
     addTearDown(() {
       if (legacy.existsSync()) legacy.deleteSync(recursive: true);
     });
@@ -68,19 +68,19 @@ void main() {
     expect(nestedPdf.existsSync(), isTrue);
   });
 
-  test('startup sweep removes orbit-ocr and orbit-pdf directories', () {
-    final support = Directory.systemTemp.createTempSync('orbit-cleanup-ocr-');
+  test('startup sweep removes cloudfiles-ocr and cloudfiles-pdf directories', () {
+    final support = Directory.systemTemp.createTempSync('cloudfiles-cleanup-ocr-');
     addTearDown(() {
       if (support.existsSync()) support.deleteSync(recursive: true);
     });
-    final legacy = Directory.systemTemp.createTempSync('orbit-legacy-ocr-');
+    final legacy = Directory.systemTemp.createTempSync('cloudfiles-legacy-ocr-');
     addTearDown(() {
       if (legacy.existsSync()) legacy.deleteSync(recursive: true);
     });
-    final ocrFile = File(p.join(legacy.path, 'orbit-ocr', 'page.png'))
+    final ocrFile = File(p.join(legacy.path, 'cloudfiles-ocr', 'page.png'))
       ..createSync(recursive: true)
       ..writeAsStringSync('png');
-    final pdfFile = File(p.join(legacy.path, 'orbit-pdf', 'doc-no-ext'))
+    final pdfFile = File(p.join(legacy.path, 'cloudfiles-pdf', 'doc-no-ext'))
       ..createSync(recursive: true)
       ..writeAsStringSync('pdf');
     final keep = File(p.join(legacy.path, 'keep.txt'))
@@ -94,7 +94,7 @@ void main() {
   });
 
   test('startup sweep tolerates a missing support tree', () {
-    final support = Directory.systemTemp.createTempSync('orbit-cleanup-none-');
+    final support = Directory.systemTemp.createTempSync('cloudfiles-cleanup-none-');
     addTearDown(() {
       if (support.existsSync()) support.deleteSync(recursive: true);
     });

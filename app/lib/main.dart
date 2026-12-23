@@ -34,13 +34,13 @@ import 'telegram_gateway/tdlib_transport.dart';
 import 'transfers/foreground_service.dart';
 import 'transfers/transfer_queue.dart';
 import 'ui/components.dart';
-import 'ui/orbit_feedback.dart';
+import 'ui/cloudfiles_feedback.dart';
 import 'updates/update_controller.dart';
 import 'ui/theme.dart';
 import 'ui/tokens.dart';
 import 'ui/locale_store.dart';
 import 'ui/theme_store.dart';
-import 'sharing/orbit_picker.dart';
+import 'sharing/cloudfiles_picker.dart';
 import 'sharing/share_inbox.dart';
 import 'vault/metadata_sync.dart';
 import 'vault/resilient_channel.dart';
@@ -53,7 +53,7 @@ final secretStoreProvider = Provider<SecretStore>(
   (ref) => SecureStorageSecretStore(),
 );
 
-final databaseProvider = Provider<OrbitDatabase>(
+final databaseProvider = Provider<CloudFilesDatabase>(
   (ref) => throw StateError('databaseProvider must be overridden'),
 );
 
@@ -77,7 +77,7 @@ final dynamicColorEnabledProvider = StreamProvider<bool>(
 
 final platformDynamicSeedProvider = FutureProvider<Color?>(
   (ref) => Platform.isAndroid
-      ? OrbitDynamicColorBridge.getSeedColor()
+      ? CloudFilesDynamicColorBridge.getSeedColor()
       : Future<Color?>.value(null),
 );
 
@@ -334,11 +334,11 @@ final transferQueueProvider = Provider<TransferQueue>((ref) {
   }
   final support = ref.watch(appDirectoryProvider);
   final stagingRoot = Directory(
-    p.join(support.path, 'orbit', session.vaultId, 'staging'),
+    p.join(support.path, 'cloudfiles', session.vaultId, 'staging'),
   );
   final gate = PlatformBackupGate(ref.watch(backupRulesStoreProvider));
   unawaited(gate.start());
-  final picker = ref.watch(orbitPickerProvider);
+  final picker = ref.watch(cloudfilesPickerProvider);
   final queue = TransferQueue(
     db: ref.watch(databaseProvider),
     vault: ref.watch(vaultServiceProvider),
@@ -370,7 +370,7 @@ final selectedTabProvider = StateProvider<int>((ref) => 0);
 
 final transfersOpenProvider = StateProvider<bool>((ref) => false);
 
-final orbitPickerProvider = Provider<OrbitPicker>((ref) => OrbitPicker());
+final cloudfilesPickerProvider = Provider<CloudFilesPicker>((ref) => CloudFilesPicker());
 
 final shareInboxProvider = Provider<ShareInbox>((ref) {
   final inbox = ShareInbox();
@@ -406,10 +406,10 @@ Future<void> _enqueueSharedFile(
     } on FileSystemException {
       // The native cache sweep removes a leftover share copy later.
     }
-    OrbitToast.showOn(messenger, l10n.shareAddFailed);
+    CloudFilesToast.showOn(messenger, l10n.shareAddFailed);
     return;
   }
-  OrbitToast.showOn(
+  CloudFilesToast.showOn(
     messenger,
     l10n.addedToTransfers,
     actionLabel: l10n.actionView,
@@ -454,7 +454,7 @@ Future<void> revealFolder(WidgetRef ref, String folderId) async {
   final crumbs = <FolderCrumb>[];
   String? id = folderId;
   while (id != null && seen.add(id)) {
-    final node = await db.orbitNodeById(id);
+    final node = await db.cloudfilesNodeById(id);
     if (node == null) break;
     crumbs.insert(0, FolderCrumb(id: node.id, name: node.name));
     id = node.parentId;
@@ -466,7 +466,7 @@ Future<void> revealFolder(WidgetRef ref, String folderId) async {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(
-    OrbitRoot(
+    CloudFilesRoot(
       secretStore: SecureStorageSecretStore(),
       supportDirectoryLoader: getApplicationSupportDirectory,
       telegramCredentialStore: TelegramCredentialStore(),
@@ -477,8 +477,8 @@ Future<void> main() async {
 /// Shows the branded loading screen on the very first frame, then resolves
 /// the support directory and key while the UI is already on screen. This
 /// removes the blank window that awaited platform channels before runApp.
-class OrbitRoot extends StatefulWidget {
-  const OrbitRoot({
+class CloudFilesRoot extends StatefulWidget {
+  const CloudFilesRoot({
     super.key,
     required this.secretStore,
     required this.supportDirectoryLoader,
@@ -490,10 +490,10 @@ class OrbitRoot extends StatefulWidget {
   final TelegramCredentialStore? telegramCredentialStore;
 
   @override
-  State<OrbitRoot> createState() => _OrbitRootState();
+  State<CloudFilesRoot> createState() => _CloudFilesRootState();
 }
 
-class _OrbitRootState extends State<OrbitRoot> {
+class _CloudFilesRootState extends State<CloudFilesRoot> {
   Directory? _supportDirectory;
   Object? _error;
 
@@ -534,10 +534,10 @@ class _OrbitRootState extends State<OrbitRoot> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       localeResolutionCallback: resolveAppLocale,
-      theme: orbitTheme(dark: dark),
+      theme: cloudfilesTheme(dark: dark),
       themeMode: ThemeMode.light,
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: orbitOverlayStyle(dark: dark),
+        value: cloudfilesOverlayStyle(dark: dark),
         child: child ?? const SizedBox.shrink(),
       ),
       home: _error == null
@@ -593,14 +593,14 @@ class _SupportFailureScreen extends StatelessWidget {
   }
 }
 
-class OrbitApp extends ConsumerStatefulWidget {
-  const OrbitApp({super.key});
+class CloudFilesApp extends ConsumerStatefulWidget {
+  const CloudFilesApp({super.key});
 
   @override
-  ConsumerState<OrbitApp> createState() => _OrbitAppState();
+  ConsumerState<CloudFilesApp> createState() => _CloudFilesAppState();
 }
 
-class _OrbitAppState extends ConsumerState<OrbitApp>
+class _CloudFilesAppState extends ConsumerState<CloudFilesApp>
     with WidgetsBindingObserver {
   DateTime? _lastCameraScan;
   final List<SharedFile> _pendingShares = [];
@@ -721,8 +721,8 @@ class _OrbitAppState extends ConsumerState<OrbitApp>
         ref.watch(dynamicColorEnabledProvider).valueOrNull ?? true;
     final seed = ref.watch(platformDynamicSeedProvider).valueOrNull;
     final dynamicSeed = dynamicEnabled ? seed : null;
-    final theme = orbitTheme(dark: dark, dynamicSeed: dynamicSeed);
-    final overlayStyle = orbitOverlayStyle(dark: dark);
+    final theme = cloudfilesTheme(dark: dark, dynamicSeed: dynamicSeed);
+    final overlayStyle = cloudfilesOverlayStyle(dark: dark);
     return MaterialApp(
       scaffoldMessengerKey: _shareScaffoldMessengerKey,
       title: 'CloudFiles',
@@ -987,7 +987,7 @@ Future<TelegramGatewayBundle> buildTelegramEnvironment({
     metadataKey: session.metadataKey,
     tempDirectory: tempDirectory,
     blockInfoFor: _telegramBlockInfoFor,
-    channelTitle: orbitParityChannelTitle,
+    channelTitle: cloudfilesParityChannelTitle,
   );
   return TelegramGatewayBundle(
     gateway: gateway,
@@ -1232,14 +1232,14 @@ class _BootstrapState extends State<Bootstrap> {
   }
 
   Future<void> _startOver() async {
-    final orbitRoot = p.normalize(
-      p.join(widget.supportDirectory.absolute.path, 'orbit'),
+    final cloudfilesRoot = p.normalize(
+      p.join(widget.supportDirectory.absolute.path, 'cloudfiles'),
     );
     final session = _session;
     String? vaultPath;
     if (session != null) {
-      vaultPath = p.normalize(p.join(orbitRoot, session.vaultId));
-      if (p.equals(vaultPath, orbitRoot) || !p.isWithin(orbitRoot, vaultPath)) {
+      vaultPath = p.normalize(p.join(cloudfilesRoot, session.vaultId));
+      if (p.equals(vaultPath, cloudfilesRoot) || !p.isWithin(cloudfilesRoot, vaultPath)) {
         _setState(
           const BootstrapFailure('The local vault folder could not be found.'),
         );
@@ -1258,8 +1258,8 @@ class _BootstrapState extends State<Bootstrap> {
       }
       // TDLib state is shared across vaults, so reset removes it even when
       // there is no known vault folder.
-      _deletePathIfPresent(p.join(orbitRoot, 'telegram-tdlib'));
-      _deletePathIfPresent(p.join(orbitRoot, 'telegram-tmp'));
+      _deletePathIfPresent(p.join(cloudfilesRoot, 'telegram-tdlib'));
+      _deletePathIfPresent(p.join(cloudfilesRoot, 'telegram-tmp'));
       sweepStalePlaintextTemp(widget.supportDirectory);
       await widget.secretStore.deleteMasterKey();
       final telegramStore = widget.telegramCredentialStore;
@@ -1313,7 +1313,7 @@ class _BootstrapState extends State<Bootstrap> {
           metadataGatewayProvider.overrideWithValue(environment.metadata),
           appDirectoryProvider.overrideWithValue(widget.supportDirectory),
         ],
-        child: const OrbitApp(),
+        child: const CloudFilesApp(),
       );
     }
     final bootstrapDark =
@@ -1326,10 +1326,10 @@ class _BootstrapState extends State<Bootstrap> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       localeResolutionCallback: resolveAppLocale,
-      theme: orbitTheme(dark: bootstrapDark),
+      theme: cloudfilesTheme(dark: bootstrapDark),
       themeMode: ThemeMode.light,
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: orbitOverlayStyle(dark: bootstrapDark),
+        value: cloudfilesOverlayStyle(dark: bootstrapDark),
         child: child ?? const SizedBox.shrink(),
       ),
       home: switch (state) {
@@ -1372,7 +1372,7 @@ class _BootstrapLoadingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final dark = OrbitColors.isDark;
+    final dark = CloudFilesColors.isDark;
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
@@ -1406,7 +1406,7 @@ class _BootstrapLoadingScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(28),
                     boxShadow: [
                       BoxShadow(
-                        color: OrbitColors.accent
+                        color: CloudFilesColors.accent
                             .withOpacity(dark ? 0.28 : 0.22),
                         blurRadius: 32,
                         offset: const Offset(0, 12),
@@ -1423,7 +1423,7 @@ class _BootstrapLoadingScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: OrbitSpacing.six),
+                const SizedBox(height: CloudFilesSpacing.six),
                 Text(
                   'CloudFiles',
                   style: theme.textTheme.displaySmall?.copyWith(
@@ -1432,37 +1432,37 @@ class _BootstrapLoadingScreen extends StatelessWidget {
                     letterSpacing: -1.1,
                   ),
                 ),
-                const SizedBox(height: OrbitSpacing.two),
+                const SizedBox(height: CloudFilesSpacing.two),
                 Text(
                   'Encrypted personal cloud',
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: OrbitColors.textSecondary,
+                    color: CloudFilesColors.textSecondary,
                     letterSpacing: 0.1,
                   ),
                 ),
-                const SizedBox(height: OrbitSpacing.six),
+                const SizedBox(height: CloudFilesSpacing.six),
                 SizedBox(
                   width: 24,
                   height: 24,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.5,
-                    color: OrbitColors.accent,
+                    color: CloudFilesColors.accent,
                   ),
                 ),
-                const SizedBox(height: OrbitSpacing.three),
+                const SizedBox(height: CloudFilesSpacing.three),
                 Text(
                   l10n.bootstrapUnlocking,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: OrbitColors.textSecondary,
+                    color: CloudFilesColors.textSecondary,
                   ),
                 ),
                 const Spacer(),
                 Padding(
-                  padding: const EdgeInsets.only(bottom: OrbitSpacing.six),
+                  padding: const EdgeInsets.only(bottom: CloudFilesSpacing.six),
                   child: Text(
                     'by bootscreen',
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: OrbitColors.textSecondary.withOpacity(0.75),
+                      color: CloudFilesColors.textSecondary.withOpacity(0.75),
                       letterSpacing: 1.2,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1514,7 +1514,7 @@ class _BootstrapFailureScreen extends StatelessWidget {
     BuildContext context,
     AppLocalizations l10n,
   ) async {
-    final confirmed = await OrbitConfirmDialog.show(
+    final confirmed = await CloudFilesConfirmDialog.show(
       context,
       confirmKey: const ValueKey('confirm-start-over'),
       title: l10n.startOverTitle,

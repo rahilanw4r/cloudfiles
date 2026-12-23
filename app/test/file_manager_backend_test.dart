@@ -35,7 +35,7 @@ class _Harness {
   final Directory root;
   final Directory appDirectory;
   final Directory dataDirectory;
-  final OrbitDatabase db;
+  final CloudFilesDatabase db;
   final LocalGateway gateway;
   final LocalMetadataGateway metadataGateway;
   final VaultSession session;
@@ -44,7 +44,7 @@ class _Harness {
 }
 
 Future<_Harness> _harness() async {
-  final root = Directory.systemTemp.createTempSync('orbit-fm-');
+  final root = Directory.systemTemp.createTempSync('cloudfiles-fm-');
   addTearDown(() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
@@ -52,7 +52,7 @@ Future<_Harness> _harness() async {
   final dataDirectory = Directory(p.join(root.path, 'data'))..createSync();
   final gateway = await LocalGateway.open(dataDirectory);
   final metadataGateway = LocalMetadataGateway(dataDirectory);
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   final session = VaultSession.fromMasterKey(
     Uint8List.fromList(List<int>.generate(32, (index) => index + 1)),
@@ -99,17 +99,17 @@ void main() {
   ensureHostSqlCipherForTests();
 
   test('schema v5 migrates to v6 and preserves existing rows', () async {
-    final dir = await Directory.systemTemp.createTemp('orbit-v5-mig-');
+    final dir = await Directory.systemTemp.createTemp('cloudfiles-v5-mig-');
     addTearDown(() => dir.delete(recursive: true));
-    final file = File('${dir.path}/orbit.sqlite');
+    final file = File('${dir.path}/cloudfiles.sqlite');
     const clock = HybridClock(
       physicalMillis: 1700000000000,
       counter: 1,
       deviceId: 'mig-test',
     );
-    final created = OrbitDatabase(NativeDatabase(file));
+    final created = CloudFilesDatabase(NativeDatabase(file));
     await created.saveNode(
-      OrbitNode(
+      CloudFilesNode(
         id: 'node-1',
         parentId: null,
         name: 'kept.txt',
@@ -128,7 +128,7 @@ void main() {
     raw.execute('PRAGMA user_version = 5');
     raw.dispose();
 
-    final migrated = OrbitDatabase(NativeDatabase(file));
+    final migrated = CloudFilesDatabase(NativeDatabase(file));
     addTearDown(migrated.close);
     expect(migrated.schemaVersion, 6);
     expect((await migrated.childrenOf(null)).single.name, 'kept.txt');
@@ -166,7 +166,7 @@ void main() {
 
   test('favorites, hidden, recent search, playback, and tag DAO round trip',
       () async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
 
     expect(await db.isFavorite('a'), isFalse);
@@ -246,14 +246,14 @@ void main() {
 
   test('watchFavoriteNodes joins live nodes and watchNodesByIds scopes ids',
       () async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     const clock = HybridClock(
       physicalMillis: 1700000000000,
       counter: 1,
       deviceId: 'fav-test',
     );
-    OrbitNode node(String id, String name, {bool deleted = false}) => OrbitNode(
+    CloudFilesNode node(String id, String name, {bool deleted = false}) => CloudFilesNode(
           id: id,
           parentId: null,
           name: name,
@@ -284,7 +284,7 @@ void main() {
   });
 
   test('store wrappers survive watch and restart semantics', () async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final favorites = FavoritesStore(db);
     final hidden = HiddenStore(db);
@@ -432,7 +432,7 @@ void main() {
       throwsA(isA<VaultServiceException>()),
     );
 
-    final restoredDb = OrbitDatabase.memory();
+    final restoredDb = CloudFilesDatabase.memory();
     addTearDown(restoredDb.close);
     await VaultService.restore(
       restoredDb,

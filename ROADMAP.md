@@ -1,33 +1,26 @@
 # CloudFiles Roadmap
 
-## Phase 1 — Foundation & Independent Identity (Current)
+## v0.1.0 — Initial Release (Current)
 
-- [x] Thorough audit of the Orbit v0.31.1 reference architecture, crypto, TDLib gateway, SQLCipher schema, viewers, and UI.
-- [x] Independent package identity (`com.bootscreen.cloudfiles`, `cloudfiles` Dart package, `cloudfiles/*` method channels, `cloudfiles-tmp`).
-- [x] Custom CloudFiles app icon generated for all Android mipmap and adaptive foreground densities plus in-app logo.
-- [x] Fresh CloudFiles calm teal-cyan Material 3-inspired light and dark color palette (`#0B6B7A` / `#6AD1E0`).
-- [x] Privacy hardening: removed silent startup update checks to GitHub; manual checks only pointing to `rahilanw4r/cloudfiles`.
-- [x] Renamed default Telegram channels (`CloudFiles Storage`, `CloudFiles Parity`) and build-time credential defines (`CLOUDFILES_TELEGRAM_API_*`).
-- [x] MIT license preservation, `ATTRIBUTION.md`, `README.md`, and `SECURITY.md`.
+- [x] Independent Android package identity (`com.bootscreen.cloudfiles`), Dart package (`cloudfiles`), method channels (`cloudfiles/*`), and temp storage (`cloudfiles-tmp`).
+- [x] Custom CloudFiles squircle app icon across all Android mipmap and adaptive foreground densities plus in-app logo.
+- [x] Light & dark gradient splash screens with CloudFiles logo and `by bootscreen` footer.
+- [x] Calm cloud-teal Material 3-inspired light (`#0B6B7A` on `#F5F8FA`) and dark (`#6AD1E0` on `#0B0F14`) palettes clearing WCAG AA contrast.
+- [x] Privacy hardening: zero analytics, zero ads, zero silent startup update checks (manual-only in Settings).
+- [x] Full device-side XChaCha20-Poly1305 encryption, BIP-39 24-word recovery phrase, SQLCipher index, TDLib Telegram backend, Media3 video/audio streaming, `pdfrx 3.8.2` PDF reader, Office/ZIP previews, and ML Kit OCR.
+- [x] Flutter 3.50.0, AGP 9.1.1, Gradle 9.3.1 signed release APK build pipeline.
 
-## Phase 2 — Google Files-Inspired UX Refinement
+## v0.2.0 — UX & File Management Polish
 
-- [ ] Redesign home screen layout with a cleaner "Browse / Recent / Settings" flow and quick-access category grid inspired by modern Android file managers (without copying third-party branding).
-- [ ] Add dedicated **Local Storage & Cache Manager** screen showing encrypted cache size, offline pinned files, temp file sweep, and cache budget slider.
-- [ ] Add an opt-in **Background Auto-Check for Updates** toggle in Settings (default off).
-- [ ] Improve onboarding copy to clearly explain Telegram's practical file-size limits, FloodWait behavior, and recovery phrase best practices.
-- [ ] Add live Telegram upload/download speed and ETA indicators inside the Transfers overlay.
+- [ ] Redesign home screen layout with a streamlined Browse / Recent / Settings flow and quick-access category grid.
+- [ ] Add dedicated **Local Storage & Cache Manager** screen showing encrypted cache size, offline pinned files, temp file sweep, and cache budget controls.
+- [ ] Add an opt-in **Auto-Check for Updates** toggle in Settings (default off).
+- [ ] Add live Telegram upload/download speed and ETA indicators inside Transfers.
 
-## Phase 3 — Reliability & Real-Device Verification
+## v0.3.0 — Real-Device Verification & Hardening
 
 - [ ] Verify multi-GB chunked upload and resume after process kill on physical arm64 Android hardware.
 - [ ] Verify `FLOOD_WAIT` backoff and recovery under real Telegram rate limits.
 - [ ] Verify second-device restore via 24-word recovery phrase end-to-end.
 - [ ] Verify `CloudFiles Parity` channel provisioning, repair, and purge against a live Telegram account.
-- [ ] Verify Media3 PiP, background playback notifications, biometric App Lock, and `FLAG_SECURE` on physical Android 13–15 devices.
-
-## Phase 4 — Security & Quality Hardening
-
-- [ ] Expand automated unit/widget tests for CloudFiles theme contrast, package/channel symmetry, and zero-startup-network guarantees.
-- [ ] Run the 1M-node benchmark suite on physical arm64 hardware.
-- [ ] Prepare for an independent third-party cryptographic and security review.
+- [ ] Verify Media3 PiP, background playback notifications, biometric App Lock, and `FLAG_SECURE` on Android 13–15 devices.

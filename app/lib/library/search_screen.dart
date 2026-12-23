@@ -11,8 +11,8 @@ import '../main.dart';
 import '../ui/components.dart';
 import '../ui/format.dart';
 import '../ui/motion.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/theme.dart';
 import '../ui/tokens.dart';
 import '../viewer/gallery_entry.dart';
@@ -49,7 +49,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   late final AnimationController _debounce;
   var _focused = false;
   var _results = const <NodeRow>[];
-  var _nodesById = const <String, OrbitNode>{};
+  var _nodesById = const <String, CloudFilesNode>{};
   var _sizes = const <String, int>{};
   var _truncated = false;
   var _query = '';
@@ -441,18 +441,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           setState(_selected.clear);
         }
       },
-      child: OrbitBackdrop(
+      child: CloudFilesBackdrop(
         child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
-            titleSpacing: OrbitSpacing.one,
+            titleSpacing: CloudFilesSpacing.one,
             backgroundColor: Colors.transparent,
             leading: selecting
                 ? IconButton(
                     key: const ValueKey('selection-close'),
                     tooltip: l10n.actionCloseSelection,
                     onPressed: () => setState(_selected.clear),
-                    icon: const OrbitIcon(OrbitGlyph.close),
+                    icon: const CloudFilesIcon(CloudFilesGlyph.close),
                   )
                 : IconButton(
                     tooltip: l10n.actionBack,
@@ -460,7 +460,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                       HapticFeedback.selectionClick();
                       Navigator.of(context).maybePop();
                     },
-                    icon: const OrbitIcon(OrbitGlyph.back),
+                    icon: const CloudFilesIcon(CloudFilesGlyph.back),
                   ),
             title: selecting
                 ? Text(
@@ -468,38 +468,38 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                     key: const ValueKey('search-selection-count'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: orbitTabularStyle(
+                    style: cloudfilesTabularStyle(
                       theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                   )
                 : AnimatedContainer(
-                    duration: OrbitMotion.duration(context, OrbitMotion.fast),
+                    duration: CloudFilesMotion.duration(context, CloudFilesMotion.fast),
                     height: 46,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: OrbitSpacing.three,
+                      horizontal: CloudFilesSpacing.three,
                     ),
                     decoration: BoxDecoration(
-                      color: OrbitColors.surfaceRaised,
-                      borderRadius: BorderRadius.circular(OrbitRadii.medium),
+                      color: CloudFilesColors.surfaceRaised,
+                      borderRadius: BorderRadius.circular(CloudFilesRadii.medium),
                       border: Border.all(
                         color: _focused
-                            ? OrbitColors.accent.withOpacity(0.55)
-                            : OrbitColors.hairline,
+                            ? CloudFilesColors.accent.withOpacity(0.55)
+                            : CloudFilesColors.hairline,
                         width: _focused ? 1.4 : 1,
                       ),
                     ),
                     child: Row(
                       children: [
-                        OrbitIcon(
-                          OrbitGlyph.search,
+                        CloudFilesIcon(
+                          CloudFilesGlyph.search,
                           size: 20,
                           color: _focused
-                              ? OrbitColors.accent
-                              : OrbitColors.textSecondary,
+                              ? CloudFilesColors.accent
+                              : CloudFilesColors.textSecondary,
                         ),
-                        const SizedBox(width: OrbitSpacing.two),
+                        const SizedBox(width: CloudFilesSpacing.two),
                         Expanded(
                           child: TextField(
                             key: const ValueKey('search-field'),
@@ -533,12 +533,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                             ? l10n.actionClearAll
                             : l10n.actionSelectAll,
                         style: TextStyle(
-                          color: OrbitColors.accent,
+                          color: CloudFilesColors.accent,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
-                    const SizedBox(width: OrbitSpacing.two),
+                    const SizedBox(width: CloudFilesSpacing.two),
                   ]
                 : [
                     if (_query.isNotEmpty)
@@ -550,9 +550,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                           _controller.clear();
                           _onChanged('');
                         },
-                        icon: const OrbitIcon(OrbitGlyph.close),
+                        icon: const CloudFilesIcon(CloudFilesGlyph.close),
                       ),
-                    const SizedBox(width: OrbitSpacing.two),
+                    const SizedBox(width: CloudFilesSpacing.two),
                   ],
           ),
           bottomNavigationBar: selecting ? _selectionBar(context) : null,
@@ -569,7 +569,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     final busy = _selectionBusyKey != null;
     Widget actionButton(
       Key key,
-      OrbitGlyph glyph,
+      CloudFilesGlyph glyph,
       String label,
       VoidCallback onPressed,
     ) {
@@ -583,7 +583,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                 height: 16,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : OrbitIcon(glyph),
+            : CloudFilesIcon(glyph),
         label: Text(label),
       );
     }
@@ -591,40 +591,40 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     return Container(
       key: const ValueKey('selection-bar'),
       decoration: BoxDecoration(
-        color: OrbitColors.surfaceRaised,
-        border: Border(top: BorderSide(color: OrbitColors.hairline)),
+        color: CloudFilesColors.surfaceRaised,
+        border: Border(top: BorderSide(color: CloudFilesColors.hairline)),
       ),
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(
-            horizontal: OrbitSpacing.three,
-            vertical: OrbitSpacing.two,
+            horizontal: CloudFilesSpacing.three,
+            vertical: CloudFilesSpacing.two,
           ),
           child: Row(
             children: [
               actionButton(
                 const ValueKey('search-batch-delete'),
-                OrbitGlyph.trash,
+                CloudFilesGlyph.trash,
                 l10n.actionDelete,
                 _batchDelete,
               ),
               actionButton(
                 const ValueKey('search-batch-share'),
-                OrbitGlyph.share,
+                CloudFilesGlyph.share,
                 l10n.actionShare,
                 _batchShare,
               ),
               actionButton(
                 const ValueKey('search-batch-favorite'),
-                OrbitGlyph.star,
+                CloudFilesGlyph.star,
                 l10n.actionFavorite,
                 _batchFavorite,
               ),
               actionButton(
                 const ValueKey('search-batch-hide'),
-                OrbitGlyph.visibilityOff,
+                CloudFilesGlyph.visibilityOff,
                 l10n.actionHide,
                 _batchHide,
               ),
@@ -649,8 +649,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
         children: [
           if (widget.scopeFolderId != null) _scopeBar(context),
           Expanded(
-            child: OrbitEmptyState(
-              glyph: OrbitGlyph.search,
+            child: CloudFilesEmptyState(
+              glyph: CloudFilesGlyph.search,
               title: l10n.searchEmptyTitle,
               body: l10n.searchEmptyBody,
             ),
@@ -658,17 +658,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           if (_recentQueries.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                OrbitSpacing.page,
+                CloudFilesSpacing.page,
                 0,
-                OrbitSpacing.page,
-                OrbitSpacing.six,
+                CloudFilesSpacing.page,
+                CloudFilesSpacing.six,
               ),
-              child: OrbitCard(
+              child: CloudFilesCard(
                 padding: const EdgeInsets.fromLTRB(
-                  OrbitSpacing.four,
-                  OrbitSpacing.two,
-                  OrbitSpacing.four,
-                  OrbitSpacing.four,
+                  CloudFilesSpacing.four,
+                  CloudFilesSpacing.two,
+                  CloudFilesSpacing.four,
+                  CloudFilesSpacing.four,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -696,10 +696,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                         ),
                       ],
                     ),
-                    const SizedBox(height: OrbitSpacing.two),
+                    const SizedBox(height: CloudFilesSpacing.two),
                     Wrap(
-                      spacing: OrbitSpacing.two,
-                      runSpacing: OrbitSpacing.two,
+                      spacing: CloudFilesSpacing.two,
+                      runSpacing: CloudFilesSpacing.two,
                       children: [
                         for (final query in _recentQueries)
                           ActionChip(
@@ -724,8 +724,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
         children: [
           if (widget.scopeFolderId != null) _scopeBar(context),
           Expanded(
-            child: OrbitEmptyState(
-              glyph: OrbitGlyph.searchOff,
+            child: CloudFilesEmptyState(
+              glyph: CloudFilesGlyph.searchOff,
               title: l10n.searchFailedTitle,
               body: l10n.searchFailedBody,
             ),
@@ -742,10 +742,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           _resultInfo(context, filtered.length),
         Expanded(
           child: !_answered
-              ? const Center(child: OrbitLoadingBlock())
+              ? const Center(child: CloudFilesLoadingBlock())
               : filtered.isEmpty
-                  ? OrbitEmptyState(
-                      glyph: OrbitGlyph.searchOff,
+                  ? CloudFilesEmptyState(
+                      glyph: CloudFilesGlyph.searchOff,
                       title: l10n.searchNoMatchesTitle,
                       body: l10n.searchNoMatchesBody,
                     )
@@ -753,10 +753,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                       keyboardDismissBehavior:
                           ScrollViewKeyboardDismissBehavior.onDrag,
                       padding: const EdgeInsets.fromLTRB(
-                        OrbitSpacing.page,
-                        OrbitSpacing.two,
-                        OrbitSpacing.page,
-                        OrbitSpacing.six,
+                        CloudFilesSpacing.page,
+                        CloudFilesSpacing.two,
+                        CloudFilesSpacing.page,
+                        CloudFilesSpacing.six,
                       ),
                       itemCount: filtered.length,
                       itemBuilder: (context, index) => _row(
@@ -776,16 +776,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        OrbitSpacing.four,
-        OrbitSpacing.two,
-        OrbitSpacing.four,
+        CloudFilesSpacing.four,
+        CloudFilesSpacing.two,
+        CloudFilesSpacing.four,
         0,
       ),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
         child: Wrap(
-          spacing: OrbitSpacing.two,
-          runSpacing: OrbitSpacing.one,
+          spacing: CloudFilesSpacing.two,
+          runSpacing: CloudFilesSpacing.one,
           children: [
             ChoiceChip(
               key: const ValueKey('search-scope-vault'),
@@ -813,12 +813,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   Widget _filterBar(BuildContext context) {
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: OrbitSpacing.four),
+      padding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.four),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Wrap(
-            spacing: OrbitSpacing.one,
+            spacing: CloudFilesSpacing.one,
             runSpacing: 2,
             children: [
               for (final filter in FileFilter.values)
@@ -832,7 +832,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
             ],
           ),
           Wrap(
-            spacing: OrbitSpacing.one,
+            spacing: CloudFilesSpacing.one,
             runSpacing: 2,
             children: [
               for (final date in _DateFilter.values)
@@ -877,20 +877,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        OrbitSpacing.four,
-        OrbitSpacing.one,
-        OrbitSpacing.four,
-        OrbitSpacing.one,
+        CloudFilesSpacing.four,
+        CloudFilesSpacing.one,
+        CloudFilesSpacing.four,
+        CloudFilesSpacing.one,
       ),
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: OrbitSpacing.two,
-        runSpacing: OrbitSpacing.one,
+        spacing: CloudFilesSpacing.two,
+        runSpacing: CloudFilesSpacing.one,
         children: [
           Text(
             l10n.searchResultsCount(count),
             key: const ValueKey('search-count'),
-            style: orbitTabularStyle(
+            style: cloudfilesTabularStyle(
               theme.textTheme.bodySmall?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -901,7 +901,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
               l10n.searchFirstResultsHint,
               key: const ValueKey('search-limit-hint'),
               style: theme.textTheme.bodySmall?.copyWith(
-                color: OrbitColors.textSecondary,
+                color: CloudFilesColors.textSecondary,
               ),
             ),
         ],
@@ -948,19 +948,19 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
               height: 22,
               decoration: BoxDecoration(
                 color:
-                    selected ? OrbitColors.accent : OrbitColors.surfaceRaised,
+                    selected ? CloudFilesColors.accent : CloudFilesColors.surfaceRaised,
                 shape: BoxShape.circle,
                 border: Border.all(
                   color:
-                      selected ? OrbitColors.accent : OrbitColors.textSecondary,
+                      selected ? CloudFilesColors.accent : CloudFilesColors.textSecondary,
                   width: 1.5,
                 ),
               ),
               child: selected
-                  ? OrbitIcon(
-                      OrbitGlyph.check,
+                  ? CloudFilesIcon(
+                      CloudFilesGlyph.check,
                       size: 15,
-                      color: OrbitColors.onAccent,
+                      color: CloudFilesColors.onAccent,
                     )
                   : null,
             ),
@@ -970,9 +970,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     }
     return Padding(
       key: ValueKey('search-result-${row.id}'),
-      padding: const EdgeInsets.only(bottom: OrbitSpacing.two),
-      child: OrbitCard(
-        color: selected ? OrbitColors.accentSoft : OrbitColors.surfaceRaised,
+      padding: const EdgeInsets.only(bottom: CloudFilesSpacing.two),
+      child: CloudFilesCard(
+        color: selected ? CloudFilesColors.accentSoft : CloudFilesColors.surfaceRaised,
         child: InkWell(
           onTap: () {
             if (selecting) {
@@ -992,13 +992,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
             constraints: const BoxConstraints(minHeight: 60),
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: OrbitSpacing.three,
-                vertical: OrbitSpacing.two,
+                horizontal: CloudFilesSpacing.three,
+                vertical: CloudFilesSpacing.two,
               ),
               child: Row(
                 children: [
                   tile,
-                  const SizedBox(width: OrbitSpacing.three),
+                  const SizedBox(width: CloudFilesSpacing.three),
                   Expanded(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -1024,14 +1024,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                                 style: theme.textTheme.bodySmall,
                               ),
                             ),
-                            const SizedBox(width: OrbitSpacing.two),
+                            const SizedBox(width: CloudFilesSpacing.two),
                             Flexible(
                               child: Text(
                                 meta,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.end,
-                                style: orbitTabularStyle(
+                                style: cloudfilesTabularStyle(
                                   theme.textTheme.bodySmall,
                                 ),
                               ),
@@ -1042,17 +1042,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                     ),
                   ),
                   if (!selecting && folder)
-                    OrbitIcon(
-                      OrbitGlyph.chevronRight,
+                    CloudFilesIcon(
+                      CloudFilesGlyph.chevronRight,
                       size: 22,
-                      color: OrbitColors.textSecondary,
+                      color: CloudFilesColors.textSecondary,
                     ),
                   if (!selecting)
                     IconButton(
                       key: ValueKey('search-menu-${row.id}'),
                       tooltip: l10n.libraryMoreActionsTooltip(row.name),
                       onPressed: () => _openMenu(row),
-                      icon: const OrbitIcon(OrbitGlyph.more, size: 20),
+                      icon: const CloudFilesIcon(CloudFilesGlyph.more, size: 20),
                     ),
                 ],
               ),
@@ -1073,7 +1073,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     final index = images.indexWhere((entry) => entry.nodeId == row.id);
     final isImage = index >= 0;
     Navigator.of(context).push(
-      OrbitPageRoute<void>(
+      CloudFilesPageRoute<void>(
         builder: (context) => ViewerScreen(
           nodeId: row.id,
           name: row.name,

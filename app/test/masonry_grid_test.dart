@@ -4,7 +4,7 @@ import 'package:cloudfiles/ui/masonry_grid.dart';
 void main() {
   test('masonry packs tiles into the shortest column without gaps', () {
     const aspects = [1.0, 0.5, 2.0, 1.0, 0.5, 2.0, 1.0];
-    final layout = OrbitMasonryLayout.compute(
+    final layout = CloudFilesMasonryLayout.compute(
       itemCount: aspects.length,
       columns: 3,
       width: 300,
@@ -14,7 +14,7 @@ void main() {
 
     expect(layout.cells, hasLength(aspects.length));
     const columnWidth = (300 - 2 * 2) / 3;
-    final byColumn = <int, List<OrbitMasonryCell>>{};
+    final byColumn = <int, List<CloudFilesMasonryCell>>{};
     for (final cell in layout.cells) {
       final column =
           ((cell.crossAxisOffset + 0.001) / (columnWidth + 2)).floor();
@@ -40,7 +40,7 @@ void main() {
   });
 
   test('masonry clamps aspect ratios and keeps an empty layout safe', () {
-    final layout = OrbitMasonryLayout.compute(
+    final layout = CloudFilesMasonryLayout.compute(
       itemCount: 2,
       columns: 2,
       width: 200,
@@ -50,7 +50,7 @@ void main() {
     expect(layout.cells[0].height, closeTo(layout.cells[0].width / 2.0, 0.001));
     expect(layout.cells[1].height, closeTo(layout.cells[1].width / 0.5, 0.001));
 
-    final empty = OrbitMasonryLayout.compute(
+    final empty = CloudFilesMasonryLayout.compute(
       itemCount: 0,
       columns: 3,
       width: 300,

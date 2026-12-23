@@ -72,7 +72,7 @@ class RepairReport {
 /// it byte exact.
 class HealthScanner {
   HealthScanner({
-    required OrbitDatabase db,
+    required CloudFilesDatabase db,
     required TelegramGateway gateway,
     required List<int> filewrapKey,
     Directory? vaultRoot,
@@ -85,7 +85,7 @@ class HealthScanner {
         _parityGateway = parityGateway,
         _onVersionRepaired = onVersionRepaired;
 
-  final OrbitDatabase _db;
+  final CloudFilesDatabase _db;
   final TelegramGateway _gateway;
   final Uint8List _filewrapKey;
   final Directory? _vaultRoot;

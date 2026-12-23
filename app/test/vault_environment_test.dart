@@ -12,7 +12,7 @@ import 'sqlcipher_host.dart';
 void main() {
   ensureHostSqlCipherForTests();
   test('two phrases never share a database or local gateway', () async {
-    final support = await Directory.systemTemp.createTemp('orbit-env');
+    final support = await Directory.systemTemp.createTemp('cloudfiles-env');
     addTearDown(() => support.delete(recursive: true));
 
     final keyA = generateMasterKey(random: Random(1));
@@ -37,7 +37,7 @@ void main() {
       deviceId: 'env-test',
     );
     await envA.db.saveNode(
-      OrbitNode(
+      CloudFilesNode(
         id: 'node-a',
         parentId: null,
         name: 'Only in A',

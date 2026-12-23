@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cloudfiles/bench/synthetic_index.dart';
 import 'package:cloudfiles/core_models/models.dart';
 
-String _signature(List<OrbitNode> nodes) => nodes
+String _signature(List<CloudFilesNode> nodes) => nodes
     .map((node) => '${node.id}|${node.parentId}|${node.name}|${node.kind}')
     .join('\n');
 

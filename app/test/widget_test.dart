@@ -167,7 +167,7 @@ void main() {
     await stopApp(tester);
 
     final dbFile = File(
-      p.join(support.path, 'orbit', session.vaultId, 'orbit.sqlite'),
+      p.join(support.path, 'cloudfiles', session.vaultId, 'cloudfiles.sqlite'),
     );
     expect(dbFile.existsSync(), isTrue);
     dbFile.deleteSync();
@@ -180,7 +180,7 @@ void main() {
 
     expect(find.text('kept.txt'), findsWidgets);
     final container = ProviderScope.containerOf(
-      tester.element(find.byType(OrbitApp)),
+      tester.element(find.byType(CloudFilesApp)),
       listen: false,
     );
     final secondDb = container.read(databaseProvider);
@@ -245,7 +245,7 @@ void main() {
   testWidgets('a text file previews and deletes to Trash', (tester) async {
     await _pumpLibrary(tester);
     final noteId = await readVaultService(tester)
-        .importFile(null, 'notes.txt', utf8.encode('hello orbit'));
+        .importFile(null, 'notes.txt', utf8.encode('hello cloudfiles'));
     await tester.pumpAndSettle();
     expect(find.text('notes.txt'), findsWidgets);
 
@@ -254,7 +254,7 @@ void main() {
     expect(find.byType(SelectableText), findsOneWidget);
     expect(
       tester.widget<SelectableText>(find.byType(SelectableText)).data,
-      'hello orbit',
+      'hello cloudfiles',
     );
     expect(find.byKey(const ValueKey('viewer-more')), findsOneWidget);
 

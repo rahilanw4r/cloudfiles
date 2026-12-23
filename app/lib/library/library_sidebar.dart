@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../l10n/l10n.dart';
 import '../ui/components.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 import 'library_view_store.dart';
 
@@ -38,25 +38,25 @@ class LibrarySidebar extends StatelessWidget {
       key: const ValueKey('library-sidebar'),
       width: 260,
       decoration: BoxDecoration(
-        color: OrbitColors.surface,
+        color: CloudFilesColors.surface,
         border: Border(
-          right: BorderSide(color: OrbitColors.hairline.withOpacity(0.5)),
+          right: BorderSide(color: CloudFilesColors.hairline.withOpacity(0.5)),
         ),
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(
-          OrbitSpacing.three,
-          OrbitSpacing.four,
-          OrbitSpacing.three,
-          OrbitSpacing.eight,
+          CloudFilesSpacing.three,
+          CloudFilesSpacing.four,
+          CloudFilesSpacing.three,
+          CloudFilesSpacing.eight,
         ),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              OrbitSpacing.two,
+              CloudFilesSpacing.two,
               0,
-              OrbitSpacing.two,
-              OrbitSpacing.two,
+              CloudFilesSpacing.two,
+              CloudFilesSpacing.two,
             ),
             child: Text(
               l10n.sidebarQuickAccess,
@@ -66,35 +66,35 @@ class LibrarySidebar extends StatelessWidget {
           _quickTile(
             context,
             key: const ValueKey('sidebar-favorites'),
-            glyph: OrbitGlyph.star,
+            glyph: CloudFilesGlyph.star,
             label: l10n.favoritesTitle,
             onTap: onOpenFavorites,
           ),
           _quickTile(
             context,
             key: const ValueKey('sidebar-categories'),
-            glyph: OrbitGlyph.grid,
+            glyph: CloudFilesGlyph.grid,
             label: l10n.sidebarCategories,
             onTap: onOpenCategories,
           ),
           _quickTile(
             context,
             key: const ValueKey('sidebar-hidden'),
-            glyph: OrbitGlyph.visibilityOff,
+            glyph: CloudFilesGlyph.visibilityOff,
             label: l10n.hiddenItemsTitle,
             onTap: onOpenHidden,
           ),
           _quickTile(
             context,
             key: const ValueKey('sidebar-storage'),
-            glyph: OrbitGlyph.storage,
+            glyph: CloudFilesGlyph.storage,
             label: l10n.storageTitle,
             onTap: onOpenStorage,
           ),
           _quickTile(
             context,
             key: const ValueKey('sidebar-tags'),
-            glyph: OrbitGlyph.tag,
+            glyph: CloudFilesGlyph.tag,
             label: l10n.ocrTagsLabel,
             onTap: onOpenTags,
           ),
@@ -105,10 +105,10 @@ class LibrarySidebar extends StatelessWidget {
                 key: ValueKey('sidebar-recent-${folder.id}'),
                 dense: true,
                 contentPadding: const EdgeInsets.symmetric(
-                  horizontal: OrbitSpacing.two,
+                  horizontal: CloudFilesSpacing.two,
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(OrbitRadii.medium),
+                  borderRadius: BorderRadius.circular(CloudFilesRadii.medium),
                 ),
                 leading: TypeTile(
                   name: folder.name,
@@ -124,8 +124,8 @@ class LibrarySidebar extends StatelessWidget {
                         ? FontWeight.w700
                         : FontWeight.w500,
                     color: folder.id == currentFolderId
-                        ? OrbitColors.accent
-                        : OrbitColors.textPrimary,
+                        ? CloudFilesColors.accent
+                        : CloudFilesColors.textPrimary,
                   ),
                 ),
                 onTap: () {
@@ -142,10 +142,10 @@ class LibrarySidebar extends StatelessWidget {
   Widget _sectionLabel(BuildContext context, String label) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        OrbitSpacing.two,
-        OrbitSpacing.four,
-        OrbitSpacing.two,
-        OrbitSpacing.one,
+        CloudFilesSpacing.two,
+        CloudFilesSpacing.four,
+        CloudFilesSpacing.two,
+        CloudFilesSpacing.one,
       ),
       child: Text(
         label.toUpperCase(),
@@ -157,18 +157,18 @@ class LibrarySidebar extends StatelessWidget {
   Widget _quickTile(
     BuildContext context, {
     required Key key,
-    required OrbitGlyph glyph,
+    required CloudFilesGlyph glyph,
     required String label,
     required VoidCallback onTap,
   }) {
     return ListTile(
       key: key,
       dense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: OrbitSpacing.two),
+      contentPadding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.two),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(OrbitRadii.medium),
+        borderRadius: BorderRadius.circular(CloudFilesRadii.medium),
       ),
-      leading: OrbitIcon(glyph, size: 20, color: OrbitColors.textSecondary),
+      leading: CloudFilesIcon(glyph, size: 20, color: CloudFilesColors.textSecondary),
       title: Text(
         label,
         maxLines: 1,

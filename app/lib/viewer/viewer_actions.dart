@@ -9,8 +9,8 @@ import '../l10n/l10n.dart';
 import '../sharing/share_service.dart';
 import '../ui/components.dart';
 import '../ui/format.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 import 'image_details.dart';
 
@@ -43,7 +43,7 @@ class ViewerItemMetadata {
 /// Reads size, dates and ancestor location for [nodeId]. Missing rows and
 /// errors fall back to the root label so the viewer stays usable.
 Future<ViewerItemMetadata> loadViewerItemMetadata(
-  OrbitDatabase db,
+  CloudFilesDatabase db,
   String nodeId, {
   required String rootLabel,
 }) async {
@@ -83,10 +83,10 @@ class ViewerOverflowMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final surface = dark ? OrbitViewerColors.menu : OrbitColors.surfaceRaised;
-    final border = dark ? OrbitViewerColors.divider : OrbitColors.hairline;
-    final text = dark ? OrbitViewerColors.text : OrbitColors.textPrimary;
-    final danger = dark ? OrbitViewerColors.danger : OrbitColors.danger;
+    final surface = dark ? CloudFilesViewerColors.menu : CloudFilesColors.surfaceRaised;
+    final border = dark ? CloudFilesViewerColors.divider : CloudFilesColors.hairline;
+    final text = dark ? CloudFilesViewerColors.text : CloudFilesColors.textPrimary;
+    final danger = dark ? CloudFilesViewerColors.danger : CloudFilesColors.danger;
     return Material(
       key: const ValueKey('viewer-actions-sheet'),
       color: surface,
@@ -265,17 +265,17 @@ class ViewerDetailsSheet extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodyMedium?.copyWith(
-      color: OrbitColors.textSecondary,
+      color: CloudFilesColors.textSecondary,
     );
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
         key: const ValueKey('viewer-details-sheet'),
         padding: const EdgeInsets.fromLTRB(
-          OrbitSpacing.four,
-          OrbitSpacing.two,
-          OrbitSpacing.four,
-          OrbitSpacing.six,
+          CloudFilesSpacing.four,
+          CloudFilesSpacing.two,
+          CloudFilesSpacing.four,
+          CloudFilesSpacing.six,
         ),
         child: FutureBuilder<ViewerItemMetadata>(
           future: metadata,
@@ -307,7 +307,7 @@ class ViewerDetailsSheet extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: OrbitSpacing.four),
+                  const SizedBox(height: CloudFilesSpacing.four),
                 ],
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -332,7 +332,7 @@ class ViewerDetailsSheet extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: OrbitSpacing.two),
+                const SizedBox(height: CloudFilesSpacing.two),
                 Text(
                   name,
                   key: const ValueKey('viewer-details-name'),
@@ -346,9 +346,9 @@ class ViewerDetailsSheet extends StatelessWidget {
                   key: const ValueKey('viewer-details-location'),
                   style: muted,
                 ),
-                const SizedBox(height: OrbitSpacing.four),
+                const SizedBox(height: CloudFilesSpacing.four),
                 const Divider(height: 1),
-                const SizedBox(height: OrbitSpacing.four),
+                const SizedBox(height: CloudFilesSpacing.four),
                 Text(
                   format,
                   key: const ValueKey('viewer-details-format'),
@@ -356,10 +356,10 @@ class ViewerDetailsSheet extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: OrbitSpacing.two),
+                const SizedBox(height: CloudFilesSpacing.two),
                 Wrap(
-                  spacing: OrbitSpacing.two,
-                  runSpacing: OrbitSpacing.one,
+                  spacing: CloudFilesSpacing.two,
+                  runSpacing: CloudFilesSpacing.one,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
@@ -388,7 +388,7 @@ class ViewerDetailsSheet extends StatelessWidget {
                       ),
                   ],
                 ),
-                const SizedBox(height: OrbitSpacing.four),
+                const SizedBox(height: CloudFilesSpacing.four),
                 _MetaLine(
                   valueKey: const ValueKey('viewer-details-created'),
                   label: l10n.detailsCreated,
@@ -396,7 +396,7 @@ class ViewerDetailsSheet extends StatelessWidget {
                       ? '—'
                       : formatFullDate(created, l10n: l10n),
                 ),
-                const SizedBox(height: OrbitSpacing.three),
+                const SizedBox(height: CloudFilesSpacing.three),
                 _MetaLine(
                   valueKey: const ValueKey('viewer-details-modified'),
                   label: l10n.detailsModified,
@@ -404,25 +404,25 @@ class ViewerDetailsSheet extends StatelessWidget {
                       ? '—'
                       : formatFullDate(modified, l10n: l10n),
                 ),
-                const SizedBox(height: OrbitSpacing.four),
+                const SizedBox(height: CloudFilesSpacing.four),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: OrbitSpacing.three,
-                    vertical: OrbitSpacing.three,
+                    horizontal: CloudFilesSpacing.three,
+                    vertical: CloudFilesSpacing.three,
                   ),
                   decoration: BoxDecoration(
-                    color: OrbitColors.surface,
+                    color: CloudFilesColors.surface,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: OrbitColors.hairline),
+                    border: Border.all(color: CloudFilesColors.hairline),
                   ),
                   child: Row(
                     children: [
-                      OrbitIcon(
-                        OrbitGlyph.lock,
+                      CloudFilesIcon(
+                        CloudFilesGlyph.lock,
                         size: 18,
-                        color: OrbitColors.textSecondary,
+                        color: CloudFilesColors.textSecondary,
                       ),
-                      const SizedBox(width: OrbitSpacing.two),
+                      const SizedBox(width: CloudFilesSpacing.two),
                       Expanded(
                         child: Text(
                           l10n.detailsEncryptedBeforeStorage,
@@ -463,7 +463,7 @@ class _MetaLine extends StatelessWidget {
           child: Text(
             label,
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: OrbitColors.textSecondary,
+              color: CloudFilesColors.textSecondary,
             ),
           ),
         ),
@@ -491,7 +491,7 @@ class ViewerHistorySheet extends StatelessWidget {
   });
 
   final String name;
-  final Future<List<OrbitOp>> history;
+  final Future<List<CloudFilesOp>> history;
 
   @override
   Widget build(BuildContext context) {
@@ -502,25 +502,25 @@ class ViewerHistorySheet extends StatelessWidget {
       child: SingleChildScrollView(
         key: const ValueKey('viewer-history-sheet'),
         padding: const EdgeInsets.fromLTRB(
-          OrbitSpacing.four,
-          OrbitSpacing.two,
-          OrbitSpacing.four,
-          OrbitSpacing.six,
+          CloudFilesSpacing.four,
+          CloudFilesSpacing.two,
+          CloudFilesSpacing.four,
+          CloudFilesSpacing.six,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l10n.actionHistory, style: theme.textTheme.titleLarge),
-            const SizedBox(height: OrbitSpacing.one),
+            const SizedBox(height: CloudFilesSpacing.one),
             Text(
               name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall,
             ),
-            const SizedBox(height: OrbitSpacing.four),
-            FutureBuilder<List<OrbitOp>>(
+            const SizedBox(height: CloudFilesSpacing.four),
+            FutureBuilder<List<CloudFilesOp>>(
               future: history,
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
@@ -531,7 +531,7 @@ class ViewerHistorySheet extends StatelessWidget {
                 }
                 final ops = snapshot.data;
                 if (ops == null) {
-                  return const OrbitLoadingBlock();
+                  return const CloudFilesLoadingBlock();
                 }
                 if (ops.isEmpty) {
                   return Text(
@@ -560,7 +560,7 @@ class ViewerHistorySheet extends StatelessWidget {
 class _HistoryRow extends StatelessWidget {
   const _HistoryRow({required this.op, required this.last});
 
-  final OrbitOp op;
+  final CloudFilesOp op;
   final bool last;
 
   @override
@@ -577,24 +577,24 @@ class _HistoryRow extends StatelessWidget {
               width: 34,
               height: 34,
               decoration: BoxDecoration(
-                color: OrbitColors.accentSoft,
+                color: CloudFilesColors.accentSoft,
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
-              child: OrbitIcon(glyph, size: 18, color: OrbitColors.accent),
+              child: CloudFilesIcon(glyph, size: 18, color: CloudFilesColors.accent),
             ),
             if (!last)
               Container(
                 width: 2,
                 height: 28,
-                color: OrbitColors.hairline,
+                color: CloudFilesColors.hairline,
               ),
           ],
         ),
-        const SizedBox(width: OrbitSpacing.three),
+        const SizedBox(width: CloudFilesSpacing.three),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.only(top: 5, bottom: OrbitSpacing.three),
+            padding: const EdgeInsets.only(top: 5, bottom: CloudFilesSpacing.three),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -617,32 +617,32 @@ class _HistoryRow extends StatelessWidget {
     );
   }
 
-  (OrbitGlyph, String) _historyLabel(OrbitOp op, AppLocalizations l10n) {
+  (CloudFilesGlyph, String) _historyLabel(CloudFilesOp op, AppLocalizations l10n) {
     switch (op.kind) {
       case OpKind.createFolder:
-        return (OrbitGlyph.folder, l10n.historyOpFolderCreated);
+        return (CloudFilesGlyph.folder, l10n.historyOpFolderCreated);
       case OpKind.putVersion:
         return (
-          OrbitGlyph.image,
+          CloudFilesGlyph.image,
           op.name == null
               ? l10n.historyOpFileAdded
               : l10n.historyOpAdded(op.name!),
         );
       case OpKind.rename:
         return (
-          OrbitGlyph.edit,
+          CloudFilesGlyph.edit,
           op.name == null
               ? l10n.historyOpRenamed
               : l10n.historyOpRenamedTo(op.name!),
         );
       case OpKind.move:
-        return (OrbitGlyph.folder, l10n.historyOpMoved);
+        return (CloudFilesGlyph.folder, l10n.historyOpMoved);
       case OpKind.deleteTombstone:
-        return (OrbitGlyph.trash, l10n.historyOpMovedToTrash);
+        return (CloudFilesGlyph.trash, l10n.historyOpMovedToTrash);
       case OpKind.restore:
-        return (OrbitGlyph.restore, l10n.historyOpRestoredFromTrash);
+        return (CloudFilesGlyph.restore, l10n.historyOpRestoredFromTrash);
       case OpKind.purge:
-        return (OrbitGlyph.trash, l10n.historyOpDeletedPermanently);
+        return (CloudFilesGlyph.trash, l10n.historyOpDeletedPermanently);
     }
   }
 }

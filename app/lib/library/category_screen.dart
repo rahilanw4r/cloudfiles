@@ -11,8 +11,8 @@ import '../ui/components.dart';
 import '../ui/format.dart';
 import '../ui/masonry_grid.dart';
 import '../ui/motion.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 import '../viewer/gallery_entry.dart';
 import '../viewer/viewer_screen.dart';
@@ -197,7 +197,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
         MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0).toDouble();
     final toolbarHeight = 70 + (scale - 1) * 34;
     final tabsHeight =
-        (OrbitFilterTabs.baseHeight * scale).clamp(48.0, 96.0).toDouble();
+        (CloudFilesFilterTabs.baseHeight * scale).clamp(48.0, 96.0).toDouble();
     final visible = entries ?? const <CategoryFileEntry>[];
     final allSelected = visible.isNotEmpty &&
         visible.every((entry) => _selected.contains(entry.row.id));
@@ -221,12 +221,12 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
       },
       child: ScaffoldMessenger(
         key: _messengerKey,
-        child: OrbitBackdrop(
+        child: CloudFilesBackdrop(
           child: Scaffold(
             key: const ValueKey('category-page'),
             backgroundColor: Colors.transparent,
             bottomNavigationBar: _selecting
-                ? OrbitScrollVisibility(
+                ? CloudFilesScrollVisibility(
                     visible: !_isDragging,
                     child: FileSelectionBar(
                       actions: _selectionActions(context),
@@ -236,13 +236,13 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                 : null,
             body: SafeArea(
               top: false,
-              child: OrbitTimelineScroll(
+              child: CloudFilesTimelineScroll(
                 controller: _scrollController,
                 sections: sections,
                 topOffset: toolbarHeight + tabsHeight,
                 labelFor: (date) =>
                     '${monthShort(l10n, date.month)} ${date.year}',
-                child: OrbitScrollActivityTracker(
+                child: CloudFilesScrollActivityTracker(
                   onDraggingChanged: (dragging) {
                     if (_isDragging != dragging && mounted) {
                       setState(() => _isDragging = dragging);
@@ -255,21 +255,21 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                         SliverAppBar(
                           pinned: true,
                           toolbarHeight: toolbarHeight,
-                          bottom: OrbitFilterTabs(
+                          bottom: CloudFilesFilterTabs(
                             active: widget.filter,
                             onSelect: _onTabSelect,
                             height: tabsHeight,
                           ),
-                          backgroundColor: OrbitColors.background,
+                          backgroundColor: CloudFilesColors.background,
                           surfaceTintColor: Colors.transparent,
                           scrolledUnderElevation: 0,
                           flexibleSpace: DecoratedBox(
                             decoration: BoxDecoration(
-                              color: OrbitColors.background,
+                              color: CloudFilesColors.background,
                               border: Border(
                                 bottom: BorderSide(
-                                  color: OrbitColors.hairline.withOpacity(
-                                    OrbitColors.isDark ? 0.65 : 0.75,
+                                  color: CloudFilesColors.hairline.withOpacity(
+                                    CloudFilesColors.isDark ? 0.65 : 0.75,
                                   ),
                                 ),
                               ),
@@ -281,7 +281,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                                   key: const ValueKey('selection-close'),
                                   tooltip: l10n.actionCloseSelection,
                                   onPressed: _endSelection,
-                                  icon: const OrbitIcon(OrbitGlyph.close),
+                                  icon: const CloudFilesIcon(CloudFilesGlyph.close),
                                 )
                               : IconButton(
                                   tooltip: l10n.actionBack,
@@ -289,7 +289,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                                     HapticFeedback.selectionClick();
                                     Navigator.of(context).maybePop();
                                   },
-                                  icon: const OrbitIcon(OrbitGlyph.back),
+                                  icon: const CloudFilesIcon(CloudFilesGlyph.back),
                                 ),
                           titleSpacing: 0,
                           title: Column(
@@ -319,7 +319,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                                       .textTheme
                                       .bodySmall
                                       ?.copyWith(
-                                        color: OrbitColors.textSecondary,
+                                        color: CloudFilesColors.textSecondary,
                                       ),
                                 ),
                             ],
@@ -334,16 +334,16 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                                       ? l10n.actionClearAll
                                       : l10n.actionSelectAll,
                                   style: TextStyle(
-                                    color: OrbitColors.accent,
+                                    color: CloudFilesColors.accent,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: OrbitSpacing.two),
+                              const SizedBox(width: CloudFilesSpacing.two),
                             ] else ...[
                               if (entries != null && entries.isNotEmpty)
                                 _viewToggle(),
-                              const SizedBox(width: OrbitSpacing.two),
+                              const SizedBox(width: CloudFilesSpacing.two),
                             ],
                           ],
                         ),
@@ -413,35 +413,35 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
       SelectionAction(
         key: const ValueKey('selection-move'),
         icon: Icons.drive_file_move_outlined,
-        glyph: OrbitGlyph.folder,
+        glyph: CloudFilesGlyph.folder,
         label: l10n.actionMove,
         onTap: () => _moveSelection(entries, moving: true),
       ),
       SelectionAction(
         key: const ValueKey('selection-copy'),
         icon: Icons.copy_outlined,
-        glyph: OrbitGlyph.copy,
+        glyph: CloudFilesGlyph.copy,
         label: l10n.actionCopy,
         onTap: () => _moveSelection(entries, moving: false),
       ),
       SelectionAction(
         key: const ValueKey('selection-rename'),
         icon: Icons.edit_outlined,
-        glyph: OrbitGlyph.edit,
+        glyph: CloudFilesGlyph.edit,
         label: l10n.actionRename,
         onTap: () => _renameSelection(entries),
       ),
       SelectionAction(
         key: const ValueKey('selection-share'),
         icon: Icons.ios_share_rounded,
-        glyph: OrbitGlyph.share,
+        glyph: CloudFilesGlyph.share,
         label: l10n.actionShare,
         onTap: () => _shareSelection(entries),
       ),
       SelectionAction(
         key: const ValueKey('selection-favorite'),
         icon: allFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-        glyph: OrbitGlyph.heart,
+        glyph: CloudFilesGlyph.heart,
         filledGlyph: allFavorite,
         label: l10n.actionFavorite,
         onTap: () => _favoriteSelection(rows, allFavorite),
@@ -449,21 +449,21 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
       SelectionAction(
         key: const ValueKey('selection-hide'),
         icon: Icons.visibility_off_outlined,
-        glyph: OrbitGlyph.visibilityOff,
+        glyph: CloudFilesGlyph.visibilityOff,
         label: l10n.actionHide,
         onTap: () => _hideSelection(rows),
       ),
       SelectionAction(
         key: const ValueKey('selection-compress'),
         icon: Icons.archive_outlined,
-        glyph: OrbitGlyph.archive,
+        glyph: CloudFilesGlyph.archive,
         label: l10n.actionCompress,
         onTap: () => _compressSelection(rows),
       ),
       SelectionAction(
         key: const ValueKey('selection-delete'),
         icon: Icons.delete_outline,
-        glyph: OrbitGlyph.trash,
+        glyph: CloudFilesGlyph.trash,
         label: l10n.actionDelete,
         danger: true,
         onTap: () => _deleteSelection(rows),
@@ -496,7 +496,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
         ),
       );
       if (!mounted || outcome == null) return;
-      OrbitToast.showOn(_messenger, outcome.message);
+      CloudFilesToast.showOn(_messenger, outcome.message);
       if (outcome.success) _endSelection();
     } finally {
       _selectionActionInFlight = false;
@@ -674,10 +674,10 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
 
   Widget _viewToggle() {
     return Material(
-      color: OrbitColors.surfaceRaised,
+      color: CloudFilesColors.surfaceRaised,
       clipBehavior: Clip.antiAlias,
       shape: StadiumBorder(
-        side: BorderSide(color: OrbitColors.hairline),
+        side: BorderSide(color: CloudFilesColors.hairline),
       ),
       child: IconButton(
         key: const ValueKey('category-view-toggle'),
@@ -687,8 +687,8 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
         constraints: const BoxConstraints.tightFor(width: 48, height: 48),
         padding: EdgeInsets.zero,
         onPressed: () => setState(() => _grid = !_grid),
-        icon: OrbitIcon(
-          _grid ? OrbitGlyph.list : OrbitGlyph.library,
+        icon: CloudFilesIcon(
+          _grid ? CloudFilesGlyph.list : CloudFilesGlyph.library,
           size: 21,
         ),
       ),
@@ -708,8 +708,8 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
       return [
         SliverFillRemaining(
           hasScrollBody: false,
-          child: OrbitEmptyState(
-            glyph: OrbitGlyph.alert,
+          child: CloudFilesEmptyState(
+            glyph: CloudFilesGlyph.alert,
             title: l10n.categoryLoadFailedTitle,
             body: l10n.categoryLoadFailedBody,
             primaryLabel: l10n.actionTryAgain,
@@ -724,7 +724,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     if (entries == null) {
       return const [
         SliverToBoxAdapter(
-          child: OrbitLoadingBlock(key: ValueKey('category-loading')),
+          child: CloudFilesLoadingBlock(key: ValueKey('category-loading')),
         ),
       ];
     }
@@ -732,7 +732,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
       return [
         SliverFillRemaining(
           hasScrollBody: false,
-          child: OrbitEmptyState(
+          child: CloudFilesEmptyState(
             key: const ValueKey('category-empty'),
             icon: filterIcon(widget.filter),
             iconColor: filterTint(widget.filter),
@@ -786,7 +786,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     final aspects = ref.watch(thumbnailAspectProvider);
 
     Widget tileFor(CategoryFileEntry entry) {
-      return OrbitPhotoTile(
+      return CloudFilesPhotoTile(
         key: ValueKey('category-item-${entry.row.id}'),
         nodeId: entry.row.id,
         name: entry.row.name,
@@ -809,8 +809,8 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
         _sectionHeader(context, group),
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
-          sliver: OrbitMasonrySliver(
-            layout: OrbitMasonryLayout.compute(
+          sliver: CloudFilesMasonrySliver(
+            layout: CloudFilesMasonryLayout.compute(
               itemCount: group.entries.length,
               columns: columns,
               width: (width - 8).clamp(0.0, double.infinity),
@@ -849,7 +849,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     return IconButton(
       key: ValueKey('menu-${entry.row.id}'),
       tooltip: context.l10n.libraryMoreActionsTooltip(entry.row.name),
-      icon: const OrbitIcon(OrbitGlyph.more, size: 20),
+      icon: const CloudFilesIcon(CloudFilesGlyph.more, size: 20),
       onPressed: () => _openActions(entry),
     );
   }
@@ -865,16 +865,16 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              OrbitSpacing.four,
+              CloudFilesSpacing.four,
               0,
-              OrbitSpacing.four,
-              OrbitSpacing.two,
+              CloudFilesSpacing.four,
+              CloudFilesSpacing.two,
             ),
-            child: OrbitCard(
+            child: CloudFilesCard(
               child: Column(
                 children: [
                   for (var i = 0; i < group.entries.length; i++) ...[
-                    if (i > 0) const OrbitRowDivider(indent: 68),
+                    if (i > 0) const CloudFilesRowDivider(indent: 68),
                     _listRow(context, group.entries[i], loadThumbnail),
                   ],
                 ],
@@ -899,7 +899,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
       nodeId: row.id,
       name: row.name,
       size: 44,
-      borderRadius: OrbitRadii.small,
+      borderRadius: CloudFilesRadii.small,
       loadThumbnail: loadThumbnail,
     );
     if (isVideo) {
@@ -912,14 +912,14 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
               width: 24,
               height: 24,
               decoration: BoxDecoration(
-                color: OrbitViewerColors.chrome.withOpacity(0.55),
+                color: CloudFilesViewerColors.chrome.withOpacity(0.55),
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
-              child: const OrbitIcon(
-                OrbitGlyph.play,
+              child: const CloudFilesIcon(
+                CloudFilesGlyph.play,
                 size: 13,
-                color: OrbitViewerColors.text,
+                color: CloudFilesViewerColors.text,
               ),
             ),
           ),
@@ -927,7 +927,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
       );
     }
     return Material(
-      color: selected ? OrbitColors.accentSoft : Colors.transparent,
+      color: selected ? CloudFilesColors.accentSoft : Colors.transparent,
       child: InkWell(
         key: ValueKey('category-item-${row.id}'),
         onTap: () => _onEntryTap(entry),
@@ -936,8 +936,8 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
           constraints: const BoxConstraints(minHeight: 60),
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: OrbitSpacing.three,
-              vertical: OrbitSpacing.two,
+              horizontal: CloudFilesSpacing.three,
+              vertical: CloudFilesSpacing.two,
             ),
             child: Row(
               children: [
@@ -946,10 +946,10 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                     key: ValueKey('select-check-${row.id}'),
                     selected: selected,
                   ),
-                  const SizedBox(width: OrbitSpacing.two),
+                  const SizedBox(width: CloudFilesSpacing.two),
                 ],
                 thumb,
-                const SizedBox(width: OrbitSpacing.three),
+                const SizedBox(width: CloudFilesSpacing.three),
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -975,20 +975,20 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                   ),
                 ),
                 if (isAudio) ...[
-                  const SizedBox(width: OrbitSpacing.two),
+                  const SizedBox(width: CloudFilesSpacing.two),
                   ExcludeSemantics(
                     child: Container(
                       width: 32,
                       height: 32,
                       decoration: BoxDecoration(
-                        color: OrbitColors.accentSoft,
+                        color: CloudFilesColors.accentSoft,
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
-                      child: OrbitIcon(
-                        OrbitGlyph.play,
+                      child: CloudFilesIcon(
+                        CloudFilesGlyph.play,
                         size: 18,
-                        color: OrbitColors.accent,
+                        color: CloudFilesColors.accent,
                       ),
                     ),
                   ),
@@ -1110,19 +1110,19 @@ class _TimelineDateHeaderDelegate extends SliverPersistentHeaderDelegate {
       child: Semantics(
         header: true,
         child: ColoredBox(
-          color: OrbitColors.background,
+          color: CloudFilesColors.background,
           child: DecoratedBox(
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: OrbitColors.hairline.withOpacity(0.7),
+                  color: CloudFilesColors.hairline.withOpacity(0.7),
                 ),
               ),
             ),
             child: Padding(
               padding: const EdgeInsetsDirectional.only(
-                start: OrbitSpacing.page,
-                end: OrbitSpacing.one,
+                start: CloudFilesSpacing.page,
+                end: CloudFilesSpacing.one,
               ),
               child: Row(
                 children: [
@@ -1137,7 +1137,7 @@ class _TimelineDateHeaderDelegate extends SliverPersistentHeaderDelegate {
                         height: 1.25,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.1,
-                        color: OrbitColors.textPrimary,
+                        color: CloudFilesColors.textPrimary,
                       ),
                     ),
                   ),
@@ -1192,19 +1192,19 @@ class TimelineSelectionCheck extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: selected ? OrbitColors.accent : OrbitColors.surfaceRaised,
+        color: selected ? CloudFilesColors.accent : CloudFilesColors.surfaceRaised,
         shape: BoxShape.circle,
         border: Border.all(
-          color: selected ? OrbitColors.accent : OrbitColors.textSecondary,
+          color: selected ? CloudFilesColors.accent : CloudFilesColors.textSecondary,
           width: 1.5,
         ),
       ),
       alignment: Alignment.center,
       child: selected
-          ? OrbitIcon(
-              OrbitGlyph.check,
+          ? CloudFilesIcon(
+              CloudFilesGlyph.check,
               size: size * 0.68,
-              color: OrbitColors.onAccent,
+              color: CloudFilesColors.onAccent,
             )
           : null,
     );

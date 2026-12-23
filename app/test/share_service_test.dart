@@ -35,14 +35,14 @@ void main() {
       final shared = await service.shareFiles(
         const [
           ShareFile(
-            path: '/data/user/0/com.sachind6.orbit/files/cloudfiles-tmp/a.pdf',
+            path: '/data/user/0/com.bootscreen.cloudfiles/files/cloudfiles-tmp/a.pdf',
             mimeType: 'application/pdf',
           ),
           ShareFile(
-            path: '/data/user/0/com.sachind6.orbit/files/cloudfiles-tmp/b.png',
+            path: '/data/user/0/com.bootscreen.cloudfiles/files/cloudfiles-tmp/b.png',
           ),
         ],
-        title: 'Share Orbit files',
+        title: 'Share CloudFiles files',
       );
 
       expect(shared, isTrue);
@@ -50,11 +50,11 @@ void main() {
       expect(calls.single.method, 'shareFiles');
       expect(calls.single.arguments, {
         'paths': [
-          '/data/user/0/com.sachind6.orbit/files/cloudfiles-tmp/a.pdf',
-          '/data/user/0/com.sachind6.orbit/files/cloudfiles-tmp/b.png',
+          '/data/user/0/com.bootscreen.cloudfiles/files/cloudfiles-tmp/a.pdf',
+          '/data/user/0/com.bootscreen.cloudfiles/files/cloudfiles-tmp/b.png',
         ],
         'mimeTypes': ['application/pdf', null],
-        'title': 'Share Orbit files',
+        'title': 'Share CloudFiles files',
       });
     });
 
@@ -81,7 +81,7 @@ void main() {
 
       final opened = await service.openFile(
         const ShareFile(
-          path: '/data/user/0/com.sachind6.orbit/files/cloudfiles-tmp/photo.jpg',
+          path: '/data/user/0/com.bootscreen.cloudfiles/files/cloudfiles-tmp/photo.jpg',
           mimeType: 'image/jpeg',
         ),
       );
@@ -89,7 +89,7 @@ void main() {
       expect(opened, isTrue);
       expect(calls.single.method, 'openFile');
       expect(calls.single.arguments, {
-        'path': '/data/user/0/com.sachind6.orbit/files/cloudfiles-tmp/photo.jpg',
+        'path': '/data/user/0/com.bootscreen.cloudfiles/files/cloudfiles-tmp/photo.jpg',
       });
     });
 
@@ -124,7 +124,7 @@ void main() {
       mockChannel((call) async {
         throw PlatformException(
           code: 'bad_path',
-          message: '/data/user/0/com.sachind6.orbit/files/secret.txt',
+          message: '/data/user/0/com.bootscreen.cloudfiles/files/secret.txt',
         );
       });
       final service = ShareService(channel: channel);
@@ -243,7 +243,7 @@ void main() {
           paths.replaceAll(RegExp(r'<!--.*?-->', dotAll: true), '');
       expect(
         stripped,
-        contains('<files-path name="orbit_tmp" path="cloudfiles-tmp/" />'),
+        contains('<files-path name="cloudfiles_tmp" path="cloudfiles-tmp/" />'),
       );
       expect(RegExp(r'<[a-z]+-path\b').allMatches(stripped).length, 1);
       for (final forbidden in const [

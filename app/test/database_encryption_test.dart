@@ -19,7 +19,7 @@ HybridClock _clock(int n) => HybridClock(
       deviceId: 'encryption-test',
     );
 
-OrbitNode _node(String id, String name) => OrbitNode(
+CloudFilesNode _node(String id, String name) => CloudFilesNode(
       id: id,
       parentId: null,
       name: name,
@@ -28,7 +28,7 @@ OrbitNode _node(String id, String name) => OrbitNode(
       updatedClock: _clock(2),
     );
 
-Future<void> _closeQuietly(OrbitDatabase db) async {
+Future<void> _closeQuietly(CloudFilesDatabase db) async {
   try {
     await db.close();
   } on Object {
@@ -52,11 +52,11 @@ void main() {
 
   test('node names stay out of the raw file and wrong keys cannot read',
       () async {
-    final dir = await Directory.systemTemp.createTemp('orbit-cipher-test');
-    final file = File('${dir.path}/orbit.sqlite');
+    final dir = await Directory.systemTemp.createTemp('cloudfiles-cipher-test');
+    final file = File('${dir.path}/cloudfiles.sqlite');
     final keyHex = databaseKeyFor(_masterKey);
     try {
-      final db = OrbitDatabase.at(file, databaseKeyHex: keyHex);
+      final db = CloudFilesDatabase.at(file, databaseKeyHex: keyHex);
       await db.saveNode(_node('secret', 'secret-file-name'));
       await db.close();
 
@@ -64,7 +64,7 @@ void main() {
       expect(raw.contains('secret-file-name'), isFalse);
       expect(raw.startsWith('SQLite format 3'), isFalse);
 
-      final reopened = OrbitDatabase.at(file, databaseKeyHex: keyHex);
+      final reopened = CloudFilesDatabase.at(file, databaseKeyHex: keyHex);
       expect(
         (await reopened.allNodes()).single.name,
         'secret-file-name',
@@ -72,7 +72,7 @@ void main() {
       expect(await reopened.searchByName('secret'), hasLength(1));
       await reopened.close();
 
-      final wrong = OrbitDatabase.at(
+      final wrong = CloudFilesDatabase.at(
         file,
         databaseKeyHex: databaseKeyFor(_otherKey),
       );
@@ -84,11 +84,11 @@ void main() {
   }, skip: hostSqlCipherSkipReason);
 
   test('a plaintext database migrates in place and loses its backup', () async {
-    final dir = await Directory.systemTemp.createTemp('orbit-migrate-test');
-    final file = File('${dir.path}/orbit.sqlite');
+    final dir = await Directory.systemTemp.createTemp('cloudfiles-migrate-test');
+    final file = File('${dir.path}/cloudfiles.sqlite');
     final keyHex = databaseKeyFor(_masterKey);
     try {
-      final plain = OrbitDatabase(NativeDatabase(file));
+      final plain = CloudFilesDatabase(NativeDatabase(file));
       await plain.saveNode(_node('secret', 'secret-file-name'));
       await plain.saveVersion(
         FileVersion(
@@ -122,7 +122,7 @@ void main() {
         contains('secret-file-name'),
       );
 
-      final migrated = OrbitDatabase.at(file, databaseKeyHex: keyHex);
+      final migrated = CloudFilesDatabase.at(file, databaseKeyHex: keyHex);
       expect(
         (await migrated.allNodes()).single.name,
         'secret-file-name',
@@ -138,7 +138,7 @@ void main() {
       expect(raw.startsWith('SQLite format 3'), isFalse);
       expect(File('${file.path}.migrating').existsSync(), isFalse);
 
-      final reopened = OrbitDatabase.at(file, databaseKeyHex: keyHex);
+      final reopened = CloudFilesDatabase.at(file, databaseKeyHex: keyHex);
       expect(
         (await reopened.allNodes()).single.name,
         'secret-file-name',
@@ -151,8 +151,8 @@ void main() {
 
   test('failed replace preserves plaintext original and temp for retry',
       () async {
-    final dir = await Directory.systemTemp.createTemp('orbit-migrate-fail');
-    final file = File('${dir.path}/orbit.sqlite');
+    final dir = await Directory.systemTemp.createTemp('cloudfiles-migrate-fail');
+    final file = File('${dir.path}/cloudfiles.sqlite');
     final tempFile = File('${file.path}.migrating');
     final keyHex = databaseKeyFor(_masterKey);
     addTearDown(() {
@@ -160,7 +160,7 @@ void main() {
       if (dir.existsSync()) dir.deleteSync(recursive: true);
     });
     try {
-      final plain = OrbitDatabase(NativeDatabase(file));
+      final plain = CloudFilesDatabase(NativeDatabase(file));
       await plain.saveNode(_node('secret', 'secret-file-name'));
       await plain.close();
       final original = await file.readAsBytes();
@@ -172,7 +172,7 @@ void main() {
         throw const FileSystemException('injected rename failure');
       };
       expect(
-        () => OrbitDatabase.at(file, databaseKeyHex: keyHex),
+        () => CloudFilesDatabase.at(file, databaseKeyHex: keyHex),
         throwsA(isA<DatabaseEncryptionError>()),
       );
       expect(await file.readAsBytes(), original);
@@ -181,7 +181,7 @@ void main() {
       expect(tempFile.existsSync(), isTrue);
 
       debugDatabaseMigrationReplace = null;
-      final recovered = OrbitDatabase.at(file, databaseKeyHex: keyHex);
+      final recovered = CloudFilesDatabase.at(file, databaseKeyHex: keyHex);
       expect(
         (await recovered.allNodes()).single.name,
         'secret-file-name',
@@ -196,20 +196,20 @@ void main() {
   }, skip: hostSqlCipherSkipReason);
 
   test('interrupted migration temp is discarded and retried on open', () async {
-    final dir = await Directory.systemTemp.createTemp('orbit-migrate-crash');
-    final file = File('${dir.path}/orbit.sqlite');
+    final dir = await Directory.systemTemp.createTemp('cloudfiles-migrate-crash');
+    final file = File('${dir.path}/cloudfiles.sqlite');
     final keyHex = databaseKeyFor(_masterKey);
     addTearDown(() {
       if (dir.existsSync()) dir.deleteSync(recursive: true);
     });
     try {
-      final plain = OrbitDatabase(NativeDatabase(file));
+      final plain = CloudFilesDatabase(NativeDatabase(file));
       await plain.saveNode(_node('secret', 'secret-file-name'));
       await plain.close();
       final tempFile = File('${file.path}.migrating')
         ..writeAsStringSync('partial encrypted residue', flush: true);
 
-      final migrated = OrbitDatabase.at(file, databaseKeyHex: keyHex);
+      final migrated = CloudFilesDatabase.at(file, databaseKeyHex: keyHex);
       expect(
         (await migrated.allNodes()).single.name,
         'secret-file-name',

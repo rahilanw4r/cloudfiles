@@ -7,7 +7,7 @@ import '../l10n/l10n.dart';
 import '../main.dart';
 import '../settings/backup_rules.dart';
 import '../ui/liquid_glass.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 import 'document_preview.dart';
 
@@ -144,7 +144,7 @@ class _DocumentPreviewViewState extends ConsumerState<DocumentPreviewView> {
       final max = _scrollController.position.maxScrollExtent;
       if (max <= 0) return;
       final target = (match.start / text.length * max).clamp(0.0, max);
-      final fade = orbitFade(context);
+      final fade = cloudfilesFade(context);
       if (fade == Duration.zero) {
         _scrollController.jumpTo(target);
       } else {
@@ -211,9 +211,9 @@ class _DocumentPreviewViewState extends ConsumerState<DocumentPreviewView> {
           key: const ValueKey('document-preview'),
           controller: _scrollController,
           padding: const EdgeInsets.fromLTRB(
-            OrbitSpacing.six,
+            CloudFilesSpacing.six,
             108,
-            OrbitSpacing.six,
+            CloudFilesSpacing.six,
             160,
           ),
           child: Center(
@@ -229,44 +229,44 @@ class _DocumentPreviewViewState extends ConsumerState<DocumentPreviewView> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: OrbitColors.accentSoft,
-                      borderRadius: BorderRadius.circular(OrbitRadii.full),
+                      color: CloudFilesColors.accentSoft,
+                      borderRadius: BorderRadius.circular(CloudFilesRadii.full),
                     ),
                     child: Text(
                       preview.badge,
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: OrbitColors.accent,
+                        color: CloudFilesColors.accent,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.6,
                       ),
                     ),
                   ),
                   if (preview.message != null) ...[
-                    const SizedBox(height: OrbitSpacing.four),
+                    const SizedBox(height: CloudFilesSpacing.four),
                     _messageRow(theme, preview),
                   ],
                   if (preview.notice != null) ...[
-                    const SizedBox(height: OrbitSpacing.three),
+                    const SizedBox(height: CloudFilesSpacing.three),
                     Container(
                       key: const ValueKey('document-preview-notice'),
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(
-                        horizontal: OrbitSpacing.three,
-                        vertical: OrbitSpacing.two,
+                        horizontal: CloudFilesSpacing.three,
+                        vertical: CloudFilesSpacing.two,
                       ),
                       decoration: BoxDecoration(
-                        color: OrbitColors.surface,
-                        borderRadius: BorderRadius.circular(OrbitRadii.small),
+                        color: CloudFilesColors.surface,
+                        borderRadius: BorderRadius.circular(CloudFilesRadii.small),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          OrbitIcon(
-                            OrbitGlyph.info,
+                          CloudFilesIcon(
+                            CloudFilesGlyph.info,
                             size: 16,
-                            color: OrbitColors.textSecondary,
+                            color: CloudFilesColors.textSecondary,
                           ),
-                          const SizedBox(width: OrbitSpacing.two),
+                          const SizedBox(width: CloudFilesSpacing.two),
                           Expanded(
                             child: Text(
                               preview.notice!,
@@ -279,7 +279,7 @@ class _DocumentPreviewViewState extends ConsumerState<DocumentPreviewView> {
                   ],
                   if (hasText) ...[
                     if (preview.message != null || preview.notice != null)
-                      const SizedBox(height: OrbitSpacing.four),
+                      const SizedBox(height: CloudFilesSpacing.four),
                     _textBody(text, textStyle),
                   ],
                 ],
@@ -288,9 +288,9 @@ class _DocumentPreviewViewState extends ConsumerState<DocumentPreviewView> {
           ),
         ),
         Positioned(
-          left: OrbitSpacing.three,
-          right: OrbitSpacing.three,
-          bottom: OrbitSpacing.three,
+          left: CloudFilesSpacing.three,
+          right: CloudFilesSpacing.three,
+          bottom: CloudFilesSpacing.three,
           child: SafeArea(
             top: false,
             child: Center(
@@ -302,7 +302,7 @@ class _DocumentPreviewViewState extends ConsumerState<DocumentPreviewView> {
                   children: [
                     if (_findOpen) ...[
                       _findPanel(context, theme),
-                      const SizedBox(height: OrbitSpacing.two),
+                      const SizedBox(height: CloudFilesSpacing.two),
                     ],
                     Align(
                       alignment: Alignment.center,
@@ -322,19 +322,19 @@ class _DocumentPreviewViewState extends ConsumerState<DocumentPreviewView> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        OrbitIcon(
-          OrbitGlyph.document,
+        CloudFilesIcon(
+          CloudFilesGlyph.document,
           size: 22,
-          color: OrbitColors.textSecondary,
+          color: CloudFilesColors.textSecondary,
         ),
-        const SizedBox(width: OrbitSpacing.two),
+        const SizedBox(width: CloudFilesSpacing.two),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(preview.message!, style: theme.textTheme.titleMedium),
               if (preview.detail != null) ...[
-                const SizedBox(height: OrbitSpacing.one),
+                const SizedBox(height: CloudFilesSpacing.one),
                 Text(preview.detail!, style: theme.textTheme.bodySmall),
               ],
             ],
@@ -355,12 +355,12 @@ class _DocumentPreviewViewState extends ConsumerState<DocumentPreviewView> {
 
   Widget _toolbar(ThemeData theme) {
     final l10n = context.l10n;
-    final color = OrbitColors.textPrimary;
+    final color = CloudFilesColors.textPrimary;
     return GlassSurface(
       key: const ValueKey('document-reader-toolbar'),
-      borderRadius: BorderRadius.circular(OrbitRadii.full),
+      borderRadius: BorderRadius.circular(CloudFilesRadii.full),
       blur: 14,
-      border: Border.all(color: OrbitColors.hairline),
+      border: Border.all(color: CloudFilesColors.hairline),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -369,25 +369,25 @@ class _DocumentPreviewViewState extends ConsumerState<DocumentPreviewView> {
             key: const ValueKey('document-font-dec'),
             tooltip: l10n.documentDecreaseTextSize,
             onPressed: () => _setFontScale(_fontScale - 0.1),
-            icon: OrbitIcon(OrbitGlyph.textDecrease, color: color),
+            icon: CloudFilesIcon(CloudFilesGlyph.textDecrease, color: color),
           ),
           IconButton(
             key: const ValueKey('document-font-inc'),
             tooltip: l10n.documentIncreaseTextSize,
             onPressed: () => _setFontScale(_fontScale + 0.1),
-            icon: OrbitIcon(OrbitGlyph.textIncrease, color: color),
+            icon: CloudFilesIcon(CloudFilesGlyph.textIncrease, color: color),
           ),
           IconButton(
             key: const ValueKey('document-font-reset'),
             tooltip: l10n.documentResetTextSize,
             onPressed: () => _setFontScale(1),
-            icon: OrbitIcon(OrbitGlyph.textSize, color: color),
+            icon: CloudFilesIcon(CloudFilesGlyph.textSize, color: color),
           ),
           IconButton(
             key: const ValueKey('document-find'),
             tooltip: l10n.documentFindInDocument,
             onPressed: _toggleFind,
-            icon: OrbitIcon(OrbitGlyph.search, color: color),
+            icon: CloudFilesIcon(CloudFilesGlyph.search, color: color),
           ),
         ],
       ),
@@ -401,14 +401,14 @@ class _DocumentPreviewViewState extends ConsumerState<DocumentPreviewView> {
     final noMatches = _query.isNotEmpty && total == 0;
     return GlassSurface(
       key: const ValueKey('document-find-panel'),
-      borderRadius: BorderRadius.circular(OrbitRadii.large),
+      borderRadius: BorderRadius.circular(CloudFilesRadii.large),
       blur: 14,
-      border: Border.all(color: OrbitColors.hairline),
+      border: Border.all(color: CloudFilesColors.hairline),
       padding: const EdgeInsets.fromLTRB(
-        OrbitSpacing.three,
-        OrbitSpacing.one,
-        OrbitSpacing.two,
-        OrbitSpacing.one,
+        CloudFilesSpacing.three,
+        CloudFilesSpacing.one,
+        CloudFilesSpacing.two,
+        CloudFilesSpacing.one,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -434,9 +434,9 @@ class _DocumentPreviewViewState extends ConsumerState<DocumentPreviewView> {
                 key: const ValueKey('document-find-close'),
                 tooltip: l10n.documentCloseFind,
                 onPressed: _closeFind,
-                icon: OrbitIcon(
-                  OrbitGlyph.close,
-                  color: OrbitColors.textPrimary,
+                icon: CloudFilesIcon(
+                  CloudFilesGlyph.close,
+                  color: CloudFilesColors.textPrimary,
                 ),
               ),
             ],
@@ -445,8 +445,8 @@ class _DocumentPreviewViewState extends ConsumerState<DocumentPreviewView> {
             children: [
               Expanded(
                 child: Wrap(
-                  spacing: OrbitSpacing.two,
-                  runSpacing: OrbitSpacing.one,
+                  spacing: CloudFilesSpacing.two,
+                  runSpacing: CloudFilesSpacing.one,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
@@ -459,7 +459,7 @@ class _DocumentPreviewViewState extends ConsumerState<DocumentPreviewView> {
                         l10n.viewerNoMatches,
                         key: const ValueKey('document-find-empty'),
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: OrbitColors.danger,
+                          color: CloudFilesColors.danger,
                         ),
                       ),
                   ],
@@ -469,13 +469,13 @@ class _DocumentPreviewViewState extends ConsumerState<DocumentPreviewView> {
                 key: const ValueKey('document-find-prev'),
                 tooltip: l10n.findPreviousMatch,
                 onPressed: total == 0 ? null : () => _stepMatch(-1),
-                icon: const OrbitIcon(OrbitGlyph.chevronUp),
+                icon: const CloudFilesIcon(CloudFilesGlyph.chevronUp),
               ),
               IconButton(
                 key: const ValueKey('document-find-next'),
                 tooltip: l10n.findNextMatch,
                 onPressed: total == 0 ? null : () => _stepMatch(1),
-                icon: const OrbitIcon(OrbitGlyph.chevronDown),
+                icon: const CloudFilesIcon(CloudFilesGlyph.chevronDown),
               ),
             ],
           ),

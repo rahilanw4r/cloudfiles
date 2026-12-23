@@ -23,7 +23,7 @@ class _App {
     required this.service,
   });
 
-  final OrbitDatabase db;
+  final CloudFilesDatabase db;
   final VaultSession session;
   final VaultService service;
 }
@@ -35,13 +35,13 @@ Future<_App> _start(
   tester.view.physicalSize = const Size(600, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final root = Directory.systemTemp.createTempSync('orbit-search-');
+  final root = Directory.systemTemp.createTempSync('cloudfiles-search-');
   addTearDown(() => root.deleteSync(recursive: true));
   final store = InMemorySecretStore();
   final key = generateMasterKey(random: Random(7));
   await store.writeMasterKey(key);
   final session = VaultSession.fromMasterKey(key);
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   final gateway = await LocalGateway.open(root);
   final metadataGateway = LocalMetadataGateway(root);
@@ -55,14 +55,14 @@ Future<_App> _start(
     if (clock != null) deviceClockProvider.overrideWithValue(clock),
   ];
   await tester.pumpWidget(
-    ProviderScope(overrides: overrides, child: const OrbitApp()),
+    ProviderScope(overrides: overrides, child: const CloudFilesApp()),
   );
   await tester.pumpAndSettle();
   return _App(
     db: db,
     session: session,
     service: ProviderScope.containerOf(
-      tester.element(find.byType(OrbitApp)),
+      tester.element(find.byType(CloudFilesApp)),
       listen: false,
     ).read(vaultServiceProvider),
   );
@@ -71,14 +71,14 @@ Future<_App> _start(
 class _Vault {
   const _Vault({required this.db, required this.service});
 
-  final OrbitDatabase db;
+  final CloudFilesDatabase db;
   final VaultService service;
 }
 
 Future<_Vault> _vault() async {
-  final root = Directory.systemTemp.createTempSync('orbit-rewind-');
+  final root = Directory.systemTemp.createTempSync('cloudfiles-rewind-');
   addTearDown(() => root.deleteSync(recursive: true));
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   final gateway = await LocalGateway.open(root);
   final session = VaultSession.fromMasterKey(
@@ -652,6 +652,6 @@ void main() {
   });
 }
 
-Future<Map<String, OrbitNode>> _current(OrbitDatabase db) async => {
+Future<Map<String, CloudFilesNode>> _current(CloudFilesDatabase db) async => {
       for (final node in await db.allNodes()) node.id: node,
     };

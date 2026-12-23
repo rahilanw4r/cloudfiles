@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'components.dart';
 import 'liquid_glass.dart';
-import 'orbit_icons.dart';
+import 'cloudfiles_icons.dart';
 import 'theme.dart';
 import 'tokens.dart';
 
@@ -15,59 +15,59 @@ class DesignGalleryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: OrbitColors.background,
+      backgroundColor: CloudFilesColors.background,
       appBar: AppBar(title: const Text('Design gallery')),
       body: SafeArea(
         top: false,
         child: ListView(
           key: const ValueKey('design-gallery'),
-          padding: const EdgeInsets.only(bottom: OrbitSpacing.twelve),
+          padding: const EdgeInsets.only(bottom: CloudFilesSpacing.twelve),
           children: [
             const SectionHeading('Colour'),
             Padding(
               padding:
-                  const EdgeInsets.symmetric(horizontal: OrbitSpacing.four),
-              child: OrbitCard(
-                padding: const EdgeInsets.all(OrbitSpacing.three),
+                  const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.four),
+              child: CloudFilesCard(
+                padding: const EdgeInsets.all(CloudFilesSpacing.three),
                 child: Wrap(
-                  spacing: OrbitSpacing.three,
-                  runSpacing: OrbitSpacing.three,
+                  spacing: CloudFilesSpacing.three,
+                  runSpacing: CloudFilesSpacing.three,
                   children: [
-                    _Swatch('Background', OrbitColors.background),
-                    _Swatch('Surface', OrbitColors.surface),
-                    _Swatch('Raised', OrbitColors.surfaceRaised),
-                    _Swatch('Accent', OrbitColors.accent),
-                    _Swatch('Soft accent', OrbitColors.accentSoft),
-                    _Swatch('Accent hover', OrbitColors.accentAlt),
-                    _Swatch('Danger', OrbitColors.danger),
-                    _Swatch('Success', OrbitColors.success),
-                    _Swatch('Warning', OrbitColors.warning),
+                    _Swatch('Background', CloudFilesColors.background),
+                    _Swatch('Surface', CloudFilesColors.surface),
+                    _Swatch('Raised', CloudFilesColors.surfaceRaised),
+                    _Swatch('Accent', CloudFilesColors.accent),
+                    _Swatch('Soft accent', CloudFilesColors.accentSoft),
+                    _Swatch('Accent hover', CloudFilesColors.accentAlt),
+                    _Swatch('Danger', CloudFilesColors.danger),
+                    _Swatch('Success', CloudFilesColors.success),
+                    _Swatch('Warning', CloudFilesColors.warning),
                   ],
                 ),
               ),
             ),
             const SectionHeading('Hero surface'),
             const Padding(
-              padding: EdgeInsets.symmetric(horizontal: OrbitSpacing.four),
+              padding: EdgeInsets.symmetric(horizontal: CloudFilesSpacing.four),
               child: _HeroPreview(),
             ),
             const SectionHeading('Dual-state icons'),
             const Padding(
-              padding: EdgeInsets.symmetric(horizontal: OrbitSpacing.four),
-              child: OrbitCard(
-                padding: EdgeInsets.all(OrbitSpacing.four),
+              padding: EdgeInsets.symmetric(horizontal: CloudFilesSpacing.four),
+              child: CloudFilesCard(
+                padding: EdgeInsets.all(CloudFilesSpacing.four),
                 child: Wrap(
-                  spacing: OrbitSpacing.four,
-                  runSpacing: OrbitSpacing.three,
+                  spacing: CloudFilesSpacing.four,
+                  runSpacing: CloudFilesSpacing.three,
                   children: [
-                    _IconPair(OrbitGlyph.library, 'Library'),
-                    _IconPair(OrbitGlyph.recent, 'Recent'),
-                    _IconPair(OrbitGlyph.settings, 'Settings'),
-                    _IconPair(OrbitGlyph.folder, 'Folder'),
-                    _IconPair(OrbitGlyph.shieldCheck, 'Shield'),
-                    _IconPair(OrbitGlyph.lock, 'Lock'),
-                    _IconPair(OrbitGlyph.cloudCheck, 'Cloud'),
-                    _IconPair(OrbitGlyph.heart, 'Heart'),
+                    _IconPair(CloudFilesGlyph.library, 'Library'),
+                    _IconPair(CloudFilesGlyph.recent, 'Recent'),
+                    _IconPair(CloudFilesGlyph.settings, 'Settings'),
+                    _IconPair(CloudFilesGlyph.folder, 'Folder'),
+                    _IconPair(CloudFilesGlyph.shieldCheck, 'Shield'),
+                    _IconPair(CloudFilesGlyph.lock, 'Lock'),
+                    _IconPair(CloudFilesGlyph.cloudCheck, 'Cloud'),
+                    _IconPair(CloudFilesGlyph.heart, 'Heart'),
                   ],
                 ),
               ),
@@ -75,27 +75,27 @@ class DesignGalleryScreen extends StatelessWidget {
             const SectionHeading('Grouped rows'),
             Padding(
               padding:
-                  const EdgeInsets.symmetric(horizontal: OrbitSpacing.four),
-              child: OrbitCard(
+                  const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.four),
+              child: CloudFilesCard(
                 child: Column(
                   children: [
-                    OrbitPressable(
+                    CloudFilesPressable(
                       onTap: () {},
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 64),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: OrbitSpacing.four,
-                            vertical: OrbitSpacing.three,
+                            horizontal: CloudFilesSpacing.four,
+                            vertical: CloudFilesSpacing.three,
                           ),
                           child: Row(
                             children: [
                               IconBadge(
-                                glyph: OrbitGlyph.lock,
-                                color: OrbitColors.accent,
+                                glyph: CloudFilesGlyph.lock,
+                                color: CloudFilesColors.accent,
                                 size: 40,
                               ),
-                              const SizedBox(width: OrbitSpacing.three),
+                              const SizedBox(width: CloudFilesSpacing.three),
                               Expanded(
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
@@ -113,32 +113,32 @@ class DesignGalleryScreen extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              OrbitIcon(
-                                OrbitGlyph.chevronRight,
+                              CloudFilesIcon(
+                                CloudFilesGlyph.chevronRight,
                                 size: 20,
-                                color: OrbitColors.textSecondary,
+                                color: CloudFilesColors.textSecondary,
                               ),
                             ],
                           ),
                         ),
                       ),
                     ),
-                    const OrbitRowDivider(),
+                    const CloudFilesRowDivider(),
                     ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 64),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: OrbitSpacing.four,
-                          vertical: OrbitSpacing.three,
+                          horizontal: CloudFilesSpacing.four,
+                          vertical: CloudFilesSpacing.three,
                         ),
                         child: Row(
                           children: [
                             IconBadge(
-                              glyph: OrbitGlyph.shieldCheck,
-                              color: OrbitColors.success,
+                              glyph: CloudFilesGlyph.shieldCheck,
+                              color: CloudFilesColors.success,
                               size: 40,
                             ),
-                            const SizedBox(width: OrbitSpacing.three),
+                            const SizedBox(width: CloudFilesSpacing.three),
                             Expanded(
                               child: Text(
                                 'Tinted icon tiles and inset dividers',
@@ -156,19 +156,19 @@ class DesignGalleryScreen extends StatelessWidget {
             const SectionHeading('Liquid glass'),
             Padding(
               padding:
-                  const EdgeInsets.symmetric(horizontal: OrbitSpacing.four),
+                  const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.four),
               child: Container(
                 constraints: const BoxConstraints(minHeight: 84),
-                padding: const EdgeInsets.all(OrbitSpacing.four),
+                padding: const EdgeInsets.all(CloudFilesSpacing.four),
                 decoration: BoxDecoration(
-                  gradient: OrbitColors.accentGradient,
-                  borderRadius: BorderRadius.circular(OrbitRadii.xl),
+                  gradient: CloudFilesColors.accentGradient,
+                  borderRadius: BorderRadius.circular(CloudFilesRadii.xl),
                 ),
                 child: Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: OrbitSpacing.three,
-                  runSpacing: OrbitSpacing.three,
+                  spacing: CloudFilesSpacing.three,
+                  runSpacing: CloudFilesSpacing.three,
                   children: [
                     GlassPill(
                       selected: true,
@@ -191,27 +191,27 @@ class DesignGalleryScreen extends StatelessWidget {
             const SectionHeading('Typography'),
             Padding(
               padding:
-                  const EdgeInsets.symmetric(horizontal: OrbitSpacing.four),
-              child: OrbitCard(
-                padding: const EdgeInsets.all(OrbitSpacing.four),
+                  const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.four),
+              child: CloudFilesCard(
+                padding: const EdgeInsets.all(CloudFilesSpacing.four),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Display', style: theme.textTheme.displaySmall),
-                    const SizedBox(height: OrbitSpacing.two),
+                    const SizedBox(height: CloudFilesSpacing.two),
                     Text('Headline', style: theme.textTheme.headlineSmall),
-                    const SizedBox(height: OrbitSpacing.two),
+                    const SizedBox(height: CloudFilesSpacing.two),
                     Text('Title', style: theme.textTheme.titleMedium),
-                    const SizedBox(height: OrbitSpacing.two),
+                    const SizedBox(height: CloudFilesSpacing.two),
                     Text(
                       'Body text stays readable at 14.5 pixels with '
                       'comfortable line height.',
                       style: theme.textTheme.bodyMedium,
                     ),
-                    const SizedBox(height: OrbitSpacing.two),
+                    const SizedBox(height: CloudFilesSpacing.two),
                     Text(
                       'Secondary detail · 128.4 MB',
-                      style: orbitTabularStyle(theme.textTheme.bodySmall),
+                      style: cloudfilesTabularStyle(theme.textTheme.bodySmall),
                     ),
                   ],
                 ),
@@ -220,15 +220,15 @@ class DesignGalleryScreen extends StatelessWidget {
             const SectionHeading('Buttons and chips'),
             Padding(
               padding:
-                  const EdgeInsets.symmetric(horizontal: OrbitSpacing.four),
-              child: OrbitCard(
-                padding: const EdgeInsets.all(OrbitSpacing.four),
+                  const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.four),
+              child: CloudFilesCard(
+                padding: const EdgeInsets.all(CloudFilesSpacing.four),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Wrap(
-                      spacing: OrbitSpacing.three,
-                      runSpacing: OrbitSpacing.three,
+                      spacing: CloudFilesSpacing.three,
+                      runSpacing: CloudFilesSpacing.three,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         FilledButton(
@@ -246,14 +246,14 @@ class DesignGalleryScreen extends StatelessWidget {
                         IconButton(
                           tooltip: 'Add',
                           onPressed: () {},
-                          icon: const OrbitIcon(OrbitGlyph.add),
+                          icon: const CloudFilesIcon(CloudFilesGlyph.add),
                         ),
                       ],
                     ),
-                    const SizedBox(height: OrbitSpacing.four),
+                    const SizedBox(height: CloudFilesSpacing.four),
                     Wrap(
-                      spacing: OrbitSpacing.two,
-                      runSpacing: OrbitSpacing.two,
+                      spacing: CloudFilesSpacing.two,
+                      runSpacing: CloudFilesSpacing.two,
                       children: [
                         FilterChip(
                           label: const Text('All'),
@@ -266,8 +266,8 @@ class DesignGalleryScreen extends StatelessWidget {
                           onSelected: (_) {},
                         ),
                         ChoiceChip(
-                          avatar: const OrbitIcon(
-                            OrbitGlyph.moon,
+                          avatar: const CloudFilesIcon(
+                            CloudFilesGlyph.moon,
                             size: 18,
                           ),
                           label: const Text('Dark'),
@@ -282,22 +282,22 @@ class DesignGalleryScreen extends StatelessWidget {
             ),
             const SectionHeading('Controls'),
             const Padding(
-              padding: EdgeInsets.symmetric(horizontal: OrbitSpacing.four),
+              padding: EdgeInsets.symmetric(horizontal: CloudFilesSpacing.four),
               child: _ControlsPreview(),
             ),
             const SectionHeading('File tiles'),
             Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: OrbitSpacing.four,
+                horizontal: CloudFilesSpacing.four,
               ),
-              child: OrbitCard(
-                padding: const EdgeInsets.all(OrbitSpacing.four),
+              child: CloudFilesCard(
+                padding: const EdgeInsets.all(CloudFilesSpacing.four),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Wrap(
-                      spacing: OrbitSpacing.four,
-                      runSpacing: OrbitSpacing.three,
+                      spacing: CloudFilesSpacing.four,
+                      runSpacing: CloudFilesSpacing.three,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         TypeTile(name: 'Folder', folder: true),
@@ -308,30 +308,30 @@ class DesignGalleryScreen extends StatelessWidget {
                         TypeTile(name: 'data.bin'),
                       ],
                     ),
-                    const SizedBox(height: OrbitSpacing.four),
+                    const SizedBox(height: CloudFilesSpacing.four),
                     Wrap(
-                      spacing: OrbitSpacing.three,
-                      runSpacing: OrbitSpacing.three,
+                      spacing: CloudFilesSpacing.three,
+                      runSpacing: CloudFilesSpacing.three,
                       children: [
                         IconBadge(
-                          glyph: OrbitGlyph.lock,
-                          color: OrbitColors.accent,
+                          glyph: CloudFilesGlyph.lock,
+                          color: CloudFilesColors.accent,
                           filled: true,
                           size: 44,
                         ),
                         IconBadge(
-                          glyph: OrbitGlyph.image,
-                          color: OrbitColors.success,
+                          glyph: CloudFilesGlyph.image,
+                          color: CloudFilesColors.success,
                           size: 44,
                         ),
                         IconBadge(
-                          glyph: OrbitGlyph.movie,
-                          color: OrbitColors.warning,
+                          glyph: CloudFilesGlyph.movie,
+                          color: CloudFilesColors.warning,
                           size: 44,
                         ),
                         IconBadge(
-                          glyph: OrbitGlyph.musicNote,
-                          color: OrbitColors.accent,
+                          glyph: CloudFilesGlyph.musicNote,
+                          color: CloudFilesColors.accent,
                           size: 44,
                         ),
                       ],
@@ -343,21 +343,21 @@ class DesignGalleryScreen extends StatelessWidget {
             const SectionHeading('Progress'),
             Padding(
               padding:
-                  const EdgeInsets.symmetric(horizontal: OrbitSpacing.four),
-              child: OrbitCard(
-                padding: const EdgeInsets.all(OrbitSpacing.four),
+                  const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.four),
+              child: CloudFilesCard(
+                padding: const EdgeInsets.all(CloudFilesSpacing.four),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(OrbitRadii.full),
+                      borderRadius: BorderRadius.circular(CloudFilesRadii.full),
                       child: LinearProgressIndicator(
                         value: 0.62,
                         minHeight: 7,
-                        backgroundColor: OrbitColors.surface,
+                        backgroundColor: CloudFilesColors.surface,
                       ),
                     ),
-                    const SizedBox(height: OrbitSpacing.three),
+                    const SizedBox(height: CloudFilesSpacing.three),
                     const Row(
                       children: [
                         SizedBox(
@@ -365,7 +365,7 @@ class DesignGalleryScreen extends StatelessWidget {
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
-                        SizedBox(width: OrbitSpacing.three),
+                        SizedBox(width: CloudFilesSpacing.three),
                         Expanded(child: Text('Working on it')),
                       ],
                     ),
@@ -385,8 +385,8 @@ class DesignGalleryScreen extends StatelessWidget {
               ),
             ),
             const SectionHeading('Empty state'),
-            OrbitEmptyState(
-              glyph: OrbitGlyph.folder,
+            CloudFilesEmptyState(
+              glyph: CloudFilesGlyph.folder,
               title: 'Nothing here yet',
               body: 'Plain words, one clear action, and plenty of breathing '
                   'room. This is the empty state pattern used across screens.',
@@ -414,8 +414,8 @@ class _ControlsPreviewState extends State<_ControlsPreview> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return OrbitCard(
-      padding: const EdgeInsets.all(OrbitSpacing.four),
+    return CloudFilesCard(
+      padding: const EdgeInsets.all(CloudFilesSpacing.four),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -433,7 +433,7 @@ class _ControlsPreviewState extends State<_ControlsPreview> {
               ),
             ],
           ),
-          const SizedBox(height: OrbitSpacing.two),
+          const SizedBox(height: CloudFilesSpacing.two),
           Slider(
             value: _value,
             onChanged: (value) => setState(() => _value = value),
@@ -447,7 +447,7 @@ class _ControlsPreviewState extends State<_ControlsPreview> {
 class _IconPair extends StatelessWidget {
   const _IconPair(this.glyph, this.label);
 
-  final OrbitGlyph glyph;
+  final CloudFilesGlyph glyph;
   final String label;
 
   @override
@@ -460,13 +460,13 @@ class _IconPair extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              OrbitIcon(glyph, size: 22, color: OrbitColors.textSecondary),
+              CloudFilesIcon(glyph, size: 22, color: CloudFilesColors.textSecondary),
               const SizedBox(width: 6),
-              OrbitIcon(
+              CloudFilesIcon(
                 glyph,
                 size: 22,
                 filled: true,
-                color: OrbitColors.accent,
+                color: CloudFilesColors.accent,
               ),
             ],
           ),
@@ -489,17 +489,17 @@ class _HeroPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return OrbitCard(
-      padding: const EdgeInsets.all(OrbitSpacing.four),
+    return CloudFilesCard(
+      padding: const EdgeInsets.all(CloudFilesSpacing.four),
       child: Row(
         children: [
           IconBadge(
-            glyph: OrbitGlyph.lock,
-            color: OrbitColors.accent,
+            glyph: CloudFilesGlyph.lock,
+            color: CloudFilesColors.accent,
             filled: true,
             size: 48,
           ),
-          const SizedBox(width: OrbitSpacing.three),
+          const SizedBox(width: CloudFilesSpacing.three),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -512,14 +512,14 @@ class _HeroPreview extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   '12 files · 3 folders',
-                  style: orbitTabularStyle(theme.textTheme.bodySmall),
+                  style: cloudfilesTabularStyle(theme.textTheme.bodySmall),
                 ),
               ],
             ),
           ),
-          OrbitIcon(
-            OrbitGlyph.chevronRight,
-            color: OrbitColors.accent,
+          CloudFilesIcon(
+            CloudFilesGlyph.chevronRight,
+            color: CloudFilesColors.accent,
           ),
         ],
       ),
@@ -548,8 +548,8 @@ class _Swatch extends StatelessWidget {
             height: 46,
             decoration: BoxDecoration(
               color: color,
-              borderRadius: BorderRadius.circular(OrbitRadii.tile),
-              border: Border.all(color: OrbitColors.hairline),
+              borderRadius: BorderRadius.circular(CloudFilesRadii.tile),
+              border: Border.all(color: CloudFilesColors.hairline),
             ),
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -567,7 +567,7 @@ class _Swatch extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             _hex(color),
-            style: orbitTabularStyle(Theme.of(context).textTheme.labelSmall),
+            style: cloudfilesTabularStyle(Theme.of(context).textTheme.labelSmall),
           ),
         ],
       ),

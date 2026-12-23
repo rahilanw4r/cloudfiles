@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class _OrbitPalette {
-  const _OrbitPalette({
+class _CloudFilesPalette {
+  const _CloudFilesPalette({
     required this.background,
     required this.surface,
     required this.surfaceRaised,
@@ -52,7 +52,7 @@ class _OrbitPalette {
 // calm cloud-teal accent (#0B6B7A) and crisp white cards. Foreground, accent,
 // and status colors clear WCAG AA (4.5:1) on background, surface, and raised
 // surfaces.
-const _lightPalette = _OrbitPalette(
+const _lightPalette = _CloudFilesPalette(
   background: Color(0xFFF5F8FA),
   surface: Color(0xFFE9F0F3),
   surfaceRaised: Color(0xFFFFFFFF),
@@ -78,7 +78,7 @@ const _lightPalette = _OrbitPalette(
 
 // CloudFiles dark palette: deep slate-OLED canvas (#0B0F14) with elevated
 // charcoal cards (#181F26) and luminous aqua accent (#6AD1E0).
-const _darkPalette = _OrbitPalette(
+const _darkPalette = _CloudFilesPalette(
   background: Color(0xFF0B0F14),
   surface: Color(0xFF12181F),
   surfaceRaised: Color(0xFF181F26),
@@ -102,35 +102,35 @@ const _darkPalette = _OrbitPalette(
   toastAction: Color(0xFF6AD1E0),
 );
 
-bool _orbitDark = false;
-Color? _orbitDynamicSeed;
-_OrbitPalette? _seededLight;
-_OrbitPalette? _seededDark;
+bool _cloudfilesDark = false;
+Color? _cloudfilesDynamicSeed;
+_CloudFilesPalette? _seededLight;
+_CloudFilesPalette? _seededDark;
 
-bool get orbitDarkMode => _orbitDark;
+bool get cloudfilesDarkMode => _cloudfilesDark;
 
-/// Sets the palette read by [OrbitColors]. Call before building ThemeData
+/// Sets the palette read by [CloudFilesColors]. Call before building ThemeData
 /// and rebuild widgets that depend on Theme so they pick up the new colors.
-void setOrbitDarkMode(bool dark) {
-  _orbitDark = dark;
+void setCloudFilesDarkMode(bool dark) {
+  _cloudfilesDark = dark;
 }
 
-/// Android 12+ wallpaper seed, or null for the default Orbit blue.
-Color? get orbitDynamicSeed => _orbitDynamicSeed;
+/// Android 12+ wallpaper seed, or null for the default CloudFiles blue.
+Color? get cloudfilesDynamicSeed => _cloudfilesDynamicSeed;
 
-/// Sets the wallpaper seed read by [OrbitColors]. Null restores the default
-/// Orbit blue palette. Derived palettes are cached per seed.
-void setOrbitDynamicSeed(Color? seed) {
-  if (seed?.value == _orbitDynamicSeed?.value) return;
-  _orbitDynamicSeed = seed;
+/// Sets the wallpaper seed read by [CloudFilesColors]. Null restores the default
+/// CloudFiles blue palette. Derived palettes are cached per seed.
+void setCloudFilesDynamicSeed(Color? seed) {
+  if (seed?.value == _cloudfilesDynamicSeed?.value) return;
+  _cloudfilesDynamicSeed = seed;
   _seededLight = null;
   _seededDark = null;
 }
 
-_OrbitPalette _activePalette() {
-  final seed = _orbitDynamicSeed;
-  if (seed == null) return _orbitDark ? _darkPalette : _lightPalette;
-  if (_orbitDark) {
+_CloudFilesPalette _activePalette() {
+  final seed = _cloudfilesDynamicSeed;
+  if (seed == null) return _cloudfilesDark ? _darkPalette : _lightPalette;
+  if (_cloudfilesDark) {
     return _seededDark ??= _derivePalette(seed, dark: true);
   }
   return _seededLight ??= _derivePalette(seed, dark: false);
@@ -186,7 +186,7 @@ Color _mix(Color base, Color tint, double amount) =>
 /// Builds a palette from a wallpaper seed. Surfaces take a light seed tint,
 /// the dark canvas stays deep OLED, and every foreground pair is pushed
 /// until it clears WCAG AA so arbitrary wallpapers never break contrast.
-_OrbitPalette _derivePalette(Color seed, {required bool dark}) {
+_CloudFilesPalette _derivePalette(Color seed, {required bool dark}) {
   final base = dark ? _darkPalette : _lightPalette;
   final scheme = ColorScheme.fromSeed(
     seedColor: seed,
@@ -214,7 +214,7 @@ _OrbitPalette _derivePalette(Color seed, {required bool dark}) {
   final onAccent = _ensureContrast(scheme.onPrimary, [accent]);
   final toastBackground = _mix(base.toastBackground, textTint, 0.05);
 
-  return _OrbitPalette(
+  return _CloudFilesPalette(
     background: background,
     surface: surface,
     surfaceRaised: surfaceRaised,
@@ -244,15 +244,15 @@ _OrbitPalette _derivePalette(Color seed, {required bool dark}) {
 }
 
 /// Semantic colors. Light is the default; dark tokens use the same names.
-abstract final class OrbitColors {
-  static bool get isDark => _orbitDark;
-  static _OrbitPalette get _p => _activePalette();
+abstract final class CloudFilesColors {
+  static bool get isDark => _cloudfilesDark;
+  static _CloudFilesPalette get _p => _activePalette();
 
-  /// Current wallpaper seed, or null for the default Orbit blue palette.
-  static Color? get dynamicSeed => _orbitDynamicSeed;
+  /// Current wallpaper seed, or null for the default CloudFiles blue palette.
+  static Color? get dynamicSeed => _cloudfilesDynamicSeed;
 
-  /// Same as [setOrbitDynamicSeed].
-  static void setDynamicSeed(Color? seed) => setOrbitDynamicSeed(seed);
+  /// Same as [setCloudFilesDynamicSeed].
+  static void setDynamicSeed(Color? seed) => setCloudFilesDynamicSeed(seed);
 
   static Color get background => _p.background;
   static Color get surface => _p.surface;
@@ -307,7 +307,7 @@ abstract final class OrbitColors {
 }
 
 /// One UI radius ramp: 26 focus blocks, 18 inner controls, 12 tiles, 10 grid.
-abstract final class OrbitRadii {
+abstract final class CloudFilesRadii {
   static const small = 12.0;
   static const tile = 12.0;
   static const gridTile = 10.0;
@@ -322,7 +322,7 @@ abstract final class OrbitRadii {
 }
 
 /// Fixed dark chrome used over edge-to-edge media in either app theme.
-abstract final class OrbitViewerColors {
+abstract final class CloudFilesViewerColors {
   static const Color chrome = Color(0xFF16171A);
   static const Color menu = Color(0xFF1B1B1E);
   static const Color menuRaised = Color(0xFF242428);
@@ -333,7 +333,7 @@ abstract final class OrbitViewerColors {
   static const Color danger = Color(0xFFFF8A80);
 }
 
-abstract final class OrbitSpacing {
+abstract final class CloudFilesSpacing {
   static const one = 4.0;
   static const two = 8.0;
   static const three = 12.0;
@@ -348,7 +348,7 @@ abstract final class OrbitSpacing {
 }
 
 /// 180ms is the shared fade and press timing.
-Duration orbitFade(BuildContext context) =>
+Duration cloudfilesFade(BuildContext context) =>
     MediaQuery.of(context).disableAnimations
         ? Duration.zero
         : const Duration(milliseconds: 180);

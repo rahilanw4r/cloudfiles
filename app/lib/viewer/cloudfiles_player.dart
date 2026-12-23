@@ -6,10 +6,10 @@ import 'package:flutter/widgets.dart';
 
 import 'media_tracks.dart';
 
-const String orbitMedia3ChannelName = 'cloudfiles/media3';
+const String cloudfilesMedia3ChannelName = 'cloudfiles/media3';
 
 /// Redacts loopback URLs, tokens, and local paths from playback error text.
-String sanitizeOrbitPlaybackError(String raw) {
+String sanitizeCloudFilesPlaybackError(String raw) {
   var text = raw.trim();
   String? errorCode;
   final codeMatch = RegExp(
@@ -58,8 +58,8 @@ String sanitizeOrbitPlaybackError(String raw) {
 }
 
 /// Immutable playback state reported by the native Media3 player.
-class OrbitPlayerState {
-  const OrbitPlayerState({
+class CloudFilesPlayerState {
+  const CloudFilesPlayerState({
     this.playing = false,
     this.playbackState = 0,
     this.isBuffering = false,
@@ -103,8 +103,8 @@ class OrbitPlayerState {
   MediaTrackSelection? get selectedAudio => tracks.selectedAudio;
   MediaTrackSelection? get selectedText => tracks.selectedText;
 
-  OrbitPlayerState withError(String? message) {
-    return OrbitPlayerState(
+  CloudFilesPlayerState withError(String? message) {
+    return CloudFilesPlayerState(
       playing: playing,
       playbackState: playbackState,
       isBuffering: isBuffering,
@@ -122,15 +122,15 @@ class OrbitPlayerState {
     );
   }
 
-  factory OrbitPlayerState.fromEvent(Map<Object?, Object?> raw) {
+  factory CloudFilesPlayerState.fromEvent(Map<Object?, Object?> raw) {
     final playbackState = _asInt(raw['playbackState']) ?? 0;
     final rawBuffering = raw['isBuffering'];
     final rawEnded = raw['ended'];
     final rawError = raw['error'];
     final errorText = rawError is String && rawError.trim().isNotEmpty
-        ? sanitizeOrbitPlaybackError(rawError)
+        ? sanitizeCloudFilesPlaybackError(rawError)
         : null;
-    return OrbitPlayerState(
+    return CloudFilesPlayerState(
       playing: raw['playing'] == true,
       playbackState: playbackState,
       isBuffering: rawBuffering is bool ? rawBuffering : playbackState == 2,
@@ -150,8 +150,8 @@ class OrbitPlayerState {
 }
 
 /// Flutter texture view backed by the native Media3 player surface.
-class OrbitVideoSurface extends StatelessWidget {
-  const OrbitVideoSurface({
+class CloudFilesVideoSurface extends StatelessWidget {
+  const CloudFilesVideoSurface({
     super.key,
     required this.textureId,
     this.aspectRatio,
@@ -176,9 +176,9 @@ class OrbitVideoSurface extends StatelessWidget {
 ///
 /// On non-Android platforms (and when the native plugin is missing) every
 /// operation is a safe no-op and [available] stays false.
-class OrbitMedia3Player extends ChangeNotifier {
-  OrbitMedia3Player({MethodChannel? channel, bool? isAndroid})
-      : _channel = channel ?? const MethodChannel(orbitMedia3ChannelName),
+class CloudFilesMedia3Player extends ChangeNotifier {
+  CloudFilesMedia3Player({MethodChannel? channel, bool? isAndroid})
+      : _channel = channel ?? const MethodChannel(cloudfilesMedia3ChannelName),
         _isAndroid = isAndroid ?? Platform.isAndroid {
     if (_isAndroid) {
       _channel.setMethodCallHandler(_handleNativeCall);
@@ -195,11 +195,11 @@ class OrbitMedia3Player extends ChangeNotifier {
   bool _disposed = false;
   bool _available = false;
   int? _textureId;
-  OrbitPlayerState _state = const OrbitPlayerState();
+  CloudFilesPlayerState _state = const CloudFilesPlayerState();
 
   int? get textureId => _textureId;
   bool get available => _available;
-  OrbitPlayerState get state => _state;
+  CloudFilesPlayerState get state => _state;
 
   Future<int?> create() async {
     if (!_isAndroid || _disposed) return null;
@@ -352,7 +352,7 @@ class OrbitMedia3Player extends ChangeNotifier {
     final hadPlayer = _available || _textureId != null;
     _textureId = null;
     _available = false;
-    _state = const OrbitPlayerState();
+    _state = const CloudFilesPlayerState();
     if (_isAndroid && hadPlayer) {
       try {
         await _channel.invokeMethod<void>('release');
@@ -401,7 +401,7 @@ class OrbitMedia3Player extends ChangeNotifier {
     if (_disposed || call.method != 'onMediaEvent') return null;
     final arguments = call.arguments;
     if (arguments is Map) {
-      _state = OrbitPlayerState.fromEvent(
+      _state = CloudFilesPlayerState.fromEvent(
         Map<Object?, Object?>.from(arguments),
       );
       notifyListeners();
@@ -424,7 +424,7 @@ class OrbitMedia3Player extends ChangeNotifier {
       if (error.message != null && error.message!.isNotEmpty) error.message!,
     ];
     final raw = parts.isEmpty ? 'Playback request failed.' : parts.join(': ');
-    _state = _state.withError(sanitizeOrbitPlaybackError(raw));
+    _state = _state.withError(sanitizeCloudFilesPlaybackError(raw));
     notifyListeners();
   }
 }

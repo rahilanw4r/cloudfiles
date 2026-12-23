@@ -317,7 +317,7 @@ class _PendingSleep {
 /// upload path, because the bundle stream fixes the standard geometry.
 class TransferQueue {
   TransferQueue({
-    required OrbitDatabase db,
+    required CloudFilesDatabase db,
     required VaultService vault,
     required TelegramGateway gateway,
     required Directory stagingRoot,
@@ -375,7 +375,7 @@ class TransferQueue {
     }
   }
 
-  final OrbitDatabase _db;
+  final CloudFilesDatabase _db;
   final VaultService _vault;
   final TelegramGateway _gateway;
   final Directory _stagingRoot;
@@ -627,7 +627,7 @@ class TransferQueue {
         moveSource: moveSource,
       );
     } on Object {
-      // moveSource marks an Orbit-owned cache copy, so a failed enqueue
+      // moveSource marks an CloudFiles-owned cache copy, so a failed enqueue
       // removes it instead of leaving another plaintext file behind.
       if (moveSource) await _deleteFileQuietly(source);
       rethrow;
@@ -680,7 +680,7 @@ class TransferQueue {
     final wrappedFileKey =
         base64Encode(wrapFileKey(_session.filewrapKey, fileKey));
     await start();
-    // A picker or share source already lives in Orbit's private cache. Move it
+    // A picker or share source already lives in CloudFiles's private cache. Move it
     // straight into staging when possible, saving a full read and write.
     var moved = false;
     if (moveSource) {

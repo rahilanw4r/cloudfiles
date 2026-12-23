@@ -15,7 +15,7 @@ void main() {
   late List<ShareInbox> inboxes;
 
   setUp(() {
-    temp = Directory.systemTemp.createTempSync('orbit-share-test-');
+    temp = Directory.systemTemp.createTempSync('cloudfiles-share-test-');
     shared = Directory(p.join(temp.path, 'shared'))..createSync();
     inboxes = [];
     addTearDown(() {

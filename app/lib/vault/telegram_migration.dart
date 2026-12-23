@@ -25,7 +25,7 @@ class TelegramMigrationResult {
 /// The local database and files stay untouched until that final switch.
 Future<TelegramMigrationResult> migrateLocalVaultToTelegram({
   required VaultSession session,
-  required OrbitDatabase db,
+  required CloudFilesDatabase db,
   required Directory vaultRoot,
   required TelegramGateway localGateway,
   required TelegramCredentialStore credentialStore,

@@ -15,8 +15,8 @@ import 'package:cloudfiles/vault/parity.dart';
 
 final _fileKey = Uint8List.fromList(List<int>.generate(32, (i) => i + 1));
 final _masterKey = Uint8List.fromList(List<int>.generate(32, (i) => 100 - i));
-final _wrappingKey = deriveOrbitKey(_masterKey, 'filewrap');
-final _dedupSecret = deriveOrbitKey(_masterKey, 'dedup');
+final _wrappingKey = deriveCloudFilesKey(_masterKey, 'filewrap');
+final _dedupSecret = deriveCloudFilesKey(_masterKey, 'dedup');
 
 HybridClock _clock() => const HybridClock(
       physicalMillis: 1800000000000,
@@ -24,12 +24,12 @@ HybridClock _clock() => const HybridClock(
       deviceId: 'health-test',
     );
 
-Future<(OrbitDatabase, UploadResult)> _seed(
+Future<(CloudFilesDatabase, UploadResult)> _seed(
   TelegramGateway gateway, {
   int size = 1000,
   int blockSize = 128,
 }) async {
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   final random = Random(7);
   final plain = Uint8List.fromList(
     [for (var i = 0; i < size; i++) random.nextInt(256)],
@@ -46,7 +46,7 @@ Future<(OrbitDatabase, UploadResult)> _seed(
     gateway: gateway,
     clockFactory: _clock,
   );
-  final node = OrbitNode(
+  final node = CloudFilesNode(
     id: 'node-health',
     parentId: null,
     name: 'health.bin',
@@ -76,7 +76,7 @@ void main() {
   });
 
   test('a removed part is reported missing', () async {
-    final root = await Directory.systemTemp.createTemp('orbit-health');
+    final root = await Directory.systemTemp.createTemp('cloudfiles-health');
     addTearDown(() => root.delete(recursive: true));
     final gateway = await LocalGateway.open(root);
     final (db, upload) = await _seed(gateway);
@@ -94,7 +94,7 @@ void main() {
   });
 
   test('a corrupted part is reported unreadable', () async {
-    final root = await Directory.systemTemp.createTemp('orbit-health');
+    final root = await Directory.systemTemp.createTemp('cloudfiles-health');
     addTearDown(() => root.delete(recursive: true));
     final gateway = await LocalGateway.open(root);
     final (db, upload) = await _seed(gateway);
@@ -161,7 +161,7 @@ void main() {
 
   test('a corrupted tail block in a multi-block part is reported unreadable',
       () async {
-    final root = await Directory.systemTemp.createTemp('orbit-health-tail');
+    final root = await Directory.systemTemp.createTemp('cloudfiles-health-tail');
     addTearDown(() => root.delete(recursive: true));
     final gateway = await LocalGateway.open(root);
     final (db, upload) = await _seed(gateway);
@@ -188,7 +188,7 @@ void main() {
 
   test('corrupted parity shard is rejected without overwriting PartRef',
       () async {
-    final root = await Directory.systemTemp.createTemp('orbit-health-parity');
+    final root = await Directory.systemTemp.createTemp('cloudfiles-health-parity');
     addTearDown(() => root.delete(recursive: true));
     final gateway = await LocalGateway.open(root);
     final (db, upload) = await _seed(gateway);
@@ -243,7 +243,7 @@ void main() {
   });
 
   test('valid parity repair invokes onVersionRepaired callback', () async {
-    final root = await Directory.systemTemp.createTemp('orbit-health-cb');
+    final root = await Directory.systemTemp.createTemp('cloudfiles-health-cb');
     addTearDown(() => root.delete(recursive: true));
     final gateway = await LocalGateway.open(root);
     final (db, upload) = await _seed(gateway);

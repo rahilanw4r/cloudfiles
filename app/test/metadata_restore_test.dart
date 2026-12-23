@@ -21,8 +21,8 @@ const _fileSize = 200 * 1024;
 void main() {
   test('fresh install rebuilds the vault from its phrase and the channel',
       () async {
-    final dbA = OrbitDatabase.memory();
-    final dbB = OrbitDatabase.memory();
+    final dbA = CloudFilesDatabase.memory();
+    final dbB = CloudFilesDatabase.memory();
     addTearDown(() async {
       await dbA.close();
       await dbB.close();
@@ -57,7 +57,7 @@ void main() {
     final photosClock = clock();
     final cameraClock = clock();
 
-    final photos = OrbitNode(
+    final photos = CloudFilesNode(
       id: photosId,
       parentId: null,
       name: 'Photos',
@@ -65,7 +65,7 @@ void main() {
       createdClock: photosClock,
       updatedClock: photosClock,
     );
-    final camera = OrbitNode(
+    final camera = CloudFilesNode(
       id: cameraId,
       parentId: photosId,
       name: 'camera.bin',
@@ -95,7 +95,7 @@ void main() {
     await dbA.saveVersion(upload.version, upload.parts);
 
     await syncA.appendOp(
-      OrbitOp(
+      CloudFilesOp(
         id: 'op-photos',
         clock: photosClock,
         deviceId: _deviceA,
@@ -105,7 +105,7 @@ void main() {
       ),
     );
     await syncA.appendOp(
-      OrbitOp(
+      CloudFilesOp(
         id: 'op-camera',
         clock: cameraClock,
         deviceId: _deviceA,
@@ -189,8 +189,8 @@ void main() {
   });
 
   test('snapshot state survives replaying only later ops', () async {
-    final dbA = OrbitDatabase.memory();
-    final dbB = OrbitDatabase.memory();
+    final dbA = CloudFilesDatabase.memory();
+    final dbB = CloudFilesDatabase.memory();
     addTearDown(() async {
       await dbA.close();
       await dbB.close();
@@ -219,7 +219,7 @@ void main() {
 
     final firstClock = clock();
     final secondClock = clock();
-    final first = OrbitNode(
+    final first = CloudFilesNode(
       id: 'node-first',
       parentId: null,
       name: 'First',
@@ -227,7 +227,7 @@ void main() {
       createdClock: firstClock,
       updatedClock: firstClock,
     );
-    final second = OrbitNode(
+    final second = CloudFilesNode(
       id: 'node-second',
       parentId: null,
       name: 'Second',
@@ -238,7 +238,7 @@ void main() {
     await dbA.saveNode(first);
     await dbA.saveNode(second);
     await syncA.appendOp(
-      OrbitOp(
+      CloudFilesOp(
         id: 'op-first',
         clock: firstClock,
         deviceId: 'device-a',
@@ -248,7 +248,7 @@ void main() {
       ),
     );
     await syncA.appendOp(
-      OrbitOp(
+      CloudFilesOp(
         id: 'op-second',
         clock: secondClock,
         deviceId: 'device-a',
@@ -266,7 +266,7 @@ void main() {
     );
     final renameClock = clock();
     await syncA.appendOp(
-      OrbitOp(
+      CloudFilesOp(
         id: 'op-rename-second',
         clock: renameClock,
         deviceId: 'device-a',
@@ -287,7 +287,7 @@ void main() {
   });
 
   test('an empty gateway restore reports foundNothing', () async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final session =
         VaultSession.fromMasterKey(generateMasterKey(random: Random(201)));
@@ -306,7 +306,7 @@ void main() {
   });
 
   test('a snapshot-only restore is not foundNothing', () async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final session =
         VaultSession.fromMasterKey(generateMasterKey(random: Random(202)));
@@ -341,7 +341,7 @@ void main() {
       vaultId: 'vault-summary',
     );
     await sync.appendOp(
-      const OrbitOp(
+      const CloudFilesOp(
         id: 'op-1',
         clock: HybridClock(
           physicalMillis: 1700000000001,

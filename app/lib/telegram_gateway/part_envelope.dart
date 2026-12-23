@@ -5,7 +5,7 @@ import 'dart:typed_data';
 import '../core_crypto/block_cipher.dart';
 import '../core_crypto/block_crypto.dart' show nonceLength, tagLength;
 
-/// Caption prefix. A caption without it is not an Orbit part header.
+/// Caption prefix. A caption without it is not an CloudFiles part header.
 const String partHeaderMarker = 'o1:';
 
 /// The only envelope layout this build writes and reads.
@@ -120,7 +120,7 @@ final RegExp _versionIdPattern = RegExp(r'^[A-Za-z0-9_-]{1,64}$');
 
 /// Fixed domain label plus the layout version, nothing secret.
 final Uint8List _headerAad = Uint8List.fromList([
-  ...utf8.encode('orbit-part-header'),
+  ...utf8.encode('cloudfiles-part-header'),
   partHeaderFormatVersion,
 ]);
 

@@ -8,7 +8,7 @@ import '../l10n/l10n.dart';
 import '../vault/thumbnail_cache.dart';
 import 'format.dart';
 import 'motion.dart';
-import 'orbit_icons.dart';
+import 'cloudfiles_icons.dart';
 import 'theme.dart';
 import 'tokens.dart';
 
@@ -25,7 +25,7 @@ class IconBadge extends StatelessWidget {
   }) : assert(icon != null || glyph != null, 'IconBadge needs icon or glyph');
 
   final IconData? icon;
-  final OrbitGlyph? glyph;
+  final CloudFilesGlyph? glyph;
   final Color color;
   final double size;
   final double? iconSize;
@@ -38,9 +38,9 @@ class IconBadge extends StatelessWidget {
     Theme.of(context);
     final radius = BorderRadius.circular(size * 0.34);
     final background = filled
-        ? OrbitColors.accent
-        : color.withOpacity(OrbitColors.isDark ? 0.20 : 0.10);
-    final foreground = filled ? OrbitColors.onAccent : color;
+        ? CloudFilesColors.accent
+        : color.withOpacity(CloudFilesColors.isDark ? 0.20 : 0.10);
+    final foreground = filled ? CloudFilesColors.onAccent : color;
     final glyph = this.glyph;
     return ExcludeSemantics(
       child: Container(
@@ -52,7 +52,7 @@ class IconBadge extends StatelessWidget {
         ),
         child: glyph != null
             ? Center(
-                child: OrbitIcon(
+                child: CloudFilesIcon(
                   glyph,
                   size: iconSize ?? size * 0.5,
                   color: foreground,
@@ -85,11 +85,11 @@ class TypeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     Theme.of(context);
     final visual = fileVisual(name, folder: folder);
-    final radius = BorderRadius.circular(OrbitRadii.tile);
-    final tint = folder ? OrbitColors.accent : visual.tint;
+    final radius = BorderRadius.circular(CloudFilesRadii.tile);
+    final tint = folder ? CloudFilesColors.accent : visual.tint;
     final background = folder
-        ? OrbitColors.accentSoft
-        : tint.withOpacity(OrbitColors.isDark ? 0.18 : 0.10);
+        ? CloudFilesColors.accentSoft
+        : tint.withOpacity(CloudFilesColors.isDark ? 0.18 : 0.10);
     return ExcludeSemantics(
       child: Container(
         width: size,
@@ -98,7 +98,7 @@ class TypeTile extends StatelessWidget {
           color: background,
           borderRadius: radius,
         ),
-        child: OrbitIcon(
+        child: CloudFilesIcon(
           visual.glyph,
           size: size * 0.48,
           color: tint,
@@ -259,9 +259,9 @@ class _ThumbnailImageState extends State<ThumbnailImage> {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: OrbitColors.surface,
+        color: CloudFilesColors.surface,
         borderRadius:
-            BorderRadius.circular(widget.borderRadius ?? OrbitRadii.tile),
+            BorderRadius.circular(widget.borderRadius ?? CloudFilesRadii.tile),
       ),
       alignment: Alignment.center,
       child: TypeTile(name: widget.name, size: height),
@@ -275,7 +275,7 @@ class _ThumbnailImageState extends State<ThumbnailImage> {
     final cacheWidth = (tileWidth * dpr).round();
     final cacheHeight = (tileHeight * dpr).round();
     final radius = BorderRadius.circular(
-      widget.borderRadius ?? OrbitRadii.tile,
+      widget.borderRadius ?? CloudFilesRadii.tile,
     );
     final reduceMotion = MediaQuery.of(context).disableAnimations;
     final tile = Container(
@@ -288,7 +288,7 @@ class _ThumbnailImageState extends State<ThumbnailImage> {
       ),
       foregroundDecoration: BoxDecoration(
         borderRadius: radius,
-        border: Border.all(color: OrbitColors.hairline.withOpacity(0.5)),
+        border: Border.all(color: CloudFilesColors.hairline.withOpacity(0.5)),
       ),
       child: Image.memory(
         entry.jpegBytes,
@@ -327,8 +327,8 @@ class _ThumbnailImageState extends State<ThumbnailImage> {
 }
 
 /// Grouped One UI focus block with a subtle hairline rim and no shadow.
-class OrbitCard extends StatelessWidget {
-  const OrbitCard({
+class CloudFilesCard extends StatelessWidget {
+  const CloudFilesCard({
     super.key,
     required this.child,
     this.color,
@@ -342,16 +342,16 @@ class OrbitCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Theme.of(context);
-    final radius = BorderRadius.circular(OrbitRadii.large);
-    final rimOpacity = OrbitColors.isDark ? 0.55 : 0.65;
+    final radius = BorderRadius.circular(CloudFilesRadii.large);
+    final rimOpacity = CloudFilesColors.isDark ? 0.55 : 0.65;
     final content =
         padding == null ? child : Padding(padding: padding!, child: child);
     return Material(
-      color: color ?? OrbitColors.surfaceRaised,
+      color: color ?? CloudFilesColors.surfaceRaised,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
-        side: BorderSide(color: OrbitColors.hairline.withOpacity(rimOpacity)),
+        side: BorderSide(color: CloudFilesColors.hairline.withOpacity(rimOpacity)),
       ),
       child: content,
     );
@@ -360,8 +360,8 @@ class OrbitCard extends StatelessWidget {
 
 /// Hairline divider for grouped rows, inset to line up with row text after a
 /// leading tile.
-class OrbitRowDivider extends StatelessWidget {
-  const OrbitRowDivider({super.key, this.indent = 72});
+class CloudFilesRowDivider extends StatelessWidget {
+  const CloudFilesRowDivider({super.key, this.indent = 72});
 
   final double indent;
 
@@ -383,10 +383,10 @@ class SectionHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        OrbitSpacing.four,
-        OrbitSpacing.section,
-        OrbitSpacing.four,
-        OrbitSpacing.two,
+        CloudFilesSpacing.four,
+        CloudFilesSpacing.section,
+        CloudFilesSpacing.four,
+        CloudFilesSpacing.two,
       ),
       child: Text(
         label.toUpperCase(),
@@ -394,7 +394,7 @@ class SectionHeading extends StatelessWidget {
               fontSize: 12,
               letterSpacing: 0.8,
               fontWeight: FontWeight.w700,
-              color: OrbitColors.textSecondary,
+              color: CloudFilesColors.textSecondary,
             ),
       ),
     );
@@ -422,19 +422,19 @@ class PageTitle extends StatelessWidget {
     final detail = subtitle;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        OrbitSpacing.page,
-        OrbitSpacing.four,
-        OrbitSpacing.page,
-        OrbitSpacing.two,
+        CloudFilesSpacing.page,
+        CloudFilesSpacing.four,
+        CloudFilesSpacing.page,
+        CloudFilesSpacing.two,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           if (onBack != null) ...[
             Material(
-              color: OrbitColors.surfaceRaised,
+              color: CloudFilesColors.surfaceRaised,
               shape: CircleBorder(
-                side: BorderSide(color: OrbitColors.hairline),
+                side: BorderSide(color: CloudFilesColors.hairline),
               ),
               clipBehavior: Clip.antiAlias,
               child: IconButton(
@@ -443,10 +443,10 @@ class PageTitle extends StatelessWidget {
                   HapticFeedback.selectionClick();
                   onBack!();
                 },
-                icon: const OrbitIcon(OrbitGlyph.back, size: 21),
+                icon: const CloudFilesIcon(CloudFilesGlyph.back, size: 21),
               ),
             ),
-            const SizedBox(width: OrbitSpacing.three),
+            const SizedBox(width: CloudFilesSpacing.three),
           ],
           Expanded(
             child: Column(
@@ -463,7 +463,7 @@ class PageTitle extends StatelessWidget {
                     detail,
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontSize: 13,
-                      color: OrbitColors.textSecondary,
+                      color: CloudFilesColors.textSecondary,
                     ),
                   ),
                 ],
@@ -471,7 +471,7 @@ class PageTitle extends StatelessWidget {
             ),
           ),
           if (trailing != null) ...[
-            const SizedBox(width: OrbitSpacing.three),
+            const SizedBox(width: CloudFilesSpacing.three),
             trailing!,
           ],
         ],
@@ -480,8 +480,8 @@ class PageTitle extends StatelessWidget {
   }
 }
 
-class OrbitEmptyState extends StatelessWidget {
-  const OrbitEmptyState({
+class CloudFilesEmptyState extends StatelessWidget {
+  const CloudFilesEmptyState({
     super.key,
     this.icon,
     this.glyph,
@@ -493,10 +493,10 @@ class OrbitEmptyState extends StatelessWidget {
     this.onSecondary,
     this.iconColor,
   }) : assert(icon != null || glyph != null,
-            'OrbitEmptyState needs icon or glyph');
+            'CloudFilesEmptyState needs icon or glyph');
 
   final IconData? icon;
-  final OrbitGlyph? glyph;
+  final CloudFilesGlyph? glyph;
   final String title;
   final String body;
   final String? primaryLabel;
@@ -510,15 +510,15 @@ class OrbitEmptyState extends StatelessWidget {
     final theme = Theme.of(context);
     final primary = primaryLabel;
     final secondary = secondaryLabel;
-    final tint = iconColor ?? OrbitColors.accent;
+    final tint = iconColor ?? CloudFilesColors.accent;
     final glyph = this.glyph;
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 400),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: OrbitSpacing.six,
-            vertical: OrbitSpacing.eight,
+            horizontal: CloudFilesSpacing.six,
+            vertical: CloudFilesSpacing.eight,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -527,38 +527,38 @@ class OrbitEmptyState extends StatelessWidget {
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: tint.withOpacity(OrbitColors.isDark ? 0.18 : 0.10),
+                  color: tint.withOpacity(CloudFilesColors.isDark ? 0.18 : 0.10),
                   shape: BoxShape.circle,
                 ),
                 child: glyph != null
                     ? Center(
-                        child: OrbitIcon(glyph, size: 28, color: tint),
+                        child: CloudFilesIcon(glyph, size: 28, color: tint),
                       )
                     : Icon(icon, size: 28, color: tint),
               ),
-              const SizedBox(height: OrbitSpacing.four),
+              const SizedBox(height: CloudFilesSpacing.four),
               Text(
                 title,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleLarge,
               ),
-              const SizedBox(height: OrbitSpacing.two),
+              const SizedBox(height: CloudFilesSpacing.two),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 320),
                 child: Text(
                   body,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: OrbitColors.textSecondary,
+                    color: CloudFilesColors.textSecondary,
                     height: 1.45,
                   ),
                 ),
               ),
               if (primary != null || secondary != null) ...[
-                const SizedBox(height: OrbitSpacing.five),
+                const SizedBox(height: CloudFilesSpacing.five),
                 Wrap(
-                  spacing: OrbitSpacing.three,
-                  runSpacing: OrbitSpacing.three,
+                  spacing: CloudFilesSpacing.three,
+                  runSpacing: CloudFilesSpacing.three,
                   alignment: WrapAlignment.center,
                   children: [
                     if (primary != null)
@@ -583,22 +583,22 @@ class OrbitEmptyState extends StatelessWidget {
 }
 
 /// Flat app background. No aurora glows or gradients.
-class OrbitBackdrop extends StatelessWidget {
-  const OrbitBackdrop({super.key, required this.child});
+class CloudFilesBackdrop extends StatelessWidget {
+  const CloudFilesBackdrop({super.key, required this.child});
 
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     Theme.of(context);
-    return ColoredBox(color: OrbitColors.background, child: child);
+    return ColoredBox(color: CloudFilesColors.background, child: child);
   }
 }
 
 /// Tactile scale-in press target with light haptic feedback. Used for hero
 /// and category cards where press scale gives clearer feedback than a ripple.
-class OrbitPressable extends StatefulWidget {
-  const OrbitPressable({
+class CloudFilesPressable extends StatefulWidget {
+  const CloudFilesPressable({
     super.key,
     required this.child,
     required this.onTap,
@@ -616,10 +616,10 @@ class OrbitPressable extends StatefulWidget {
   final double scale;
 
   @override
-  State<OrbitPressable> createState() => _OrbitPressableState();
+  State<CloudFilesPressable> createState() => _CloudFilesPressableState();
 }
 
-class _OrbitPressableState extends State<OrbitPressable> {
+class _CloudFilesPressableState extends State<CloudFilesPressable> {
   var _pressed = false;
 
   void _setPressed(bool value) {
@@ -636,8 +636,8 @@ class _OrbitPressableState extends State<OrbitPressable> {
       label: widget.semanticLabel,
       child: AnimatedScale(
         scale: _pressed && enabled ? widget.scale : 1.0,
-        duration: OrbitMotion.duration(context, OrbitMotion.fast),
-        curve: OrbitMotion.emphasizedDecelerate,
+        duration: CloudFilesMotion.duration(context, CloudFilesMotion.fast),
+        curve: CloudFilesMotion.emphasizedDecelerate,
         child: Material(
           type: MaterialType.transparency,
           borderRadius: widget.borderRadius,
@@ -660,8 +660,8 @@ class _OrbitPressableState extends State<OrbitPressable> {
   }
 }
 
-class OrbitPhotoTile extends StatelessWidget {
-  const OrbitPhotoTile({
+class CloudFilesPhotoTile extends StatelessWidget {
+  const CloudFilesPhotoTile({
     super.key,
     required this.nodeId,
     required this.name,
@@ -693,8 +693,8 @@ class OrbitPhotoTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Theme.of(context);
-    final radius = BorderRadius.circular(OrbitRadii.gridTile);
-    final animDuration = OrbitMotion.duration(context, OrbitMotion.fast);
+    final radius = BorderRadius.circular(CloudFilesRadii.gridTile);
+    final animDuration = CloudFilesMotion.duration(context, CloudFilesMotion.fast);
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = constraints.maxWidth;
@@ -703,7 +703,7 @@ class OrbitPhotoTile extends StatelessWidget {
           children: [
             GestureDetector(
               onLongPress: onLongPress,
-              child: OrbitPressable(
+              child: CloudFilesPressable(
                 borderRadius: radius,
                 scale: 0.94,
                 haptic: false,
@@ -711,12 +711,12 @@ class OrbitPhotoTile extends StatelessWidget {
                 onTap: onTap,
                 child: AnimatedPadding(
                   duration: animDuration,
-                  curve: OrbitMotion.emphasizedDecelerate,
+                  curve: CloudFilesMotion.emphasizedDecelerate,
                   padding: EdgeInsets.all(selected ? 4 : 0),
                   child: AnimatedScale(
                     scale: selected ? 0.92 : 1.0,
                     duration: animDuration,
-                    curve: OrbitMotion.emphasizedDecelerate,
+                    curve: CloudFilesMotion.emphasizedDecelerate,
                     child: ClipRRect(
                       borderRadius: radius,
                       child: SizedBox(
@@ -728,7 +728,7 @@ class OrbitPhotoTile extends StatelessWidget {
                             name: name,
                             size: size,
                             height: size / clamped,
-                            borderRadius: OrbitRadii.gridTile,
+                            borderRadius: CloudFilesRadii.gridTile,
                             loadThumbnail: loadThumbnail,
                             onAspectRatio: onAspectRatio,
                             heroTag: heroTag,
@@ -746,7 +746,7 @@ class OrbitPhotoTile extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: radius,
-                      border: Border.all(color: OrbitColors.accent, width: 2.5),
+                      border: Border.all(color: CloudFilesColors.accent, width: 2.5),
                     ),
                   ),
                 ),
@@ -761,14 +761,14 @@ class OrbitPhotoTile extends StatelessWidget {
                       color: Colors.white,
                       shape: BoxShape.circle,
                     ),
-                    child: OrbitIcon(
-                      selected ? OrbitGlyph.checkCircle : OrbitGlyph.circle,
+                    child: CloudFilesIcon(
+                      selected ? CloudFilesGlyph.checkCircle : CloudFilesGlyph.circle,
                       key: ValueKey('select-check-$nodeId'),
                       size: 22,
                       filled: selected,
                       color: selected
-                          ? OrbitColors.accent
-                          : OrbitColors.textSecondary,
+                          ? CloudFilesColors.accent
+                          : CloudFilesColors.textSecondary,
                     ),
                   ),
                 ),
@@ -785,11 +785,11 @@ class OrbitPhotoTile extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: Colors.black.withOpacity(0.58),
-                      borderRadius: BorderRadius.circular(OrbitRadii.full),
+                      borderRadius: BorderRadius.circular(CloudFilesRadii.full),
                     ),
                     child: Text(
                       formatBytes(bytes!),
-                      style: orbitTabularStyle(
+                      style: cloudfilesTabularStyle(
                         Theme.of(context).textTheme.labelSmall?.copyWith(
                               color: Colors.white,
                               fontSize: 12,
@@ -814,8 +814,8 @@ class OrbitPhotoTile extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
-                    child: const OrbitIcon(
-                      OrbitGlyph.play,
+                    child: const CloudFilesIcon(
+                      CloudFilesGlyph.play,
                       color: Colors.white,
                       size: 15,
                     ),
@@ -830,8 +830,8 @@ class OrbitPhotoTile extends StatelessWidget {
 }
 
 /// Callers pass a [height] that grows with the text scale.
-class OrbitFilterTabs extends StatelessWidget implements PreferredSizeWidget {
-  const OrbitFilterTabs({
+class CloudFilesFilterTabs extends StatelessWidget implements PreferredSizeWidget {
+  const CloudFilesFilterTabs({
     super.key,
     required this.active,
     required this.onSelect,
@@ -857,7 +857,7 @@ class OrbitFilterTabs extends StatelessWidget implements PreferredSizeWidget {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(
-          horizontal: OrbitSpacing.page,
+          horizontal: CloudFilesSpacing.page,
           vertical: 6,
         ),
         child: Row(
@@ -887,20 +887,20 @@ class OrbitFilterTabs extends StatelessWidget implements PreferredSizeWidget {
         selected: isActive,
         label: label,
         child: AnimatedContainer(
-          duration: OrbitMotion.duration(context, OrbitMotion.medium),
-          curve: OrbitMotion.emphasizedDecelerate,
+          duration: CloudFilesMotion.duration(context, CloudFilesMotion.medium),
+          curve: CloudFilesMotion.emphasizedDecelerate,
           constraints: const BoxConstraints(minHeight: 36),
           decoration: BoxDecoration(
-            color: isActive ? OrbitColors.accent : OrbitColors.surfaceRaised,
-            borderRadius: BorderRadius.circular(OrbitRadii.full),
+            color: isActive ? CloudFilesColors.accent : CloudFilesColors.surfaceRaised,
+            borderRadius: BorderRadius.circular(CloudFilesRadii.full),
             border: Border.all(
-              color: isActive ? Colors.transparent : OrbitColors.hairline,
+              color: isActive ? Colors.transparent : CloudFilesColors.hairline,
             ),
             boxShadow: isActive
                 ? [
                     BoxShadow(
-                      color: OrbitColors.accent.withOpacity(
-                        OrbitColors.isDark ? 0.28 : 0.24,
+                      color: CloudFilesColors.accent.withOpacity(
+                        CloudFilesColors.isDark ? 0.28 : 0.24,
                       ),
                       blurRadius: 10,
                       offset: const Offset(0, 3),
@@ -932,8 +932,8 @@ class OrbitFilterTabs extends StatelessWidget implements PreferredSizeWidget {
                       fontWeight: FontWeight.w600,
                       height: 1.2,
                       color: isActive
-                          ? OrbitColors.onAccent
-                          : OrbitColors.textSecondary,
+                          ? CloudFilesColors.onAccent
+                          : CloudFilesColors.textSecondary,
                     ),
                   ),
                 ),
@@ -946,8 +946,8 @@ class OrbitFilterTabs extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-class OrbitDateHeader extends StatelessWidget {
-  const OrbitDateHeader({
+class CloudFilesDateHeader extends StatelessWidget {
+  const CloudFilesDateHeader({
     super.key,
     required this.label,
     required this.allSelected,
@@ -967,10 +967,10 @@ class OrbitDateHeader extends StatelessWidget {
       header: true,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          OrbitSpacing.five,
-          OrbitSpacing.four,
-          OrbitSpacing.two,
-          OrbitSpacing.two,
+          CloudFilesSpacing.five,
+          CloudFilesSpacing.four,
+          CloudFilesSpacing.two,
+          CloudFilesSpacing.two,
         ),
         child: Row(
           children: [
@@ -982,7 +982,7 @@ class OrbitDateHeader extends StatelessWidget {
                   fontSize: 19,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.2,
-                  color: OrbitColors.textPrimary,
+                  color: CloudFilesColors.textPrimary,
                 ),
               ),
             ),
@@ -990,12 +990,12 @@ class OrbitDateHeader extends StatelessWidget {
               key: ValueKey('section-select-$label'),
               tooltip: context.l10n.actionSelectAll,
               onPressed: onToggle,
-              icon: OrbitIcon(
-                allSelected ? OrbitGlyph.checkCircle : OrbitGlyph.circle,
+              icon: CloudFilesIcon(
+                allSelected ? CloudFilesGlyph.checkCircle : CloudFilesGlyph.circle,
                 size: 26,
                 filled: allSelected,
                 color:
-                    allSelected ? OrbitColors.accent : OrbitColors.textPrimary,
+                    allSelected ? CloudFilesColors.accent : CloudFilesColors.textPrimary,
               ),
             ),
           ],
@@ -1014,8 +1014,8 @@ class TimelineSection {
 
 const _scrubTrackExtent = 180.0;
 
-class OrbitTimelineScroll extends StatefulWidget {
-  const OrbitTimelineScroll({
+class CloudFilesTimelineScroll extends StatefulWidget {
+  const CloudFilesTimelineScroll({
     super.key,
     required this.controller,
     required this.sections,
@@ -1031,10 +1031,10 @@ class OrbitTimelineScroll extends StatefulWidget {
   final Widget child;
 
   @override
-  State<OrbitTimelineScroll> createState() => _OrbitTimelineScrollState();
+  State<CloudFilesTimelineScroll> createState() => _CloudFilesTimelineScrollState();
 }
 
-class _OrbitTimelineScrollState extends State<OrbitTimelineScroll> {
+class _CloudFilesTimelineScrollState extends State<CloudFilesTimelineScroll> {
   Timer? _hideTimer;
   String? _label;
   var _visible = false;
@@ -1115,8 +1115,8 @@ class _OrbitTimelineScrollState extends State<OrbitTimelineScroll> {
             child: Center(
               child: AnimatedOpacity(
                 opacity: _visible ? 1 : 0,
-                duration: OrbitMotion.duration(context, OrbitMotion.fast),
-                curve: OrbitMotion.emphasizedDecelerate,
+                duration: CloudFilesMotion.duration(context, CloudFilesMotion.fast),
+                curve: CloudFilesMotion.emphasizedDecelerate,
                 child: IgnorePointer(
                   ignoring: !_visible,
                   child: GestureDetector(
@@ -1128,9 +1128,9 @@ class _OrbitTimelineScrollState extends State<OrbitTimelineScroll> {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: OrbitColors.surfaceRaised.withOpacity(0.94),
-                        borderRadius: BorderRadius.circular(OrbitRadii.full),
-                        border: Border.all(color: OrbitColors.hairline),
+                        color: CloudFilesColors.surfaceRaised.withOpacity(0.94),
+                        borderRadius: BorderRadius.circular(CloudFilesRadii.full),
+                        border: Border.all(color: CloudFilesColors.hairline),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withOpacity(0.18),
@@ -1142,25 +1142,25 @@ class _OrbitTimelineScrollState extends State<OrbitTimelineScroll> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          OrbitIcon(
-                            OrbitGlyph.chevronUp,
+                          CloudFilesIcon(
+                            CloudFilesGlyph.chevronUp,
                             size: 16,
-                            color: OrbitColors.textPrimary,
+                            color: CloudFilesColors.textPrimary,
                           ),
                           Text(
                             label,
-                            style: orbitTabularStyle(
+                            style: cloudfilesTabularStyle(
                               Theme.of(context).textTheme.labelMedium?.copyWith(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
-                                    color: OrbitColors.textPrimary,
+                                    color: CloudFilesColors.textPrimary,
                                   ),
                             ),
                           ),
-                          OrbitIcon(
-                            OrbitGlyph.chevronDown,
+                          CloudFilesIcon(
+                            CloudFilesGlyph.chevronDown,
                             size: 16,
-                            color: OrbitColors.textPrimary,
+                            color: CloudFilesColors.textPrimary,
                           ),
                         ],
                       ),
@@ -1175,9 +1175,9 @@ class _OrbitTimelineScrollState extends State<OrbitTimelineScroll> {
   }
 }
 
-/// One proportional category slice rendered inside [OrbitStorageDial].
-class OrbitStorageSegment {
-  const OrbitStorageSegment({required this.bytes, required this.color});
+/// One proportional category slice rendered inside [CloudFilesStorageDial].
+class CloudFilesStorageSegment {
+  const CloudFilesStorageSegment({required this.bytes, required this.color});
 
   final int bytes;
   final Color color;
@@ -1185,8 +1185,8 @@ class OrbitStorageSegment {
 
 /// Precision 260-degree open-bottom radial dial displaying total vault storage
 /// broken down by category with rounded glowing arcs and subtle dial ticks.
-class OrbitStorageDial extends StatelessWidget {
-  const OrbitStorageDial({
+class CloudFilesStorageDial extends StatelessWidget {
+  const CloudFilesStorageDial({
     super.key,
     required this.totalBytes,
     required this.segments,
@@ -1195,18 +1195,18 @@ class OrbitStorageDial extends StatelessWidget {
   });
 
   final int totalBytes;
-  final List<OrbitStorageSegment> segments;
+  final List<CloudFilesStorageSegment> segments;
   final double size;
   final Key? totalKey;
 
   @override
   Widget build(BuildContext context) {
     Theme.of(context);
-    final isDark = OrbitColors.isDark;
+    final isDark = CloudFilesColors.isDark;
     final trackColor =
-        isDark ? OrbitColors.surface : OrbitColors.hairline.withOpacity(0.65);
-    final tickColor = OrbitColors.hairline.withOpacity(isDark ? 0.55 : 0.72);
-    final duration = OrbitMotion.duration(context, OrbitMotion.slow);
+        isDark ? CloudFilesColors.surface : CloudFilesColors.hairline.withOpacity(0.65);
+    final tickColor = CloudFilesColors.hairline.withOpacity(isDark ? 0.55 : 0.72);
+    final duration = CloudFilesMotion.duration(context, CloudFilesMotion.slow);
     final fontSize = (size * 0.145).clamp(13.0, 17.0).toDouble();
 
     return SizedBox(
@@ -1215,7 +1215,7 @@ class OrbitStorageDial extends StatelessWidget {
       child: TweenAnimationBuilder<double>(
         tween: Tween<double>(begin: 0, end: 1),
         duration: duration,
-        curve: OrbitMotion.emphasizedDecelerate,
+        curve: CloudFilesMotion.emphasizedDecelerate,
         builder: (context, progress, _) => CustomPaint(
           painter: _StorageDialPainter(
             totalBytes: totalBytes,
@@ -1241,12 +1241,12 @@ class OrbitStorageDial extends StatelessWidget {
                     formatBytes(totalBytes),
                     key: totalKey,
                     maxLines: 1,
-                    style: orbitTabularStyle(
+                    style: cloudfilesTabularStyle(
                       Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontSize: fontSize,
                             fontWeight: FontWeight.w700,
                             letterSpacing: -0.4,
-                            color: OrbitColors.textPrimary,
+                            color: CloudFilesColors.textPrimary,
                           ),
                     ),
                   ),
@@ -1255,11 +1255,11 @@ class OrbitStorageDial extends StatelessWidget {
               Positioned(
                 bottom: 2,
                 child: ExcludeSemantics(
-                  child: OrbitIcon(
-                    OrbitGlyph.shieldCheck,
+                  child: CloudFilesIcon(
+                    CloudFilesGlyph.shieldCheck,
                     size: (size * 0.16).clamp(14.0, 18.0).toDouble(),
                     filled: true,
-                    color: OrbitColors.accent,
+                    color: CloudFilesColors.accent,
                   ),
                 ),
               ),
@@ -1282,7 +1282,7 @@ class _StorageDialPainter extends CustomPainter {
   });
 
   final int totalBytes;
-  final List<OrbitStorageSegment> segments;
+  final List<CloudFilesStorageSegment> segments;
   final double progress;
   final Color trackColor;
   final Color tickColor;
@@ -1375,8 +1375,8 @@ class _StorageDialPainter extends CustomPainter {
       _segmentsChanged(oldDelegate.segments, segments);
 
   static bool _segmentsChanged(
-    List<OrbitStorageSegment> a,
-    List<OrbitStorageSegment> b,
+    List<CloudFilesStorageSegment> a,
+    List<CloudFilesStorageSegment> b,
   ) {
     for (var i = 0; i < a.length; i++) {
       if (a[i].bytes != b[i].bytes || a[i].color != b[i].color) return true;

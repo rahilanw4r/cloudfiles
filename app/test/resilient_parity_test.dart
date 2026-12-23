@@ -27,7 +27,7 @@ class _Harness {
   });
 
   final Directory root;
-  final OrbitDatabase db;
+  final CloudFilesDatabase db;
   final FakeGateway primary;
   final FakeGateway parity;
   final InMemoryMetadataGateway metadata;
@@ -37,11 +37,11 @@ class _Harness {
 }
 
 Future<_Harness> _harness({FakeGateway? parity}) async {
-  final root = Directory.systemTemp.createTempSync('orbit-resilient-');
+  final root = Directory.systemTemp.createTempSync('cloudfiles-resilient-');
   addTearDown(() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   final primary = FakeGateway(chatId: '-100111');
   final parityGateway = parity ?? FakeGateway(chatId: '-100222');
@@ -176,7 +176,7 @@ void main() {
     final (nodeId, plain, entry) = await _importLarge(harness);
     final versionId = entry.version.id;
 
-    final restoredDb = OrbitDatabase.memory();
+    final restoredDb = CloudFilesDatabase.memory();
     addTearDown(restoredDb.close);
     final sync = MetadataSync(
       gateway: harness.metadata,
@@ -281,7 +281,7 @@ void main() {
   });
 
   test('remote parity setting rows validate and handle corrupt JSON', () async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final refs = [
       const PartRef(
@@ -315,7 +315,7 @@ void main() {
 
     await db.into(db.settings).insertOnConflictUpdate(
           SettingsCompanion.insert(
-            key: OrbitDatabase.remoteParitySettingsKey('version-1'),
+            key: CloudFilesDatabase.remoteParitySettingsKey('version-1'),
             value: '{not json',
           ),
         );

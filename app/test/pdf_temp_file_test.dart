@@ -13,12 +13,12 @@ import 'package:path/path.dart' as p;
 void main() {
   test('decryptToTempFile writes byte exact bytes and delete removes it',
       () async {
-    final root = Directory.systemTemp.createTempSync('orbit-pdf-temp-');
+    final root = Directory.systemTemp.createTempSync('cloudfiles-pdf-temp-');
     addTearDown(() {
       if (root.existsSync()) root.deleteSync(recursive: true);
     });
     final gateway = await LocalGateway.open(root);
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final session = VaultSession.fromMasterKey(
       Uint8List.fromList(List<int>.generate(32, (index) => index + 1)),

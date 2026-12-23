@@ -8,8 +8,8 @@ import '../db/database.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../ui/components.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 import '../vault/vault_service.dart';
 import 'library_file_actions.dart';
@@ -172,11 +172,11 @@ class _MoveCopyPickerState extends ConsumerState<MoveCopyPicker> {
     final moving = widget.moving;
     return Scaffold(
       key: const ValueKey('move-copy-picker'),
-      backgroundColor: OrbitColors.background,
+      backgroundColor: CloudFilesColors.background,
       appBar: AppBar(
         leading: IconButton(
           tooltip: l10n.actionBack,
-          icon: const OrbitIcon(OrbitGlyph.back),
+          icon: const CloudFilesIcon(CloudFilesGlyph.back),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text(moving ? l10n.pickerMoveToTitle : l10n.pickerCopyToTitle),
@@ -190,16 +190,16 @@ class _MoveCopyPickerState extends ConsumerState<MoveCopyPicker> {
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: OrbitSpacing.three,
+                  horizontal: CloudFilesSpacing.three,
                 ),
                 children: [
                   _crumb(l10n.tabLibrary, 0, selected: _path.isEmpty),
                   for (var i = 0; i < _path.length; i++) ...[
                     Center(
-                      child: OrbitIcon(
-                        OrbitGlyph.chevronRight,
+                      child: CloudFilesIcon(
+                        CloudFilesGlyph.chevronRight,
                         size: 18,
-                        color: OrbitColors.textSecondary,
+                        color: CloudFilesColors.textSecondary,
                       ),
                     ),
                     _crumb(
@@ -213,10 +213,10 @@ class _MoveCopyPickerState extends ConsumerState<MoveCopyPicker> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                OrbitSpacing.four,
-                OrbitSpacing.one,
-                OrbitSpacing.four,
-                OrbitSpacing.two,
+                CloudFilesSpacing.four,
+                CloudFilesSpacing.one,
+                CloudFilesSpacing.four,
+                CloudFilesSpacing.two,
               ),
               child: Row(
                 children: [
@@ -231,7 +231,7 @@ class _MoveCopyPickerState extends ConsumerState<MoveCopyPicker> {
                   OutlinedButton.icon(
                     key: const ValueKey('picker-new-folder'),
                     onPressed: _newFolder,
-                    icon: const OrbitIcon(OrbitGlyph.folderPlus, size: 18),
+                    icon: const CloudFilesIcon(CloudFilesGlyph.folderPlus, size: 18),
                     label: Text(l10n.libraryNewFolder),
                   ),
                 ],
@@ -252,7 +252,7 @@ class _MoveCopyPickerState extends ConsumerState<MoveCopyPicker> {
                           );
                         }
                         if (!snapshot.hasData) {
-                          return const Center(child: OrbitLoadingBlock());
+                          return const Center(child: CloudFilesLoadingBlock());
                         }
                         final folders = [
                           for (final row in snapshot.data!)
@@ -268,11 +268,11 @@ class _MoveCopyPickerState extends ConsumerState<MoveCopyPicker> {
                         if (folders.isEmpty) {
                           return Center(
                             child: Padding(
-                              padding: const EdgeInsets.all(OrbitSpacing.six),
+                              padding: const EdgeInsets.all(CloudFilesSpacing.six),
                               child: Text(
                                 l10n.pickerNoFolders,
                                 style: TextStyle(
-                                  color: OrbitColors.textSecondary,
+                                  color: CloudFilesColors.textSecondary,
                                 ),
                               ),
                             ),
@@ -294,8 +294,8 @@ class _MoveCopyPickerState extends ConsumerState<MoveCopyPicker> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              trailing: const OrbitIcon(
-                                OrbitGlyph.chevronRight,
+                              trailing: const CloudFilesIcon(
+                                CloudFilesGlyph.chevronRight,
                               ),
                               onTap: () => _openFolder(folder),
                             );
@@ -303,19 +303,19 @@ class _MoveCopyPickerState extends ConsumerState<MoveCopyPicker> {
                         );
                       },
                     )
-                  : const Center(child: OrbitLoadingBlock()),
+                  : const Center(child: CloudFilesLoadingBlock()),
             ),
             const Divider(height: 1),
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                OrbitSpacing.four,
-                OrbitSpacing.three,
-                OrbitSpacing.four,
-                OrbitSpacing.four,
+                CloudFilesSpacing.four,
+                CloudFilesSpacing.three,
+                CloudFilesSpacing.four,
+                CloudFilesSpacing.four,
               ),
               child: SizedBox(
                 width: double.infinity,
-                child: OrbitBusyButton(
+                child: CloudFilesBusyButton(
                   key: const ValueKey('picker-confirm'),
                   busy: _busy,
                   onPressed: _confirm,
@@ -338,16 +338,16 @@ class _MoveCopyPickerState extends ConsumerState<MoveCopyPicker> {
         padding: const EdgeInsets.symmetric(horizontal: 2),
         child: InkWell(
           key: ValueKey('picker-crumb-$index'),
-          borderRadius: BorderRadius.circular(OrbitRadii.full),
+          borderRadius: BorderRadius.circular(CloudFilesRadii.full),
           onTap: selected ? null : () => _jumpTo(index),
           child: Container(
             constraints: const BoxConstraints(maxWidth: 160),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(
-              color: selected ? OrbitColors.accent : OrbitColors.surfaceRaised,
-              borderRadius: BorderRadius.circular(OrbitRadii.full),
+              color: selected ? CloudFilesColors.accent : CloudFilesColors.surfaceRaised,
+              borderRadius: BorderRadius.circular(CloudFilesRadii.full),
               border: Border.all(
-                color: selected ? Colors.transparent : OrbitColors.hairline,
+                color: selected ? Colors.transparent : CloudFilesColors.hairline,
               ),
             ),
             child: Text(
@@ -356,8 +356,8 @@ class _MoveCopyPickerState extends ConsumerState<MoveCopyPicker> {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: selected
-                        ? OrbitColors.onAccent
-                        : OrbitColors.textPrimary,
+                        ? CloudFilesColors.onAccent
+                        : CloudFilesColors.textPrimary,
                     fontWeight: FontWeight.w700,
                   ),
             ),

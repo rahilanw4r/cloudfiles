@@ -17,7 +17,7 @@ HybridClock _clock() {
   );
 }
 
-OrbitNode _node(
+CloudFilesNode _node(
   String id,
   String name, {
   String? parentId,
@@ -25,7 +25,7 @@ OrbitNode _node(
   bool deleted = false,
 }) {
   final clock = _clock();
-  final node = OrbitNode(
+  final node = CloudFilesNode(
     id: id,
     parentId: parentId,
     name: name,
@@ -48,10 +48,10 @@ void main() {
   ensureHostSqlCipherForTests();
 
   group('childrenPage', () {
-    late OrbitDatabase db;
+    late CloudFilesDatabase db;
 
     setUp(() {
-      db = OrbitDatabase.memory();
+      db = CloudFilesDatabase.memory();
     });
 
     tearDown(() async {

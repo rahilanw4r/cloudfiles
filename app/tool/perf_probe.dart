@@ -40,8 +40,8 @@ Future<void> main() async {
     stderr.writeln('Host SQLCipher is not available; probe skipped.');
     return;
   }
-  final directory = Directory.systemTemp.createTempSync('orbit-perf-probe-');
-  final database = OrbitDatabase.at(
+  final directory = Directory.systemTemp.createTempSync('cloudfiles-perf-probe-');
+  final database = CloudFilesDatabase.at(
     File('${directory.path}/bench.sqlite'),
     databaseKeyHex: databaseKeyFor(
       Uint8List.fromList(List<int>.generate(32, (i) => 200 - i)),

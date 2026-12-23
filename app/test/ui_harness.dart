@@ -21,7 +21,7 @@ class UiApp {
     required this.gateway,
   });
 
-  final OrbitDatabase db;
+  final CloudFilesDatabase db;
   final VaultSession session;
   final VaultService service;
   final LocalGateway gateway;
@@ -39,7 +39,7 @@ Future<UiApp> startUi(
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final root = Directory.systemTemp.createTempSync('orbit-ui-');
+  final root = Directory.systemTemp.createTempSync('cloudfiles-ui-');
   addTearDown(() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
@@ -47,7 +47,7 @@ Future<UiApp> startUi(
   final key = generateMasterKey(random: Random(11));
   await store.writeMasterKey(key);
   final session = VaultSession.fromMasterKey(key);
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   final gateway = await LocalGateway.open(root);
   final metadata = LocalMetadataGateway(root);
@@ -66,12 +66,12 @@ Future<UiApp> startUi(
         if (clock != null) deviceClockProvider.overrideWithValue(clock),
         ...overrides,
       ],
-      child: const OrbitApp(),
+      child: const CloudFilesApp(),
     ),
   );
   await tester.pumpAndSettle();
   final container = ProviderScope.containerOf(
-    tester.element(find.byType(OrbitApp)),
+    tester.element(find.byType(CloudFilesApp)),
     listen: false,
   );
   return UiApp(

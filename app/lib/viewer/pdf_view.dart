@@ -9,8 +9,8 @@ import 'package:pdfrx/pdfrx.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../settings/backup_rules.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 import 'pdf_helpers.dart';
 
@@ -133,7 +133,7 @@ class _PdfViewState extends ConsumerState<PdfView> {
     _textSearcher = PdfTextSearcher(_controller)..addListener(_onSearchChanged);
     _linkHandlerParams = PdfLinkHandlerParams(
       onLinkTap: _onPdfLinkTap,
-      linkColor: OrbitColors.accent.withOpacity(0.18),
+      linkColor: CloudFilesColors.accent.withOpacity(0.18),
     );
     unawaited(_open());
   }
@@ -163,7 +163,7 @@ class _PdfViewState extends ConsumerState<PdfView> {
       final service = ref.read(vaultServiceProvider);
       deleter = widget.tempFileDeleter ?? service.deleteTempFile;
       _deleter = deleter;
-      final pdfDir = Directory(p.join(Directory.systemTemp.path, 'orbit-pdf'));
+      final pdfDir = Directory(p.join(Directory.systemTemp.path, 'cloudfiles-pdf'));
       pdfDir.createSync(recursive: true);
       file = await service.decryptToTempFile(widget.nodeId, directory: pdfDir);
       if (!mounted || attempt != _attempt) {
@@ -416,7 +416,7 @@ class _PdfViewState extends ConsumerState<PdfView> {
 
   void _showSnack(String message) {
     if (!mounted) return;
-    OrbitToast.show(context, message);
+    CloudFilesToast.show(context, message);
   }
 
   Future<void> _handleDoubleTap() async {
@@ -452,10 +452,10 @@ class _PdfViewState extends ConsumerState<PdfView> {
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
-      backgroundColor: OrbitColors.surfaceRaised,
+      backgroundColor: CloudFilesColors.surfaceRaised,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(OrbitRadii.sheet),
+          top: Radius.circular(CloudFilesRadii.sheet),
         ),
       ),
       builder: (sheetContext) => SizedBox(
@@ -465,10 +465,10 @@ class _PdfViewState extends ConsumerState<PdfView> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                OrbitSpacing.four,
-                OrbitSpacing.three,
-                OrbitSpacing.two,
-                OrbitSpacing.two,
+                CloudFilesSpacing.four,
+                CloudFilesSpacing.three,
+                CloudFilesSpacing.two,
+                CloudFilesSpacing.two,
               ),
               child: Row(
                 children: [
@@ -481,15 +481,15 @@ class _PdfViewState extends ConsumerState<PdfView> {
                   IconButton(
                     tooltip: l10n.pdfCloseOutline,
                     onPressed: () => Navigator.of(sheetContext).pop(),
-                    icon: const OrbitIcon(OrbitGlyph.close),
+                    icon: const CloudFilesIcon(CloudFilesGlyph.close),
                   ),
                 ],
               ),
             ),
-            Divider(height: 1, color: OrbitColors.hairline),
+            Divider(height: 1, color: CloudFilesColors.hairline),
             Expanded(
               child: ListView.builder(
-                padding: const EdgeInsets.symmetric(vertical: OrbitSpacing.two),
+                padding: const EdgeInsets.symmetric(vertical: CloudFilesSpacing.two),
                 itemCount: entries.length,
                 itemBuilder: (context, index) => _outlineTile(
                   context,
@@ -524,20 +524,20 @@ class _PdfViewState extends ConsumerState<PdfView> {
             },
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-          OrbitSpacing.four + depth * 12.0,
-          OrbitSpacing.two,
-          OrbitSpacing.four,
-          OrbitSpacing.two,
+          CloudFilesSpacing.four + depth * 12.0,
+          CloudFilesSpacing.two,
+          CloudFilesSpacing.four,
+          CloudFilesSpacing.two,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            OrbitIcon(
-              OrbitGlyph.bookmark,
+            CloudFilesIcon(
+              CloudFilesGlyph.bookmark,
               size: 18,
-              color: OrbitColors.textSecondary,
+              color: CloudFilesColors.textSecondary,
             ),
-            const SizedBox(width: OrbitSpacing.two),
+            const SizedBox(width: CloudFilesSpacing.two),
             Expanded(
               child: Text(
                 entry.node.title.isEmpty ? l10n.pdfUntitled : entry.node.title,
@@ -616,7 +616,7 @@ class _PdfViewState extends ConsumerState<PdfView> {
     return Center(
       child: Semantics(
         label: context.l10n.pdfOpening,
-        child: const OrbitLoadingBlock(),
+        child: const CloudFilesLoadingBlock(),
       ),
     );
   }
@@ -626,10 +626,10 @@ class _PdfViewState extends ConsumerState<PdfView> {
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
-          OrbitSpacing.six,
+          CloudFilesSpacing.six,
           108,
-          OrbitSpacing.six,
-          OrbitSpacing.six,
+          CloudFilesSpacing.six,
+          CloudFilesSpacing.six,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -638,24 +638,24 @@ class _PdfViewState extends ConsumerState<PdfView> {
               width: 76,
               height: 76,
               decoration: BoxDecoration(
-                color: OrbitColors.surface,
+                color: CloudFilesColors.surface,
                 shape: BoxShape.circle,
-                border: Border.all(color: OrbitColors.hairline),
+                border: Border.all(color: CloudFilesColors.hairline),
               ),
-              child: OrbitIcon(
-                OrbitGlyph.file,
+              child: CloudFilesIcon(
+                CloudFilesGlyph.file,
                 size: 32,
-                color: OrbitColors.textSecondary,
+                color: CloudFilesColors.textSecondary,
               ),
             ),
-            const SizedBox(height: OrbitSpacing.four),
+            const SizedBox(height: CloudFilesSpacing.four),
             Text(
               l10n.pdfOpenFailedTitle,
               key: const ValueKey('pdf-error'),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: OrbitSpacing.one),
+            const SizedBox(height: CloudFilesSpacing.one),
             Text(
               _passwordError
                   ? l10n.pdfPasswordNeededBody
@@ -663,7 +663,7 @@ class _PdfViewState extends ConsumerState<PdfView> {
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            const SizedBox(height: OrbitSpacing.four),
+            const SizedBox(height: CloudFilesSpacing.four),
             OutlinedButton(
               key: const ValueKey('pdf-retry'),
               onPressed: () => _open(retry: true),
@@ -679,7 +679,7 @@ class _PdfViewState extends ConsumerState<PdfView> {
     final documentRef = _documentRef;
     if (_document == null || documentRef == null) return _loading();
     return ColoredBox(
-      color: OrbitColors.background,
+      color: CloudFilesColors.background,
       child: Stack(
         children: [
           Positioned.fill(
@@ -694,8 +694,8 @@ class _PdfViewState extends ConsumerState<PdfView> {
           ),
           if (_searchOpen)
             Positioned(
-              left: OrbitSpacing.four,
-              right: OrbitSpacing.four,
+              left: CloudFilesSpacing.four,
+              right: CloudFilesSpacing.four,
               top: 108,
               child: _searchPanel(context),
             ),
@@ -717,7 +717,7 @@ class _PdfViewState extends ConsumerState<PdfView> {
       controller: _controller,
       initialPageNumber: _rememberedPage,
       params: PdfViewerParams(
-        backgroundColor: OrbitColors.surface,
+        backgroundColor: CloudFilesColors.surface,
         textSelectionParams: const PdfTextSelectionParams(),
         maxImageBytesCachedOnMemory: _maxPdfImageCacheBytes,
         horizontalCacheExtent: 0.5,
@@ -763,12 +763,12 @@ class _PdfViewState extends ConsumerState<PdfView> {
     final hasMatches = _textSearcher.matches.isNotEmpty;
     return Material(
       key: const ValueKey('pdf-search-panel'),
-      color: OrbitColors.surfaceRaised,
+      color: CloudFilesColors.surfaceRaised,
       elevation: 3,
       shadowColor: Colors.black.withOpacity(0.2),
-      borderRadius: BorderRadius.circular(OrbitRadii.medium),
+      borderRadius: BorderRadius.circular(CloudFilesRadii.medium),
       child: Padding(
-        padding: const EdgeInsets.all(OrbitSpacing.two),
+        padding: const EdgeInsets.all(CloudFilesSpacing.two),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -786,7 +786,7 @@ class _PdfViewState extends ConsumerState<PdfView> {
                     decoration: InputDecoration(
                       isDense: true,
                       hintText: l10n.pdfSearchHint,
-                      prefixIcon: const OrbitIcon(OrbitGlyph.search),
+                      prefixIcon: const CloudFilesIcon(CloudFilesGlyph.search),
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -795,27 +795,27 @@ class _PdfViewState extends ConsumerState<PdfView> {
                   key: const ValueKey('pdf-search-prev'),
                   tooltip: l10n.findPreviousMatch,
                   onPressed: hasMatches ? _goToPreviousMatch : null,
-                  icon: const OrbitIcon(OrbitGlyph.chevronUp),
+                  icon: const CloudFilesIcon(CloudFilesGlyph.chevronUp),
                 ),
                 IconButton(
                   key: const ValueKey('pdf-search-next'),
                   tooltip: l10n.findNextMatch,
                   onPressed: hasMatches ? _goToNextMatch : null,
-                  icon: const OrbitIcon(OrbitGlyph.chevronDown),
+                  icon: const CloudFilesIcon(CloudFilesGlyph.chevronDown),
                 ),
                 IconButton(
                   key: const ValueKey('pdf-search-close'),
                   tooltip: l10n.pdfCloseSearch,
                   onPressed: _closeSearch,
-                  icon: const OrbitIcon(OrbitGlyph.close),
+                  icon: const CloudFilesIcon(CloudFilesGlyph.close),
                 ),
               ],
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                OrbitSpacing.two,
-                OrbitSpacing.one,
-                OrbitSpacing.two,
+                CloudFilesSpacing.two,
+                CloudFilesSpacing.one,
+                CloudFilesSpacing.two,
                 0,
               ),
               child: Row(
@@ -829,14 +829,14 @@ class _PdfViewState extends ConsumerState<PdfView> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: OrbitColors.textSecondary,
+                              color: CloudFilesColors.textSecondary,
                             ),
                       ),
                     ),
                   ),
                   if (_textSearcher.isSearching)
                     const Padding(
-                      padding: EdgeInsets.only(left: OrbitSpacing.two),
+                      padding: EdgeInsets.only(left: CloudFilesSpacing.two),
                       child: SizedBox(
                         width: 14,
                         height: 14,
@@ -858,23 +858,23 @@ class _PdfViewState extends ConsumerState<PdfView> {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          OrbitSpacing.four,
+          CloudFilesSpacing.four,
           0,
-          OrbitSpacing.four,
-          OrbitSpacing.four,
+          CloudFilesSpacing.four,
+          CloudFilesSpacing.four,
         ),
         child: Center(
           child: Container(
             key: const ValueKey('pdf-controls'),
             constraints: const BoxConstraints(maxWidth: 560),
             padding: const EdgeInsets.symmetric(
-              horizontal: OrbitSpacing.one,
-              vertical: OrbitSpacing.one,
+              horizontal: CloudFilesSpacing.one,
+              vertical: CloudFilesSpacing.one,
             ),
             decoration: BoxDecoration(
-              color: OrbitColors.surfaceRaised,
-              borderRadius: BorderRadius.circular(OrbitRadii.full),
-              border: Border.all(color: OrbitColors.hairline),
+              color: CloudFilesColors.surfaceRaised,
+              borderRadius: BorderRadius.circular(CloudFilesRadii.full),
+              border: Border.all(color: CloudFilesColors.hairline),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.08),
@@ -891,17 +891,17 @@ class _PdfViewState extends ConsumerState<PdfView> {
                   key: const ValueKey('pdf-prev'),
                   tooltip: l10n.pdfPreviousPage,
                   onPressed: _page > 1 ? () => _goToRelative(-1) : null,
-                  icon: const OrbitIcon(OrbitGlyph.chevronLeft),
+                  icon: const CloudFilesIcon(CloudFilesGlyph.chevronLeft),
                 ),
                 Tooltip(
                   message: l10n.pdfGoToPage,
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(OrbitRadii.small),
+                    borderRadius: BorderRadius.circular(CloudFilesRadii.small),
                     onTap: _showPageJumpDialog,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: OrbitSpacing.two,
-                        vertical: OrbitSpacing.one,
+                        horizontal: CloudFilesSpacing.two,
+                        vertical: CloudFilesSpacing.one,
                       ),
                       child: Text(
                         l10n.pdfPageIndicator(_page, _pagesCount),
@@ -910,7 +910,7 @@ class _PdfViewState extends ConsumerState<PdfView> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              color: OrbitColors.textPrimary,
+                              color: CloudFilesColors.textPrimary,
                             ),
                       ),
                     ),
@@ -921,15 +921,15 @@ class _PdfViewState extends ConsumerState<PdfView> {
                   tooltip: l10n.pdfNextPage,
                   onPressed:
                       _page < _pagesCount ? () => _goToRelative(1) : null,
-                  icon: const OrbitIcon(OrbitGlyph.chevronRight),
+                  icon: const CloudFilesIcon(CloudFilesGlyph.chevronRight),
                 ),
                 IconButton(
                   key: const ValueKey('pdf-search-toggle'),
                   tooltip:
                       _searchOpen ? l10n.pdfCloseSearch : l10n.pdfSearchHint,
                   onPressed: _toggleSearch,
-                  icon: OrbitIcon(
-                    _searchOpen ? OrbitGlyph.searchOff : OrbitGlyph.search,
+                  icon: CloudFilesIcon(
+                    _searchOpen ? CloudFilesGlyph.searchOff : CloudFilesGlyph.search,
                   ),
                 ),
                 if (_outline.isNotEmpty)
@@ -937,14 +937,14 @@ class _PdfViewState extends ConsumerState<PdfView> {
                     key: const ValueKey('pdf-outline-toggle'),
                     tooltip: l10n.pdfOutline,
                     onPressed: _showOutlineSheet,
-                    icon: const OrbitIcon(OrbitGlyph.list),
+                    icon: const CloudFilesIcon(CloudFilesGlyph.list),
                   ),
                 IconButton(
                   key: const ValueKey('pdf-night-toggle'),
                   tooltip: _nightMode ? l10n.pdfDayMode : l10n.pdfNightMode,
                   onPressed: () => setState(() => _nightMode = !_nightMode),
-                  icon: OrbitIcon(
-                    _nightMode ? OrbitGlyph.brightness : OrbitGlyph.moon,
+                  icon: CloudFilesIcon(
+                    _nightMode ? CloudFilesGlyph.brightness : CloudFilesGlyph.moon,
                   ),
                 ),
               ],
@@ -1008,10 +1008,10 @@ class _PdfPasswordDialogState extends State<_PdfPasswordDialog> {
                 l10n.pdfPasswordWrong,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
-              const SizedBox(height: OrbitSpacing.two),
+              const SizedBox(height: CloudFilesSpacing.two),
             ],
             Text(l10n.pdfPasswordProtected),
-            const SizedBox(height: OrbitSpacing.three),
+            const SizedBox(height: CloudFilesSpacing.three),
             TextField(
               key: const ValueKey('pdf-password-field'),
               controller: _controller,
@@ -1026,8 +1026,8 @@ class _PdfPasswordDialogState extends State<_PdfPasswordDialog> {
                   tooltip:
                       _obscure ? l10n.pdfShowPassword : l10n.pdfHidePassword,
                   onPressed: () => setState(() => _obscure = !_obscure),
-                  icon: OrbitIcon(
-                    _obscure ? OrbitGlyph.details : OrbitGlyph.visibilityOff,
+                  icon: CloudFilesIcon(
+                    _obscure ? CloudFilesGlyph.details : CloudFilesGlyph.visibilityOff,
                   ),
                 ),
               ),
@@ -1115,7 +1115,7 @@ class _PdfPageJumpDialogState extends State<_PdfPageJumpDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l10n.pdfPageIndicator(widget.page, widget.pageCount)),
-            const SizedBox(height: OrbitSpacing.three),
+            const SizedBox(height: CloudFilesSpacing.three),
             TextField(
               key: const ValueKey('pdf-page-jump-field'),
               controller: _controller,
@@ -1137,7 +1137,7 @@ class _PdfPageJumpDialogState extends State<_PdfPageJumpDialog> {
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
           child: Text(l10n.actionCancel),
         ),
-        OrbitBusyButton(
+        CloudFilesBusyButton(
           key: const ValueKey('pdf-page-jump-go'),
           busy: _busy,
           onPressed: _submit,
@@ -1182,7 +1182,7 @@ class _PdfLinkDialogState extends State<_PdfLinkDialog> {
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
           child: Text(l10n.actionCancel),
         ),
-        OrbitBusyButton(
+        CloudFilesBusyButton(
           key: const ValueKey('pdf-link-open'),
           busy: _busy,
           onPressed: _open,

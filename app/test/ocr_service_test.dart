@@ -110,7 +110,7 @@ void main() {
 
     test('clamps PDF page count to the five-page cap', () async {
       final service = FakeOcrService(text: 'pdf text');
-      final file = File('${Directory.systemTemp.path}/orbit-ocr-test.pdf');
+      final file = File('${Directory.systemTemp.path}/cloudfiles-ocr-test.pdf');
       addTearDown(() async {
         if (await file.exists()) await file.delete();
       });
@@ -247,7 +247,7 @@ void main() {
 
   group('MlKitOcrService PDF guard', () {
     test('rejects PDFs larger than 64 MiB before opening them', () async {
-      final dir = await Directory.systemTemp.createTemp('orbit-ocr-cap-');
+      final dir = await Directory.systemTemp.createTemp('cloudfiles-ocr-cap-');
       final file = File('${dir.path}/oversized.pdf');
       addTearDown(() async {
         if (await dir.exists()) await dir.delete(recursive: true);

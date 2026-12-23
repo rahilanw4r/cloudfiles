@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../l10n/l10n.dart';
 import '../ui/components.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 import 'gallery_entry.dart';
 
@@ -73,7 +73,7 @@ class _ViewerFilmstripState extends State<ViewerFilmstrip> {
     }
     _scroll.animateTo(
       target,
-      duration: orbitFade(context),
+      duration: cloudfilesFade(context),
       curve: Curves.easeOutCubic,
     );
   }
@@ -97,7 +97,7 @@ class _ViewerFilmstripState extends State<ViewerFilmstrip> {
           _ArrowButton(
             buttonKey: const ValueKey('viewer-prev'),
             tooltip: l10n.viewerPreviousImage,
-            glyph: OrbitGlyph.chevronLeft,
+            glyph: CloudFilesGlyph.chevronLeft,
             onPressed:
                 canGoBack ? () => _select(widget.currentIndex - 1) : null,
           ),
@@ -125,7 +125,7 @@ class _ViewerFilmstripState extends State<ViewerFilmstrip> {
           _ArrowButton(
             buttonKey: const ValueKey('viewer-next'),
             tooltip: l10n.viewerNextImage,
-            glyph: OrbitGlyph.chevronRight,
+            glyph: CloudFilesGlyph.chevronRight,
             onPressed:
                 canGoForward ? () => _select(widget.currentIndex + 1) : null,
           ),
@@ -145,7 +145,7 @@ class _ArrowButton extends StatelessWidget {
 
   final Key buttonKey;
   final String tooltip;
-  final OrbitGlyph glyph;
+  final CloudFilesGlyph glyph;
   final VoidCallback? onPressed;
 
   @override
@@ -162,12 +162,12 @@ class _ArrowButton extends StatelessWidget {
         side: BorderSide(color: Colors.white.withOpacity(0.14)),
         shape: const CircleBorder(),
       ),
-      icon: OrbitIcon(
+      icon: CloudFilesIcon(
         glyph,
         size: 22,
         color: onPressed == null
-            ? OrbitViewerColors.text.withOpacity(0.32)
-            : OrbitViewerColors.text,
+            ? CloudFilesViewerColors.text.withOpacity(0.32)
+            : CloudFilesViewerColors.text,
       ),
     );
   }
@@ -209,7 +209,7 @@ class _FilmItem extends StatelessWidget {
             onTap: onTap,
             child: Center(
               child: AnimatedContainer(
-                duration: orbitFade(context),
+                duration: cloudfilesFade(context),
                 width: _ViewerFilmstripState._thumbWidth,
                 height: _ViewerFilmstripState._thumbHeight,
                 padding: const EdgeInsets.all(2),
@@ -217,7 +217,7 @@ class _FilmItem extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: selected
-                        ? OrbitViewerColors.accent
+                        ? CloudFilesViewerColors.accent
                         : Colors.transparent,
                     width: 2.2,
                   ),

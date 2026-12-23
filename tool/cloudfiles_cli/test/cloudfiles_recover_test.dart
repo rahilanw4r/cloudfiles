@@ -17,7 +17,7 @@ import 'package:test/test.dart';
 // secret_store.dart derives these keys but imports Flutter, so it cannot
 // load in a plain Dart test. Copy its labels here, as the CLI does.
 String _deriveVaultId(List<int> masterKey) {
-  final derived = deriveOrbitKey(masterKey, 'vaultid').sublist(0, 16);
+  final derived = deriveCloudFilesKey(masterKey, 'vaultid').sublist(0, 16);
   return derived.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 }
 
@@ -49,7 +49,7 @@ class _Builder {
     required this.masterKey,
   });
 
-  final OrbitDatabase db;
+  final CloudFilesDatabase db;
   final LocalGateway gateway;
   final MetadataSync sync;
   final List<int> masterKey;
@@ -77,7 +77,7 @@ class _Builder {
   }) async {
     _opCount++;
     await sync.appendOp(
-      OrbitOp(
+      CloudFilesOp(
         id: 'op-$_opCount',
         clock: clock,
         deviceId: clock.deviceId,
@@ -103,7 +103,7 @@ class _Builder {
   Future<void> createFolder(String id, String? parentId, String name) async {
     final clock = _clock();
     await db.saveNode(
-      OrbitNode(
+      CloudFilesNode(
         id: id,
         parentId: parentId,
         name: name,
@@ -133,8 +133,8 @@ class _Builder {
     final upload = await uploadFile(
       plaintext: bytes,
       fileKey: generateMasterKey(random: Random(1000 + _uploadCount)),
-      wrappingKey: deriveOrbitKey(masterKey, 'filewrap'),
-      dedupSecret: deriveOrbitKey(masterKey, 'dedup'),
+      wrappingKey: deriveCloudFilesKey(masterKey, 'filewrap'),
+      dedupSecret: deriveCloudFilesKey(masterKey, 'dedup'),
       blockSize: 4096,
       partBlockCount: 2,
       uploadId: 'upload-$id',
@@ -143,7 +143,7 @@ class _Builder {
       clockFactory: () => clock,
     );
     await db.saveNode(
-      OrbitNode(
+      CloudFilesNode(
         id: id,
         parentId: parentId,
         name: name,
@@ -181,8 +181,8 @@ class _Builder {
     final upload = await uploadFile(
       plaintext: packed.bytes,
       fileKey: generateMasterKey(random: Random(5000 + _uploadCount)),
-      wrappingKey: deriveOrbitKey(masterKey, 'filewrap'),
-      dedupSecret: deriveOrbitKey(masterKey, 'dedup'),
+      wrappingKey: deriveCloudFilesKey(masterKey, 'filewrap'),
+      dedupSecret: deriveCloudFilesKey(masterKey, 'dedup'),
       blockSize: 16,
       partBlockCount: 2,
       uploadId: bundleUploadId,
@@ -205,7 +205,7 @@ class _Builder {
       final entry = packed.entries[i];
       final clock = _clock();
       await db.saveNode(
-        OrbitNode(
+        CloudFilesNode(
           id: file.id,
           parentId: file.parentId,
           name: file.name,
@@ -226,7 +226,7 @@ class _Builder {
             upload.version.blockSize,
           ),
           wrappedFileKey: upload.version.wrappedFileKey,
-          dedupHash: dedupHash(deriveOrbitKey(masterKey, 'dedup'), file.bytes),
+          dedupHash: dedupHash(deriveCloudFilesKey(masterKey, 'dedup'), file.bytes),
           createdClock: clock,
         ),
         const <PartRef>[],
@@ -249,7 +249,7 @@ class _Builder {
       );
     }
     await db.saveSnapshotState(
-      snapshotNodes: const <OrbitNode>[],
+      snapshotNodes: const <CloudFilesNode>[],
       versions: const <VersionWithParts>[],
       bundles: bundleRows,
       entries: entryRows,
@@ -269,22 +269,22 @@ class _Builder {
 }
 
 Future<_Fixture> _buildFixture() async {
-  final root = Directory.systemTemp.createTempSync('orbit-recover-');
+  final root = Directory.systemTemp.createTempSync('cloudfiles-recover-');
   addTearDown(() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
   final masterKey = Uint8List.fromList(List<int>.generate(32, (i) => i + 1));
   final phrase = encodePhrase(masterKey);
   final dataDir = Directory(
-    p.join(root.path, 'support', 'orbit', _deriveVaultId(masterKey)),
+    p.join(root.path, 'support', 'cloudfiles', _deriveVaultId(masterKey)),
   )..createSync(recursive: true);
 
   final gateway = await LocalGateway.open(dataDir);
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   final sync = MetadataSync(
     gateway: LocalMetadataGateway(dataDir),
-    metadataKey: deriveOrbitKey(masterKey, 'metadata'),
-    snapshotKey: deriveOrbitKey(masterKey, 'snapshot'),
+    metadataKey: deriveCloudFilesKey(masterKey, 'metadata'),
+    snapshotKey: deriveCloudFilesKey(masterKey, 'snapshot'),
     vaultId: _deriveVaultId(masterKey),
   );
   final builder = _Builder(
@@ -337,19 +337,19 @@ Future<_Fixture> _buildFixture() async {
 
 String _cliEntrypoint() {
   final candidates = <String>[
-    p.join(Directory.current.path, 'bin', 'orbit_recover.dart'),
+    p.join(Directory.current.path, 'bin', 'cloudfiles_recover.dart'),
   ];
   if (Platform.script.scheme == 'file') {
     var dir = File.fromUri(Platform.script).parent;
     for (var i = 0; i < 5; i++) {
-      candidates.add(p.join(dir.path, 'bin', 'orbit_recover.dart'));
+      candidates.add(p.join(dir.path, 'bin', 'cloudfiles_recover.dart'));
       dir = dir.parent;
     }
   }
   for (final candidate in candidates) {
     if (File(candidate).existsSync()) return candidate;
   }
-  throw StateError('cannot find bin/orbit_recover.dart');
+  throw StateError('cannot find bin/cloudfiles_recover.dart');
 }
 
 Future<ProcessResult> _runCli(List<String> args) => Process.run(
@@ -514,21 +514,21 @@ void main() {
   }, timeout: const Timeout(Duration(minutes: 2)));
 
   test('exports bundled files across block boundaries byte exact', () async {
-    final root = Directory.systemTemp.createTempSync('orbit-recover-bundle-');
+    final root = Directory.systemTemp.createTempSync('cloudfiles-recover-bundle-');
     addTearDown(() {
       if (root.existsSync()) root.deleteSync(recursive: true);
     });
     final masterKey = Uint8List.fromList(List<int>.generate(32, (i) => i + 7));
     final phrase = encodePhrase(masterKey);
     final dataDir = Directory(
-      p.join(root.path, 'support', 'orbit', _deriveVaultId(masterKey)),
+      p.join(root.path, 'support', 'cloudfiles', _deriveVaultId(masterKey)),
     )..createSync(recursive: true);
     final gateway = await LocalGateway.open(dataDir);
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     final sync = MetadataSync(
       gateway: LocalMetadataGateway(dataDir),
-      metadataKey: deriveOrbitKey(masterKey, 'metadata'),
-      snapshotKey: deriveOrbitKey(masterKey, 'snapshot'),
+      metadataKey: deriveCloudFilesKey(masterKey, 'metadata'),
+      snapshotKey: deriveCloudFilesKey(masterKey, 'snapshot'),
       vaultId: _deriveVaultId(masterKey),
     );
     final builder = _Builder(

@@ -30,7 +30,7 @@ class DatabaseEncryptionError implements Exception {
 
 /// The SQLCipher key for [masterKey], as 64 lowercase hex characters.
 ///
-/// Derivation is [deriveOrbitKey] with the label `database`, so the database
+/// Derivation is [deriveCloudFilesKey] with the label `database`, so the database
 /// key differs from the master key and from every other derived key.
 /// SQLCipher accepts a passphrase, which it stretches with PBKDF2, or a raw
 /// key written as a hex blob literal, `x'<hex>'`. The raw form is used (see
@@ -42,7 +42,7 @@ String databaseKeyFor(List<int> masterKey) {
   if (masterKey.length != 32) {
     throw ArgumentError.value(masterKey.length, 'masterKey');
   }
-  final derived = deriveOrbitKey(masterKey, 'database');
+  final derived = deriveCloudFilesKey(masterKey, 'database');
   return derived.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 }
 
@@ -474,7 +474,7 @@ class VersionParity {
 const _cursorSep = '\u001f';
 
 /// Encodes [row]'s (kind, name, id) tuple as the cursor for the next
-/// [OrbitDatabase.childrenPage] call.
+/// [CloudFilesDatabase.childrenPage] call.
 String childrenPageCursorOf(NodeRow row) =>
     '${row.kind}$_cursorSep${row.name}$_cursorSep${row.id}';
 
@@ -499,12 +499,12 @@ String childrenPageCursorOf(NodeRow row) =>
     PlaybackPositions,
   ],
 )
-class OrbitDatabase extends _$OrbitDatabase {
-  OrbitDatabase(super.executor);
+class CloudFilesDatabase extends _$CloudFilesDatabase {
+  CloudFilesDatabase(super.executor);
 
-  factory OrbitDatabase.memory() {
+  factory CloudFilesDatabase.memory() {
     _ensureCipherLoader();
-    return OrbitDatabase(NativeDatabase.memory());
+    return CloudFilesDatabase(NativeDatabase.memory());
   }
 
   /// Opens [file] encrypted with SQLCipher under [databaseKeyHex].
@@ -513,12 +513,12 @@ class OrbitDatabase extends _$OrbitDatabase {
   /// (see [_migratePlaintext]). A file that is neither empty, plaintext
   /// SQLite, nor a readable SQLCipher database fails through the cipher on
   /// first use.
-  factory OrbitDatabase.at(File file, {required String databaseKeyHex}) {
+  factory CloudFilesDatabase.at(File file, {required String databaseKeyHex}) {
     _checkDatabaseKeyHex(databaseKeyHex);
     _ensureCipherLoader();
     _migratePlaintextFileIfNeeded(file, databaseKeyHex);
     if (Platform.isAndroid) {
-      return OrbitDatabase(
+      return CloudFilesDatabase(
         NativeDatabase.createInBackground(
           file,
           setup: _keySetup(databaseKeyHex),
@@ -526,7 +526,7 @@ class OrbitDatabase extends _$OrbitDatabase {
         ),
       );
     }
-    return OrbitDatabase(
+    return CloudFilesDatabase(
       NativeDatabase(file, setup: _keySetup(databaseKeyHex)),
     );
   }
@@ -1399,7 +1399,7 @@ class OrbitDatabase extends _$OrbitDatabase {
     });
   }
 
-  Future<void> saveNode(OrbitNode node) =>
+  Future<void> saveNode(CloudFilesNode node) =>
       into(nodes).insertOnConflictUpdate(_nodeCompanion(node));
 
   Future<void> deleteNode(String id) =>
@@ -1713,7 +1713,7 @@ class OrbitDatabase extends _$OrbitDatabase {
         SettingsCompanion.insert(key: key, value: value),
       );
 
-  Future<List<OrbitNode>> allNodes() async =>
+  Future<List<CloudFilesNode>> allNodes() async =>
       (await select(nodes).get()).map(_toNode).toList();
 
   Future<bool> hasAnyNodes() async {
@@ -1727,7 +1727,7 @@ class OrbitDatabase extends _$OrbitDatabase {
   Future<NodeRow?> nodeById(String id) =>
       (select(nodes)..where((table) => table.id.equals(id))).getSingleOrNull();
 
-  Future<OrbitNode?> orbitNodeById(String id) async {
+  Future<CloudFilesNode?> cloudfilesNodeById(String id) async {
     final row = await nodeById(id);
     return row == null ? null : _toNode(row);
   }
@@ -1758,7 +1758,7 @@ class OrbitDatabase extends _$OrbitDatabase {
       select(bundleEntries).get();
 
   Future<void> saveSnapshotState({
-    required Iterable<OrbitNode> snapshotNodes,
+    required Iterable<CloudFilesNode> snapshotNodes,
     required Iterable<VersionWithParts> versions,
     Iterable<BundleRow> bundles = const <BundleRow>[],
     Iterable<BundleEntryRow> entries = const <BundleEntryRow>[],
@@ -1793,7 +1793,7 @@ class OrbitDatabase extends _$OrbitDatabase {
     });
   }
 
-  Future<void> saveNodes(Iterable<OrbitNode> values) async {
+  Future<void> saveNodes(Iterable<CloudFilesNode> values) async {
     await batch((b) {
       for (final node in values) {
         b.insertAllOnConflictUpdate(nodes, [_nodeCompanion(node)]);
@@ -2279,7 +2279,7 @@ class OrbitDatabase extends _$OrbitDatabase {
   }
 }
 
-NodesCompanion _nodeCompanion(OrbitNode node) => NodesCompanion.insert(
+NodesCompanion _nodeCompanion(CloudFilesNode node) => NodesCompanion.insert(
       id: node.id,
       parentId: Value(node.parentId),
       name: node.name,
@@ -2330,9 +2330,9 @@ PartsCompanion _partCompanion(
       bundleId: Value(bundleId),
     );
 
-OrbitNode _toNode(NodeRow row) {
+CloudFilesNode _toNode(NodeRow row) {
   final deletedPhysical = row.deletedPhysical;
-  return OrbitNode(
+  return CloudFilesNode(
     id: row.id,
     parentId: row.parentId,
     name: row.name,

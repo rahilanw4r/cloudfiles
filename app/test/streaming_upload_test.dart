@@ -17,8 +17,8 @@ final Uint8List _fileKey = Uint8List.fromList(
 final Uint8List _masterKey = Uint8List.fromList(
   List<int>.generate(32, (i) => 200 - i),
 );
-final Uint8List _wrappingKey = deriveOrbitKey(_masterKey, 'filewrap');
-final Uint8List _dedupSecret = deriveOrbitKey(_masterKey, 'dedup');
+final Uint8List _wrappingKey = deriveCloudFilesKey(_masterKey, 'filewrap');
+final Uint8List _dedupSecret = deriveCloudFilesKey(_masterKey, 'dedup');
 
 class _CountingGateway implements TelegramGateway {
   _CountingGateway(this.inner);
@@ -106,7 +106,7 @@ class _Harness {
 }
 
 Future<_Harness> _harness() async {
-  final root = Directory.systemTemp.createTempSync('orbit-stream-');
+  final root = Directory.systemTemp.createTempSync('cloudfiles-stream-');
   addTearDown(() => root.deleteSync(recursive: true));
   final dataDirectory = Directory(p.join(root.path, 'data'))
     ..createSync(recursive: true);

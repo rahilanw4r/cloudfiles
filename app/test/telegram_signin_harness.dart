@@ -83,7 +83,7 @@ class TelegramSignInHarness {
   final transport = ScriptedTelegramTransport();
   final credentials = InMemoryTelegramCredentialStore();
   final Directory support =
-      Directory.systemTemp.createTempSync('orbit-tg-harness-');
+      Directory.systemTemp.createTempSync('cloudfiles-tg-harness-');
   TdlibAuth? auth;
   int? requestedApiId;
   String? requestedApiHash;

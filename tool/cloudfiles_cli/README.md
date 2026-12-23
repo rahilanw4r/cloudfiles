@@ -1,7 +1,7 @@
-# orbit-recover
+# cloudfiles-recover
 
-Offline recovery CLI for Orbit. It takes a recovery phrase file and a vault
-data folder in the local gateway layout Orbit writes today, rebuilds the
+Offline recovery CLI for CloudFiles. It takes a recovery phrase file and a vault
+data folder in the local gateway layout CloudFiles writes today, rebuilds the
 vault index in memory, and exports every live file decrypted.
 
 This version makes no Telegram network calls. It reads only files under the
@@ -11,7 +11,7 @@ data folder you pass. It never reads the phrase from argv, so run it with
 ## Expected data layout
 
 Pass the vault root exactly as `VaultEnvironment` produces it, for example
-`support/orbit/<vaultId>/` under the app support directory. The folder must
+`support/cloudfiles/<vaultId>/` under the app support directory. The folder must
 contain the local gateway layout:
 
 ```text
@@ -32,19 +32,19 @@ You need the Dart SDK from a Flutter installation, because this package
 depends on the app package at `../../app` and the app depends on Flutter.
 
 ```sh
-cd tool/orbit_cli
+cd tool/cloudfiles_cli
 dart pub get
-dart run bin/orbit_recover.dart \
+dart run bin/cloudfiles_recover.dart \
   --phrase-file /path/to/phrase.txt \
-  --data /path/to/support/orbit/<vaultId> \
+  --data /path/to/support/cloudfiles/<vaultId> \
   --out /path/to/export
 ```
 
 Compile a standalone binary with:
 
 ```sh
-dart compile exe bin/orbit_recover.dart -o orbit-recover
-./orbit-recover --help
+dart compile exe bin/cloudfiles_recover.dart -o cloudfiles-recover
+./cloudfiles-recover --help
 ```
 
 The compiled binary still needs the platform libraries the app code loads on
@@ -58,7 +58,7 @@ block cipher falls back to pure Dart when `libsodium` is missing.
 - Keys and the vault id are derived from the master key with the same labels
   `secret_store.dart` uses. That file cannot be imported here because it
   imports `flutter_secure_storage`, which reaches `dart:ui` and fails on the
-  Dart VM, so the CLI copies the derivation through `deriveOrbitKey`.
+  Dart VM, so the CLI copies the derivation through `deriveCloudFilesKey`.
 - The app database imports `sqlcipher_flutter_libs`, and the real package
   also reaches `dart:ui`. This package overrides that one dependency with
   `stubs/sqlcipher_flutter_libs`, a tiny pure Dart stub. The override lives

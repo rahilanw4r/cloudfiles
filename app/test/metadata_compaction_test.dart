@@ -49,7 +49,7 @@ void main() {
       snapshotKey: _key(2),
       vaultId: 'vault-compact',
     );
-    OrbitOp op(String id, int tick) => OrbitOp(
+    CloudFilesOp op(String id, int tick) => CloudFilesOp(
           id: id,
           clock: HybridClock(
             physicalMillis: 1700000000000 + tick,
@@ -62,7 +62,7 @@ void main() {
           name: id,
           parentId: null,
         );
-    final node = OrbitNode(
+    final node = CloudFilesNode(
       id: 'node-a',
       parentId: null,
       name: 'Docs',
@@ -122,7 +122,7 @@ void main() {
   test('two devices sharing a channel do not compact unseen remote ops',
       () async {
     ensureHostSqlCipherForTests();
-    final root = Directory.systemTemp.createTempSync('orbit-compact-two-');
+    final root = Directory.systemTemp.createTempSync('cloudfiles-compact-two-');
     addTearDown(() => root.deleteSync(recursive: true));
     final dataDirectory = Directory(p.join(root.path, 'data'))
       ..createSync(recursive: true);
@@ -133,8 +133,8 @@ void main() {
     final gateway = await LocalGateway.open(dataDirectory);
     final metadata = LocalMetadataGateway(dataDirectory);
     final session = VaultSession.fromMasterKey(_key(13));
-    final dbA = OrbitDatabase.memory();
-    final dbB = OrbitDatabase.memory();
+    final dbA = CloudFilesDatabase.memory();
+    final dbB = CloudFilesDatabase.memory();
     addTearDown(() async {
       await dbA.close();
       await dbB.close();
@@ -190,7 +190,7 @@ void main() {
         .toSet();
     expect(bOps, containsAll(deviceBNames));
 
-    final freshDb = OrbitDatabase.memory();
+    final freshDb = CloudFilesDatabase.memory();
     addTearDown(freshDb.close);
     await VaultService.restore(freshDb, session, gateway, metadata);
     final restored = VaultService(
@@ -209,13 +209,13 @@ void main() {
   test('vault service compacts at the threshold and restore still matches',
       () async {
     ensureHostSqlCipherForTests();
-    final root = Directory.systemTemp.createTempSync('orbit-compact-');
+    final root = Directory.systemTemp.createTempSync('cloudfiles-compact-');
     addTearDown(() => root.deleteSync(recursive: true));
     final appDirectory = Directory(p.join(root.path, 'app'))
       ..createSync(recursive: true);
     final gateway = await LocalGateway.open(root);
     final metadata = LocalMetadataGateway(root);
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final session = VaultSession.fromMasterKey(_key(9));
     final clock = _clock();
@@ -242,7 +242,7 @@ void main() {
     expect(afterCompact.length, lessThanOrEqualTo(2));
     expect(await vault.operations(), isEmpty);
 
-    final freshDb = OrbitDatabase.memory();
+    final freshDb = CloudFilesDatabase.memory();
     addTearDown(freshDb.close);
     await VaultService.restore(freshDb, session, gateway, metadata);
     final restored = VaultService(
@@ -263,7 +263,7 @@ void main() {
     // New ops after compaction survive and replay against the kept snapshot.
     await restored.delete(noteId);
     expect(await restored.childrenOf(folderId), isEmpty);
-    final freshDb2 = OrbitDatabase.memory();
+    final freshDb2 = CloudFilesDatabase.memory();
     addTearDown(freshDb2.close);
     await VaultService.restore(freshDb2, session, gateway, metadata);
     final restored2 = VaultService(
@@ -281,13 +281,13 @@ void main() {
   test('persisted applied op IDs survive service restart and still compact',
       () async {
     ensureHostSqlCipherForTests();
-    final root = Directory.systemTemp.createTempSync('orbit-compact-restart-');
+    final root = Directory.systemTemp.createTempSync('cloudfiles-compact-restart-');
     addTearDown(() => root.deleteSync(recursive: true));
     final appDirectory = Directory(p.join(root.path, 'app'))
       ..createSync(recursive: true);
     final gateway = await LocalGateway.open(root);
     final metadata = LocalMetadataGateway(root);
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final session = VaultSession.fromMasterKey(_key(21));
     final clock = _clock();
@@ -323,7 +323,7 @@ void main() {
     expect(await afterRestart.operations(), isEmpty);
 
     // Also verify restore() seeds applied op IDs for compaction.
-    final restoredDb = OrbitDatabase.memory();
+    final restoredDb = CloudFilesDatabase.memory();
     addTearDown(restoredDb.close);
     await VaultService.restore(restoredDb, session, gateway, metadata);
     final afterRestore = VaultService(

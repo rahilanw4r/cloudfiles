@@ -26,15 +26,15 @@ const List<String> syntheticNameWords = <String>[
 /// The first child of every folder is always a folder, so the tree always
 /// reaches [nodeCount] regardless of seed. Remaining children are folders or
 /// files from the seeded stream.
-List<OrbitNode> generateSyntheticTree({
+List<CloudFilesNode> generateSyntheticTree({
   required int nodeCount,
   required int fanOut,
   int seed = 1,
 }) {
   if (fanOut <= 0) throw ArgumentError.value(fanOut, 'fanOut');
-  if (nodeCount <= 0) return <OrbitNode>[];
+  if (nodeCount <= 0) return <CloudFilesNode>[];
   final random = XorShift32(seed);
-  final nodes = <OrbitNode>[
+  final nodes = <CloudFilesNode>[
     _node(
       id: 'n0',
       parentId: null,
@@ -69,7 +69,7 @@ NodeKind _childKind(XorShift32 random, {required bool isFirst}) {
   return random.nextInt(5) == 0 ? NodeKind.fileNode : NodeKind.folder;
 }
 
-OrbitNode _node({
+CloudFilesNode _node({
   required String id,
   required String? parentId,
   required String name,
@@ -81,7 +81,7 @@ OrbitNode _node({
     counter: ordinal,
     deviceId: 'bench',
   );
-  return OrbitNode(
+  return CloudFilesNode(
     id: id,
     parentId: parentId,
     name: name,

@@ -96,7 +96,7 @@ void main() {
       expect(manifest,
           contains('android:authorities="\${applicationId}.outbound"'));
       final providers = _read(
-          'android/app/src/main/kotlin/com/sachind6/orbit/OrbitFileProviders.kt');
+          'android/app/src/main/kotlin/com/cloudfiles/cloudfiles/CloudFilesFileProviders.kt');
       expect(providers, contains('class UpdateFileProvider : FileProvider()'));
       expect(
           providers, contains('class OutboundFileProvider : FileProvider()'));
@@ -114,7 +114,7 @@ void main() {
 
     test('UpdateBridge checks install permission and sets clipData', () {
       final source = _read(
-        'android/app/src/main/kotlin/com/sachind6/orbit/UpdateBridge.kt',
+        'android/app/src/main/kotlin/com/cloudfiles/cloudfiles/UpdateBridge.kt',
       );
       expect(source, contains('canRequestPackageInstalls()'));
       expect(source, contains('"permission_required"'));
@@ -125,7 +125,7 @@ void main() {
   group('Native bridge hardening', () {
     test('MainActivity guards incoming share URIs and sweeps cache safely', () {
       final source = _read(
-        'android/app/src/main/kotlin/com/sachind6/orbit/MainActivity.kt',
+        'android/app/src/main/kotlin/com/cloudfiles/cloudfiles/MainActivity.kt',
       );
       expect(source, contains('ContentResolver.SCHEME_CONTENT'));
       expect(source, contains(r'"$pkg.outbound"'));
@@ -134,7 +134,7 @@ void main() {
       expect(source, contains('MAX_SHARE_IN_FILES = 100'));
       expect(source, contains('Executors.newSingleThreadExecutor'));
       expect(source, contains('shareExecutor.shutdownNow()'));
-      expect(source, contains('listOf("orbit-ocr", "orbit-pdf")'));
+      expect(source, contains('listOf("cloudfiles-ocr", "cloudfiles-pdf")'));
       expect(source, contains('listOf("shared", "picked", "updates")'));
       expect(source, contains('Files.isSymbolicLink'));
       expect(source, contains('clearDirectoryNoFollow(root)'));
@@ -144,9 +144,9 @@ void main() {
         'AppLockBridge persists FLAG_SECURE, prefers BIOMETRIC_STRONG, and adds copySensitive',
         () {
       final source = _read(
-        'android/app/src/main/kotlin/com/sachind6/orbit/AppLockBridge.kt',
+        'android/app/src/main/kotlin/com/cloudfiles/cloudfiles/AppLockBridge.kt',
       );
-      expect(source, contains('"orbit_lock_ui"'));
+      expect(source, contains('"cloudfiles_lock_ui"'));
       expect(source, contains('Context.MODE_PRIVATE'));
       expect(source, contains('"secure_flag"'));
       expect(source, contains('prefs.getBoolean(PREF_SECURE_FLAG'));
@@ -162,9 +162,9 @@ void main() {
       expect(source, contains('context.applicationContext'));
     });
 
-    test('OrbitMedia3Bridge restricts media URLs to loopback http/https', () {
+    test('CloudFilesMedia3Bridge restricts media URLs to loopback http/https', () {
       final source = _read(
-        'android/app/src/main/kotlin/com/sachind6/orbit/OrbitMedia3Bridge.kt',
+        'android/app/src/main/kotlin/com/cloudfiles/cloudfiles/CloudFilesMedia3Bridge.kt',
       );
       expect(source, contains('ALLOWED_SCHEMES = setOf("http", "https")'));
       expect(
@@ -178,7 +178,7 @@ void main() {
 
     test('DocumentPickerBridge uses bounded executor and validates scheme', () {
       final source = _read(
-        'android/app/src/main/kotlin/com/sachind6/orbit/DocumentPickerBridge.kt',
+        'android/app/src/main/kotlin/com/cloudfiles/cloudfiles/DocumentPickerBridge.kt',
       );
       expect(source, contains('Executors.newFixedThreadPool(MAX_WORKERS)'));
       expect(source, contains('MAX_WORKERS = 3'));

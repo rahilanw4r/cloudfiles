@@ -28,8 +28,8 @@ class _FakeTransport implements TdlibTransport {
 const _parameters = TdlibParameters(
   apiId: 4242,
   apiHash: 'api-hash-secret',
-  databaseDirectory: '/tmp/orbit/db',
-  filesDirectory: '/tmp/orbit/files',
+  databaseDirectory: '/tmp/cloudfiles/db',
+  filesDirectory: '/tmp/cloudfiles/files',
   databaseEncryptionKey: 'db-key-secret',
   useFileDatabase: true,
   useChatInfoDatabase: true,
@@ -72,8 +72,8 @@ void main() {
     expect(transport.last, {
       '@type': 'setTdlibParameters',
       'use_test_dc': false,
-      'database_directory': '/tmp/orbit/db',
-      'files_directory': '/tmp/orbit/files',
+      'database_directory': '/tmp/cloudfiles/db',
+      'files_directory': '/tmp/cloudfiles/files',
       'database_encryption_key': 'db-key-secret',
       'use_file_database': true,
       'use_chat_info_database': true,
@@ -82,7 +82,7 @@ void main() {
       'api_id': 4242,
       'api_hash': 'api-hash-secret',
       'system_language_code': 'en',
-      'device_model': 'Orbit',
+      'device_model': 'CloudFiles',
       'system_version': '',
       'application_version': '1.0.0',
     });

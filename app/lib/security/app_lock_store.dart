@@ -61,7 +61,7 @@ class AppLockSettings {
 class AppLockStore {
   AppLockStore(this._db);
 
-  final OrbitDatabase _db;
+  final CloudFilesDatabase _db;
 
   Future<AppLockSettings> load() async {
     final rows = await (_db.select(_db.settings)

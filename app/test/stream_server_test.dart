@@ -16,8 +16,8 @@ final Uint8List _fileKey =
     Uint8List.fromList(List<int>.generate(32, (i) => i * 3 + 2));
 final Uint8List _masterKey =
     Uint8List.fromList(List<int>.generate(32, (i) => 200 - i));
-final Uint8List _wrappingKey = deriveOrbitKey(_masterKey, 'filewrap');
-final Uint8List _dedupSecret = deriveOrbitKey(_masterKey, 'dedup');
+final Uint8List _wrappingKey = deriveCloudFilesKey(_masterKey, 'filewrap');
+final Uint8List _dedupSecret = deriveCloudFilesKey(_masterKey, 'dedup');
 var _clockCounter = 0;
 
 HybridClock _clock() {

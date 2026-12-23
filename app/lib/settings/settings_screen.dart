@@ -17,8 +17,8 @@ import '../ui/components.dart';
 import '../ui/gallery.dart';
 import '../ui/locale_store.dart';
 import '../ui/motion.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/theme.dart';
 import '../ui/tokens.dart';
 import '../updates/update_controller.dart';
@@ -29,7 +29,7 @@ import '../vault/vault_service.dart';
 import 'backup_rules.dart';
 import 'recovery_phrase_screen.dart';
 
-const String orbitSourceUrl = 'https://github.com/rahilanw4r/cloudfiles';
+const String cloudfilesSourceUrl = 'https://github.com/rahilanw4r/cloudfiles';
 
 final telegramBackendProvider = FutureProvider<String>((ref) async {
   final store = ref.watch(telegramCredentialStoreProvider);
@@ -71,7 +71,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final resilientEnabled =
         ref.watch(resilientModeEnabledProvider).valueOrNull ?? false;
     final update = ref.watch(updateControllerProvider);
-    final headerMetrics = OrbitExpandableHeader.metricsFor(context);
+    final headerMetrics = CloudFilesExpandableHeader.metricsFor(context);
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
@@ -81,16 +81,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             final inset = constraints.maxWidth > 720
                 ? (constraints.maxWidth - 720) / 2
                 : 0.0;
-            return OrbitExpandableHeaderSnap(
+            return CloudFilesExpandableHeaderSnap(
               controller: _scrollController,
               collapseExtent: headerMetrics.collapseExtent,
               child: CustomScrollView(
                 controller: _scrollController,
                 slivers: [
-                  OrbitExpandableHeader(
+                  CloudFilesExpandableHeader(
                     title: l10n.tabSettings,
                     automaticallyImplyLeading: false,
-                    horizontalTitlePadding: OrbitSpacing.page + inset,
+                    horizontalTitlePadding: CloudFilesSpacing.page + inset,
                   ),
                   SliverPadding(
                     padding: EdgeInsets.fromLTRB(inset, 0, inset, 36),
@@ -106,8 +106,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           children: [
                             _BackupSwitchTile(
                               switchKey: const ValueKey('settings-ocr-toggle'),
-                              glyph: OrbitGlyph.scan,
-                              tint: OrbitColors.accent,
+                              glyph: CloudFilesGlyph.scan,
+                              tint: CloudFilesColors.accent,
                               title: l10n.settingsOcrTitle,
                               subtitle: l10n.settingsOcrSubtitle,
                               semanticsLabel: l10n.settingsOcrSemantics,
@@ -117,16 +117,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                             _SettingsTile(
                               key: const ValueKey('settings-trash'),
-                              glyph: OrbitGlyph.trash,
-                              tint: OrbitColors.danger,
+                              glyph: CloudFilesGlyph.trash,
+                              tint: CloudFilesColors.danger,
                               title: l10n.settingsTrashTitle,
                               subtitle: l10n.settingsTrashSubtitle,
                               onTap: _openTrash,
                             ),
                             _SettingsTile(
                               key: const ValueKey('settings-transfers'),
-                              glyph: OrbitGlyph.swapVert,
-                              tint: OrbitColors.accent,
+                              glyph: CloudFilesGlyph.swapVert,
+                              tint: CloudFilesColors.accent,
                               title: l10n.transfersTitle,
                               subtitle: l10n.settingsTransfersSubtitle,
                               onTap: () => ref
@@ -135,8 +135,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                             _SettingsTile(
                               key: const ValueKey('settings-export'),
-                              glyph: OrbitGlyph.download,
-                              tint: OrbitColors.success,
+                              glyph: CloudFilesGlyph.download,
+                              tint: CloudFilesColors.success,
                               title: l10n.settingsExportTitle,
                               subtitle: _exporting
                                   ? l10n.settingsExportSubtitleProgress
@@ -151,12 +151,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           children: [
                             _SettingsTile(
                               key: const ValueKey('settings-health'),
-                              glyph: OrbitGlyph.shieldCheck,
-                              tint: OrbitColors.success,
+                              glyph: CloudFilesGlyph.shieldCheck,
+                              tint: CloudFilesColors.success,
                               title: l10n.settingsHealthTitle,
                               subtitle: l10n.settingsHealthSubtitle,
                               onTap: () => Navigator.of(context).push(
-                                OrbitPageRoute<void>(
+                                CloudFilesPageRoute<void>(
                                   builder: (context) => const HealthScreen(),
                                 ),
                               ),
@@ -168,60 +168,60 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           children: [
                             _SettingsTile(
                               key: const ValueKey('settings-updates'),
-                              glyph: OrbitGlyph.download,
-                              tint: OrbitColors.accent,
+                              glyph: CloudFilesGlyph.download,
+                              tint: CloudFilesColors.accent,
                               title: l10n.settingsUpdatesTitle,
                               subtitle:
                                   localizedUpdateTileSubtitle(l10n, update),
                               trailing: update.currentVersion == null
                                   ? null
                                   : Text(
-                                      'v${displayOrbitVersion(update.currentVersion!)}',
-                                      style: orbitTabularStyle(
+                                      'v${displayCloudFilesVersion(update.currentVersion!)}',
+                                      style: cloudfilesTabularStyle(
                                         Theme.of(context).textTheme.labelMedium,
                                       ),
                                     ),
                               trailingIcon: update.currentVersion == null
-                                  ? OrbitGlyph.chevronRight
+                                  ? CloudFilesGlyph.chevronRight
                                   : null,
                               onTap: _openUpdates,
                             ),
                             _SettingsTile(
-                              glyph: OrbitGlyph.info,
-                              tint: OrbitColors.accent,
+                              glyph: CloudFilesGlyph.info,
+                              tint: CloudFilesColors.accent,
                               title: l10n.settingsWhereFilesTitle,
                               subtitle: l10n.settingsWhereFilesSubtitle,
                             ),
                             _SettingsTile(
                               key: const ValueKey('settings-design-gallery'),
-                              glyph: OrbitGlyph.palette,
-                              tint: OrbitColors.accent,
+                              glyph: CloudFilesGlyph.palette,
+                              tint: CloudFilesColors.accent,
                               title: l10n.settingsDesignGalleryTitle,
                               subtitle: l10n.settingsDesignGallerySubtitle,
                               onTap: () => Navigator.of(context).push(
-                                OrbitPageRoute<void>(
+                                CloudFilesPageRoute<void>(
                                   builder: (context) =>
                                       const DesignGalleryScreen(),
                                 ),
                               ),
                             ),
                             _SettingsTile(
-                              glyph: OrbitGlyph.code,
-                              tint: OrbitColors.accent,
+                              glyph: CloudFilesGlyph.code,
+                              tint: CloudFilesColors.accent,
                               title: l10n.settingsSourceCodeTitle,
-                              subtitle: orbitSourceUrl,
-                              trailingIcon: OrbitGlyph.copy,
+                              subtitle: cloudfilesSourceUrl,
+                              trailingIcon: CloudFilesGlyph.copy,
                               onTap: _copySource,
                             ),
                             _SettingsTile(
-                              glyph: OrbitGlyph.balance,
-                              tint: OrbitColors.textSecondary,
+                              glyph: CloudFilesGlyph.balance,
+                              tint: CloudFilesColors.textSecondary,
                               title: l10n.settingsMitTitle,
                               subtitle: l10n.settingsMitSubtitle,
                             ),
                             _SettingsTile(
-                              glyph: OrbitGlyph.cloud,
-                              tint: OrbitColors.accent,
+                              glyph: CloudFilesGlyph.cloud,
+                              tint: CloudFilesColors.accent,
                               title: l10n.settingsTelegramApiTitle,
                               subtitle: l10n.settingsTelegramApiSubtitle,
                             ),
@@ -233,8 +233,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             _BackupSwitchTile(
                               switchKey:
                                   const ValueKey('settings-resilient-toggle'),
-                              glyph: OrbitGlyph.shield,
-                              tint: OrbitColors.success,
+                              glyph: CloudFilesGlyph.shield,
+                              tint: CloudFilesColors.success,
                               title: l10n.settingsResilientTitle,
                               subtitle: l10n.settingsResilientSubtitle,
                               semanticsLabel: l10n.settingsResilientSemantics,
@@ -263,30 +263,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ref.watch(telegramBackendProvider).valueOrNull == vaultBackendTelegram;
     final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
     final tintWash = Color.alphaBlend(
-      OrbitColors.accent.withOpacity(OrbitColors.isDark ? 0.12 : 0.055),
-      OrbitColors.surfaceRaised,
+      CloudFilesColors.accent.withOpacity(CloudFilesColors.isDark ? 0.12 : 0.055),
+      CloudFilesColors.surfaceRaised,
     );
-    final rimOpacity = OrbitColors.isDark ? 0.55 : 0.65;
+    final rimOpacity = CloudFilesColors.isDark ? 0.55 : 0.65;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        OrbitSpacing.page,
+        CloudFilesSpacing.page,
         0,
-        OrbitSpacing.page,
+        CloudFilesSpacing.page,
         2,
       ),
       child: Material(
         color: tintWash,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(OrbitRadii.large),
-          side: BorderSide(color: OrbitColors.hairline.withOpacity(rimOpacity)),
+          borderRadius: BorderRadius.circular(CloudFilesRadii.large),
+          side: BorderSide(color: CloudFilesColors.hairline.withOpacity(rimOpacity)),
         ),
         child: InkWell(
           key: const ValueKey('settings-vault-hero'),
           onTap: () {
             HapticFeedback.selectionClick();
             Navigator.of(context).push(
-              OrbitPageRoute<void>(builder: (_) => const StorageScreen()),
+              CloudFilesPageRoute<void>(builder: (_) => const StorageScreen()),
             );
           },
           child: Padding(
@@ -298,20 +298,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     width: 38,
                     height: 38,
                     decoration: BoxDecoration(
-                      color: OrbitColors.accent,
+                      color: CloudFilesColors.accent,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Center(
-                      child: OrbitIcon(
-                        OrbitGlyph.shieldCheck,
+                      child: CloudFilesIcon(
+                        CloudFilesGlyph.shieldCheck,
                         size: 20,
                         filled: true,
-                        color: OrbitColors.onAccent,
+                        color: CloudFilesColors.onAccent,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: OrbitSpacing.three),
+                const SizedBox(width: CloudFilesSpacing.three),
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -326,7 +326,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
-                          color: OrbitColors.textPrimary,
+                          color: CloudFilesColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 1),
@@ -336,13 +336,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
                           fontSize: 12.5,
-                          color: OrbitColors.textSecondary,
+                          color: CloudFilesColors.textSecondary,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: OrbitSpacing.two),
+                const SizedBox(width: CloudFilesSpacing.two),
                 Container(
                   padding: largeText
                       ? const EdgeInsets.all(8)
@@ -351,14 +351,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           vertical: 6,
                         ),
                   decoration: ShapeDecoration(
-                    color: OrbitColors.accentSoft,
+                    color: CloudFilesColors.accentSoft,
                     shape: const StadiumBorder(),
                   ),
                   child: largeText
-                      ? OrbitIcon(
-                          OrbitGlyph.chevronRight,
+                      ? CloudFilesIcon(
+                          CloudFilesGlyph.chevronRight,
                           size: 14,
-                          color: OrbitColors.accent,
+                          color: CloudFilesColors.accent,
                           semanticLabel: l10n.storageTitle,
                         )
                       : Row(
@@ -371,14 +371,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               style: theme.textTheme.labelMedium?.copyWith(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
-                                color: OrbitColors.accent,
+                                color: CloudFilesColors.accent,
                               ),
                             ),
                             const SizedBox(width: 2),
-                            OrbitIcon(
-                              OrbitGlyph.chevronRight,
+                            CloudFilesIcon(
+                              CloudFilesGlyph.chevronRight,
                               size: 14,
-                              color: OrbitColors.accent,
+                              color: CloudFilesColors.accent,
                             ),
                           ],
                         ),
@@ -398,8 +398,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: OrbitSpacing.four,
-            vertical: OrbitSpacing.three,
+            horizontal: CloudFilesSpacing.four,
+            vertical: CloudFilesSpacing.three,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -412,26 +412,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   _PillOption(
                     value: ThemeMode.system,
                     label: l10n.themeSystem,
-                    glyph: OrbitGlyph.contrast,
+                    glyph: CloudFilesGlyph.contrast,
                     key: const ValueKey('theme-system'),
                   ),
                   _PillOption(
                     value: ThemeMode.light,
                     label: l10n.themeLight,
-                    glyph: OrbitGlyph.brightness,
+                    glyph: CloudFilesGlyph.brightness,
                     key: const ValueKey('theme-light'),
                   ),
                   _PillOption(
                     value: ThemeMode.dark,
                     label: l10n.themeDark,
-                    glyph: OrbitGlyph.moon,
+                    glyph: CloudFilesGlyph.moon,
                     key: const ValueKey('theme-dark'),
                   ),
                 ],
               ),
-              const SizedBox(height: OrbitSpacing.two),
+              const SizedBox(height: CloudFilesSpacing.two),
               AnimatedSwitcher(
-                duration: orbitFade(context),
+                duration: cloudfilesFade(context),
                 child: Text(
                   mode == ThemeMode.system
                       ? l10n.themeFollowingPhone
@@ -447,8 +447,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
         _BackupSwitchTile(
           switchKey: const ValueKey('settings-dynamic-color-toggle'),
-          glyph: OrbitGlyph.palette,
-          tint: OrbitColors.accent,
+          glyph: CloudFilesGlyph.palette,
+          tint: CloudFilesColors.accent,
           title: l10n.settingsDynamicColorTitle,
           titleTrailing: ExcludeSemantics(
             child: Container(
@@ -456,12 +456,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               height: 14,
               padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
-                color: OrbitColors.accentSoft,
+                color: CloudFilesColors.accentSoft,
                 shape: BoxShape.circle,
               ),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: OrbitColors.accent,
+                  color: CloudFilesColors.accent,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -484,8 +484,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: OrbitSpacing.four,
-            vertical: OrbitSpacing.three,
+            horizontal: CloudFilesSpacing.four,
+            vertical: CloudFilesSpacing.three,
           ),
           child: _SegmentedPills<String>(
             value: preference,
@@ -530,7 +530,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       await ref.read(themeModeStoreProvider).save(mode);
     } on Object {
       if (!mounted) return;
-      OrbitToast.show(context, l10n.themeSaveFailed);
+      CloudFilesToast.show(context, l10n.themeSaveFailed);
     } finally {
       if (mounted) setState(() => _savingTheme = false);
     }
@@ -544,7 +544,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       await ref.read(dynamicColorStoreProvider).save(enabled);
     } on Object {
       if (!mounted) return;
-      OrbitToast.show(context, l10n.themeSaveFailed);
+      CloudFilesToast.show(context, l10n.themeSaveFailed);
     } finally {
       if (mounted) setState(() => _savingDynamicColor = false);
     }
@@ -561,7 +561,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       await ref.read(localeStoreProvider).save(preference);
     } on Object {
       if (!mounted) return;
-      OrbitToast.show(context, l10n.languageSaveFailed);
+      CloudFilesToast.show(context, l10n.languageSaveFailed);
     } finally {
       if (mounted) setState(() => _savingLocale = false);
     }
@@ -575,7 +575,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       await ref.read(ocrSettingsStoreProvider).save(enabled);
     } on Object {
       if (!mounted) return;
-      OrbitToast.show(context, l10n.settingsOcrSaveFailed);
+      CloudFilesToast.show(context, l10n.settingsOcrSaveFailed);
     } finally {
       if (mounted) setState(() => _savingOcr = false);
     }
@@ -589,7 +589,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       await ref.read(resilientModeStoreProvider).save(enabled);
     } on Object {
       if (!mounted) return;
-      OrbitToast.show(context, l10n.settingsResilientSaveFailed);
+      CloudFilesToast.show(context, l10n.settingsResilientSaveFailed);
     } finally {
       if (mounted) setState(() => _savingResilient = false);
     }
@@ -601,12 +601,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       children: [
         _SectionLabel(title),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: OrbitSpacing.page),
-          child: OrbitCard(
+          padding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.page),
+          child: CloudFilesCard(
             child: Column(
               children: [
                 for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0) const OrbitRowDivider(indent: 64),
+                  if (i > 0) const CloudFilesRowDivider(indent: 64),
                   children[i],
                 ],
               ],
@@ -634,20 +634,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   void _openTrash() {
     Navigator.of(context).push(
-      OrbitPageRoute<void>(builder: (context) => const TrashScreen()),
+      CloudFilesPageRoute<void>(builder: (context) => const TrashScreen()),
     );
   }
 
   Future<void> _copySource() async {
-    await Clipboard.setData(const ClipboardData(text: orbitSourceUrl));
+    await Clipboard.setData(const ClipboardData(text: cloudfilesSourceUrl));
     if (!mounted) return;
-    OrbitToast.show(context, context.l10n.settingsSourceCopied);
+    CloudFilesToast.show(context, context.l10n.settingsSourceCopied);
   }
 
   Future<void> _exportAll() async {
     if (_exporting) return;
     final l10n = context.l10n;
-    final confirmed = await OrbitConfirmDialog.show(
+    final confirmed = await CloudFilesConfirmDialog.show(
       context,
       key: const ValueKey('export-confirm-dialog'),
       confirmKey: const ValueKey('export-confirm'),
@@ -663,7 +663,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         target = await FilePicker.platform.getDirectoryPath();
       } on Object {
         if (!mounted) return;
-        OrbitToast.show(context, l10n.folderPickerFailed);
+        CloudFilesToast.show(context, l10n.folderPickerFailed);
         return;
       }
       if (target == null || !mounted) return;
@@ -671,7 +671,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           await ref.read(vaultServiceProvider).exportAll(Directory(target));
       if (!mounted) return;
       final failed = manifest.failed.length;
-      OrbitToast.show(
+      CloudFilesToast.show(
         context,
         failed == 0
             ? l10n.exportFailedCount(manifest.exported.length, target)
@@ -679,10 +679,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       );
     } on VaultServiceException catch (error) {
       if (!mounted) return;
-      OrbitToast.show(context, error.message);
+      CloudFilesToast.show(context, error.message);
     } on Object {
       if (!mounted) return;
-      OrbitToast.show(context, l10n.exportVaultFailed);
+      CloudFilesToast.show(context, l10n.exportVaultFailed);
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
@@ -719,7 +719,7 @@ class _SecuritySectionState extends ConsumerState<_SecuritySection> {
       final secure = await service.isDeviceSecure();
       if (!mounted) return;
       if (!secure) {
-        OrbitToast.show(context, l10n.settingsAppLockNoScreenLock);
+        CloudFilesToast.show(context, l10n.settingsAppLockNoScreenLock);
         return;
       }
       final ok = await service.authenticate(
@@ -729,14 +729,14 @@ class _SecuritySectionState extends ConsumerState<_SecuritySection> {
       );
       if (!mounted) return;
       if (!ok) {
-        OrbitToast.show(context, l10n.settingsAppLockVerifyFailed);
+        CloudFilesToast.show(context, l10n.settingsAppLockVerifyFailed);
         return;
       }
       final current = await store.load();
       await store.save(current.copyWith(enabled: true));
     } on Object {
       if (!mounted) return;
-      OrbitToast.show(context, l10n.settingsAppLockSaveFailed);
+      CloudFilesToast.show(context, l10n.settingsAppLockSaveFailed);
     } finally {
       if (mounted) setState(() => _appLockBusy = false);
     }
@@ -755,7 +755,7 @@ class _SecuritySectionState extends ConsumerState<_SecuritySection> {
       await service.setSecureFlag(enabled);
     } on Object {
       if (!mounted) return;
-      OrbitToast.show(context, l10n.settingsAppLockSaveFailed);
+      CloudFilesToast.show(context, l10n.settingsAppLockSaveFailed);
     } finally {
       if (mounted) setState(() => _screenshotBusy = false);
     }
@@ -771,7 +771,7 @@ class _SecuritySectionState extends ConsumerState<_SecuritySection> {
       await store.save(current.copyWith(timeoutSeconds: seconds));
     } on Object {
       if (!mounted) return;
-      OrbitToast.show(context, l10n.settingsAppLockSaveFailed);
+      CloudFilesToast.show(context, l10n.settingsAppLockSaveFailed);
     } finally {
       if (mounted) setState(() => _timeoutBusy = false);
     }
@@ -790,34 +790,34 @@ class _SecuritySectionState extends ConsumerState<_SecuritySection> {
       children: [
         _SectionLabel(l10n.settingsSecuritySection),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: OrbitSpacing.page),
-          child: OrbitCard(
+          padding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.page),
+          child: CloudFilesCard(
             child: Column(
               children: [
                 _SettingsTile(
                   key: const ValueKey('settings-recovery-phrase'),
-                  glyph: OrbitGlyph.key,
-                  tint: OrbitColors.accent,
+                  glyph: CloudFilesGlyph.key,
+                  tint: CloudFilesColors.accent,
                   title: l10n.recoveryPhraseTitle,
                   subtitle: l10n.settingsRecoveryPhraseSubtitle,
                   onTap: () => Navigator.of(context).push(
-                    OrbitPageRoute<void>(
+                    CloudFilesPageRoute<void>(
                       builder: (context) => const RecoveryPhraseScreen(),
                     ),
                   ),
                 ),
-                const OrbitRowDivider(indent: 64),
+                const CloudFilesRowDivider(indent: 64),
                 _SettingsTile(
-                  glyph: OrbitGlyph.lock,
-                  tint: OrbitColors.success,
+                  glyph: CloudFilesGlyph.lock,
+                  tint: CloudFilesColors.success,
                   title: l10n.settingsLocalIndexTitle,
                   subtitle: l10n.settingsLocalIndexSubtitle,
                 ),
-                const OrbitRowDivider(indent: 64),
+                const CloudFilesRowDivider(indent: 64),
                 _BackupSwitchTile(
                   switchKey: const ValueKey('settings-app-lock-toggle'),
-                  glyph: OrbitGlyph.fingerprint,
-                  tint: OrbitColors.accent,
+                  glyph: CloudFilesGlyph.fingerprint,
+                  tint: CloudFilesColors.accent,
                   title: l10n.settingsAppLockTitle,
                   subtitle: l10n.settingsAppLockSubtitle,
                   semanticsLabel: l10n.settingsAppLockTitle,
@@ -826,11 +826,11 @@ class _SecuritySectionState extends ConsumerState<_SecuritySection> {
                   busy: _appLockBusy,
                   onChanged: _setAppLock,
                 ),
-                const OrbitRowDivider(indent: 64),
+                const CloudFilesRowDivider(indent: 64),
                 _BackupSwitchTile(
                   switchKey: const ValueKey('settings-screenshot-toggle'),
-                  glyph: OrbitGlyph.scan,
-                  tint: OrbitColors.accent,
+                  glyph: CloudFilesGlyph.scan,
+                  tint: CloudFilesColors.accent,
                   title: l10n.settingsBlockScreenshotsTitle,
                   subtitle: l10n.settingsBlockScreenshotsSubtitle,
                   semanticsLabel: l10n.settingsBlockScreenshotsTitle,
@@ -840,11 +840,11 @@ class _SecuritySectionState extends ConsumerState<_SecuritySection> {
                   onChanged: _setScreenshot,
                 ),
                 if (appLockEnabled) ...[
-                  const OrbitRowDivider(indent: 64),
+                  const CloudFilesRowDivider(indent: 64),
                   Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: OrbitSpacing.four,
-                      vertical: OrbitSpacing.three,
+                      horizontal: CloudFilesSpacing.four,
+                      vertical: CloudFilesSpacing.three,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -853,7 +853,7 @@ class _SecuritySectionState extends ConsumerState<_SecuritySection> {
                           l10n.settingsLockAfter,
                           style: Theme.of(context).textTheme.titleSmall,
                         ),
-                        const SizedBox(height: OrbitSpacing.two),
+                        const SizedBox(height: CloudFilesSpacing.two),
                         _SegmentedPills<int>(
                           value: settings.timeoutSeconds,
                           busy: _busy,
@@ -903,7 +903,7 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
     if (_busy) return;
     final l10n = context.l10n;
     final navigator = Navigator.of(context, rootNavigator: true);
-    final confirmed = await OrbitConfirmDialog.show(
+    final confirmed = await CloudFilesConfirmDialog.show(
       context,
       key: const ValueKey('settings-telegram-confirm-dialog'),
       confirmKey: const ValueKey('settings-telegram-confirm'),
@@ -917,7 +917,7 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
     final authFactory = ref.read(telegramAuthFactoryProvider);
     final transportFactory = ref.read(telegramTransportFactoryProvider);
     final result = await navigator.push<TelegramSignInResult>(
-      OrbitPageRoute<TelegramSignInResult>(
+      CloudFilesPageRoute<TelegramSignInResult>(
         builder: (_) => TelegramSignInScreen(
           credentialStore: store,
           authFactory: authFactory,
@@ -957,11 +957,11 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(l10n.settingsTelegramProgressBody),
-                  const SizedBox(height: OrbitSpacing.three),
+                  const SizedBox(height: CloudFilesSpacing.three),
                   LinearProgressIndicator(
                     value: total > 0 ? value.done / total : 0,
                   ),
-                  const SizedBox(height: OrbitSpacing.two),
+                  const SizedBox(height: CloudFilesSpacing.two),
                   Text(
                     total > 0
                         ? l10n.settingsTelegramProgressCount(
@@ -970,7 +970,7 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
                           )
                         : l10n.settingsTelegramProgressPreparing,
                     key: const ValueKey('settings-telegram-progress-text'),
-                    style: orbitTabularStyle(
+                    style: cloudfilesTabularStyle(
                       Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
@@ -1003,7 +1003,7 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
       );
       migrated = true;
     } on Object {
-      if (mounted) OrbitToast.show(context, l10n.settingsTelegramMigrateFailed);
+      if (mounted) CloudFilesToast.show(context, l10n.settingsTelegramMigrateFailed);
     } finally {
       if (!migrated) queue.thaw();
       if (dialogOpen && navigator.mounted) navigator.pop();
@@ -1028,7 +1028,7 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
       await store.save(current.copyWith(wifiOnly: value));
     } on Object {
       if (!mounted) return;
-      OrbitToast.show(context, l10n.cameraFolderSaveFailed);
+      CloudFilesToast.show(context, l10n.cameraFolderSaveFailed);
     } finally {
       if (mounted) setState(() => _wifiBusy = false);
     }
@@ -1044,7 +1044,7 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
       await store.save(current.copyWith(chargingOnly: value));
     } on Object {
       if (!mounted) return;
-      OrbitToast.show(context, l10n.cameraFolderSaveFailed);
+      CloudFilesToast.show(context, l10n.cameraFolderSaveFailed);
     } finally {
       if (mounted) setState(() => _chargingBusy = false);
     }
@@ -1053,7 +1053,7 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
   Future<void> _removeCameraFolder(String path) async {
     if (_busy) return;
     final l10n = context.l10n;
-    final confirmed = await OrbitConfirmDialog.show(
+    final confirmed = await CloudFilesConfirmDialog.show(
       context,
       key: const ValueKey('backup-camera-remove-dialog'),
       confirmKey: const ValueKey('backup-camera-remove-confirm'),
@@ -1070,7 +1070,7 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
       await store.save(current.copyWith(cameraFolderPath: null));
     } on Object {
       if (!mounted) return;
-      OrbitToast.show(context, l10n.cameraFolderSaveFailed);
+      CloudFilesToast.show(context, l10n.cameraFolderSaveFailed);
     } finally {
       if (mounted) setState(() => _cameraBusy = false);
     }
@@ -1087,7 +1087,7 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
         target = await FilePicker.platform.getDirectoryPath();
       } on Object {
         if (!mounted) return;
-        OrbitToast.show(context, l10n.folderPickerFailed);
+        CloudFilesToast.show(context, l10n.folderPickerFailed);
         return;
       }
       if (target == null || !mounted) return;
@@ -1095,7 +1095,7 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
       await store.save(current.copyWith(cameraFolderPath: target));
     } on Object {
       if (!mounted) return;
-      OrbitToast.show(context, l10n.cameraFolderSaveFailed);
+      CloudFilesToast.show(context, l10n.cameraFolderSaveFailed);
     } finally {
       if (mounted) setState(() => _cameraBusy = false);
     }
@@ -1119,18 +1119,18 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
       children: [
         _SectionLabel(l10n.settingsBackupSection),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: OrbitSpacing.page),
-          child: OrbitCard(
+          padding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.page),
+          child: CloudFilesCard(
             child: Column(
               children: [
                 _SettingsTile(
                   key: const ValueKey('settings-telegram-backup'),
                   glyph: telegramConnected
-                      ? OrbitGlyph.cloudCheck
-                      : OrbitGlyph.cloud,
+                      ? CloudFilesGlyph.cloudCheck
+                      : CloudFilesGlyph.cloud,
                   tint: telegramConnected
-                      ? OrbitColors.success
-                      : OrbitColors.accent,
+                      ? CloudFilesColors.success
+                      : CloudFilesColors.accent,
                   title: telegramConnected
                       ? l10n.settingsTelegramConnectedTitle
                       : l10n.settingsTelegramBackupTitle,
@@ -1138,12 +1138,12 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
                       ? l10n.settingsTelegramConnectedSubtitle
                       : l10n.settingsTelegramBackupSubtitle,
                   trailingIcon:
-                      telegramConnected ? null : OrbitGlyph.chevronRight,
+                      telegramConnected ? null : CloudFilesGlyph.chevronRight,
                   trailing: telegramConnected
-                      ? OrbitIcon(
-                          OrbitGlyph.checkCircle,
+                      ? CloudFilesIcon(
+                          CloudFilesGlyph.checkCircle,
                           size: 20,
-                          color: OrbitColors.success,
+                          color: CloudFilesColors.success,
                         )
                       : null,
                   busy: _migrating,
@@ -1151,11 +1151,11 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
                       ? null
                       : _connectTelegramBackup,
                 ),
-                const OrbitRowDivider(indent: 64),
+                const CloudFilesRowDivider(indent: 64),
                 _BackupSwitchTile(
                   switchKey: const ValueKey('backup-wifi-only'),
-                  glyph: OrbitGlyph.wifi,
-                  tint: OrbitColors.accent,
+                  glyph: CloudFilesGlyph.wifi,
+                  tint: CloudFilesColors.accent,
                   title: l10n.settingsBackupWifiTitle,
                   subtitle: l10n.settingsBackupWifiSubtitle,
                   semanticsLabel: l10n.settingsBackupWifiSemantics,
@@ -1164,11 +1164,11 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
                   busy: _wifiBusy,
                   onChanged: _saveWifi,
                 ),
-                const OrbitRowDivider(indent: 64),
+                const CloudFilesRowDivider(indent: 64),
                 _BackupSwitchTile(
                   switchKey: const ValueKey('backup-charging-only'),
-                  glyph: OrbitGlyph.battery,
-                  tint: OrbitColors.success,
+                  glyph: CloudFilesGlyph.battery,
+                  tint: CloudFilesColors.success,
                   title: l10n.settingsBackupChargingTitle,
                   subtitle: l10n.settingsBackupChargingSubtitle,
                   semanticsLabel: l10n.settingsBackupChargingSemantics,
@@ -1177,15 +1177,15 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
                   busy: _chargingBusy,
                   onChanged: _saveCharging,
                 ),
-                const OrbitRowDivider(indent: 64),
+                const CloudFilesRowDivider(indent: 64),
                 _SettingsTile(
                   key: const ValueKey('backup-camera-folder'),
-                  glyph: OrbitGlyph.image,
-                  tint: OrbitColors.accent,
+                  glyph: CloudFilesGlyph.image,
+                  tint: CloudFilesColors.accent,
                   title: l10n.settingsBackupCameraTitle,
                   subtitle: cameraPath ?? l10n.settingsBackupCameraNotSet,
                   trailingIcon:
-                      cameraPath == null ? OrbitGlyph.chevronRight : null,
+                      cameraPath == null ? CloudFilesGlyph.chevronRight : null,
                   trailing: cameraPath == null
                       ? null
                       : SizedBox(
@@ -1234,17 +1234,17 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        OrbitSpacing.page,
-        OrbitSpacing.two,
-        OrbitSpacing.page,
-        OrbitSpacing.one,
+        CloudFilesSpacing.page,
+        CloudFilesSpacing.two,
+        CloudFilesSpacing.page,
+        CloudFilesSpacing.one,
       ),
       child: Text(
         label.toUpperCase(),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
               letterSpacing: 0.7,
               fontWeight: FontWeight.w700,
-              color: OrbitColors.textSecondary,
+              color: CloudFilesColors.textSecondary,
             ),
       ),
     );
@@ -1262,7 +1262,7 @@ class _PillOption<T> {
   final T value;
   final String label;
   final Key key;
-  final OrbitGlyph? glyph;
+  final CloudFilesGlyph? glyph;
 }
 
 class _SegmentedPills<T> extends StatelessWidget {
@@ -1286,15 +1286,15 @@ class _SegmentedPills<T> extends StatelessWidget {
       children: [
         Expanded(
           child: Material(
-            color: OrbitColors.surface,
-            borderRadius: BorderRadius.circular(OrbitRadii.full),
+            color: CloudFilesColors.surface,
+            borderRadius: BorderRadius.circular(CloudFilesRadii.full),
             clipBehavior: Clip.antiAlias,
             child: Padding(
               padding: const EdgeInsets.all(4),
               child: largeText
                   ? Wrap(
-                      spacing: OrbitSpacing.one,
-                      runSpacing: OrbitSpacing.one,
+                      spacing: CloudFilesSpacing.one,
+                      runSpacing: CloudFilesSpacing.one,
                       children: [
                         for (final option in options) _pill(context, option),
                       ],
@@ -1311,7 +1311,7 @@ class _SegmentedPills<T> extends StatelessWidget {
           ),
         ),
         if (busy) ...[
-          const SizedBox(width: OrbitSpacing.two),
+          const SizedBox(width: CloudFilesSpacing.two),
           const SizedBox(
             width: 16,
             height: 16,
@@ -1335,10 +1335,10 @@ class _SegmentedPills<T> extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (glyph != null) ...[
-          OrbitIcon(
+          CloudFilesIcon(
             glyph,
             size: 16,
-            color: selected ? OrbitColors.onAccent : OrbitColors.textSecondary,
+            color: selected ? CloudFilesColors.onAccent : CloudFilesColors.textSecondary,
           ),
           const SizedBox(width: 5),
         ],
@@ -1352,7 +1352,7 @@ class _SegmentedPills<T> extends StatelessWidget {
                   height: 1.2,
                   fontWeight: FontWeight.w600,
                   color:
-                      selected ? OrbitColors.onAccent : OrbitColors.textPrimary,
+                      selected ? CloudFilesColors.onAccent : CloudFilesColors.textPrimary,
                 ),
           ),
         ),
@@ -1365,7 +1365,7 @@ class _SegmentedPills<T> extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       child: InkWell(
         key: option.key,
-        borderRadius: BorderRadius.circular(OrbitRadii.full),
+        borderRadius: BorderRadius.circular(CloudFilesRadii.full),
         onTap: enabled
             ? () {
                 HapticFeedback.selectionClick();
@@ -1373,15 +1373,15 @@ class _SegmentedPills<T> extends StatelessWidget {
               }
             : null,
         child: AnimatedContainer(
-          duration: OrbitMotion.duration(context, OrbitMotion.medium),
-          curve: OrbitMotion.emphasized,
+          duration: CloudFilesMotion.duration(context, CloudFilesMotion.medium),
+          curve: CloudFilesMotion.emphasized,
           padding: EdgeInsets.symmetric(
             horizontal: compactRow ? 6 : 14,
             vertical: 9,
           ),
           decoration: BoxDecoration(
-            color: selected ? OrbitColors.accent : Colors.transparent,
-            borderRadius: BorderRadius.circular(OrbitRadii.full),
+            color: selected ? CloudFilesColors.accent : Colors.transparent,
+            borderRadius: BorderRadius.circular(CloudFilesRadii.full),
           ),
           child: compactRow
               ? FittedBox(fit: BoxFit.scaleDown, child: labelRow)
@@ -1408,7 +1408,7 @@ class _BackupSwitchTile extends StatelessWidget {
   });
 
   final Key switchKey;
-  final OrbitGlyph glyph;
+  final CloudFilesGlyph glyph;
   final Color tint;
   final String title;
   final Widget? titleTrailing;
@@ -1429,13 +1429,13 @@ class _BackupSwitchTile extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: OrbitSpacing.four,
-            vertical: OrbitSpacing.two + 2,
+            horizontal: CloudFilesSpacing.four,
+            vertical: CloudFilesSpacing.two + 2,
           ),
           child: Row(
             children: [
               IconBadge(glyph: glyph, color: tint, size: 36),
-              const SizedBox(width: OrbitSpacing.three),
+              const SizedBox(width: CloudFilesSpacing.three),
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -1452,7 +1452,7 @@ class _BackupSwitchTile extends StatelessWidget {
                               style: theme.textTheme.titleSmall,
                             ),
                           ),
-                          const SizedBox(width: OrbitSpacing.two),
+                          const SizedBox(width: CloudFilesSpacing.two),
                           titleTrailing!,
                         ],
                       ),
@@ -1461,7 +1461,7 @@ class _BackupSwitchTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: OrbitSpacing.two),
+              const SizedBox(width: CloudFilesSpacing.two),
               Semantics(
                 container: true,
                 label: semanticsLabel,
@@ -1504,17 +1504,17 @@ class _SettingsTile extends StatelessWidget {
     this.tint,
     required this.title,
     required this.subtitle,
-    this.trailingIcon = OrbitGlyph.chevronRight,
+    this.trailingIcon = CloudFilesGlyph.chevronRight,
     this.trailing,
     this.busy = false,
     this.onTap,
   });
 
-  final OrbitGlyph glyph;
+  final CloudFilesGlyph glyph;
   final Color? tint;
   final String title;
   final String subtitle;
-  final OrbitGlyph? trailingIcon;
+  final CloudFilesGlyph? trailingIcon;
   final Widget? trailing;
   final bool busy;
   final VoidCallback? onTap;
@@ -1526,14 +1526,14 @@ class _SettingsTile extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: OrbitSpacing.four,
-          vertical: OrbitSpacing.two + 2,
+          horizontal: CloudFilesSpacing.four,
+          vertical: CloudFilesSpacing.two + 2,
         ),
         child: Row(
           children: [
             IconBadge(
-                glyph: glyph, color: tint ?? OrbitColors.accent, size: 36),
-            const SizedBox(width: OrbitSpacing.three),
+                glyph: glyph, color: tint ?? CloudFilesColors.accent, size: 36),
+            const SizedBox(width: CloudFilesSpacing.three),
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1547,7 +1547,7 @@ class _SettingsTile extends StatelessWidget {
             ),
             if (busy)
               const Padding(
-                padding: EdgeInsets.only(left: OrbitSpacing.two),
+                padding: EdgeInsets.only(left: CloudFilesSpacing.two),
                 child: SizedBox(
                   width: 18,
                   height: 18,
@@ -1556,15 +1556,15 @@ class _SettingsTile extends StatelessWidget {
               )
             else ...[
               if (trailing != null) ...[
-                const SizedBox(width: OrbitSpacing.two),
+                const SizedBox(width: CloudFilesSpacing.two),
                 trailing!,
               ],
               if (onTap != null && trailingIcon != null) ...[
                 const SizedBox(width: 2),
-                OrbitIcon(
+                CloudFilesIcon(
                   trailingIcon!,
                   size: 18,
-                  color: OrbitColors.textSecondary,
+                  color: CloudFilesColors.textSecondary,
                 ),
               ],
             ],

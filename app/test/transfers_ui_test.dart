@@ -74,7 +74,7 @@ class _Ui {
   });
 
   final Directory root;
-  final OrbitDatabase db;
+  final CloudFilesDatabase db;
   final _SlowGateway slow;
   final VaultService service;
   final TransferQueue queue;
@@ -85,7 +85,7 @@ Future<_Ui> _createUi(WidgetTester tester) async {
   tester.view.physicalSize = const Size(600, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final root = Directory.systemTemp.createTempSync('orbit-transfers-ui-');
+  final root = Directory.systemTemp.createTempSync('cloudfiles-transfers-ui-');
   addTearDown(() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
@@ -93,7 +93,7 @@ Future<_Ui> _createUi(WidgetTester tester) async {
   final key = generateMasterKey(random: Random(23));
   await store.writeMasterKey(key);
   final session = VaultSession.fromMasterKey(key);
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   final gateway = await LocalGateway.open(root);
   final metadata = LocalMetadataGateway(root);
@@ -109,7 +109,7 @@ Future<_Ui> _createUi(WidgetTester tester) async {
 
   final slow = _SlowGateway(gateway);
   final stagingRoot = Directory(
-    p.join(root.path, 'orbit', session.vaultId, 'staging'),
+    p.join(root.path, 'cloudfiles', session.vaultId, 'staging'),
   );
   final service = VaultService(
     db: db,
@@ -148,7 +148,7 @@ Future<_Ui> _createUi(WidgetTester tester) async {
       transferQueueProvider.overrideWithValue(queue),
       deviceClockProvider.overrideWithValue(clock),
     ],
-    child: const OrbitApp(),
+    child: const CloudFilesApp(),
   );
   return _Ui(
     root: root,
@@ -223,7 +223,7 @@ Future<void> _settleReal(WidgetTester tester) async {
 
 Future<JobRow> _jobNow(
   WidgetTester tester,
-  OrbitDatabase db,
+  CloudFilesDatabase db,
   String jobId,
 ) async {
   final rows = await tester.runAsync(() => db.jobsNow());

@@ -91,7 +91,7 @@ class _Harness {
   final InMemoryTelegramCredentialStore credentials =
       InMemoryTelegramCredentialStore();
   final Directory support =
-      Directory.systemTemp.createTempSync('orbit-telegram-signin-');
+      Directory.systemTemp.createTempSync('cloudfiles-telegram-signin-');
   TdlibAuth? auth;
   TelegramSignInResult? result;
   var returned = false;
@@ -305,7 +305,7 @@ void main() {
     await _pumpUntil(tester, find.byKey(const ValueKey('telegram-phone')));
     expect(find.byKey(const ValueKey('telegram-phone')), findsOneWidget);
     expect(
-      find.text('Orbit is not affiliated with Telegram.'),
+      find.text('CloudFiles is not affiliated with Telegram.'),
       findsOneWidget,
     );
     for (final widget in tester.widgetList<Text>(find.byType(Text))) {
@@ -354,7 +354,7 @@ void main() {
   testWidgets('bundled builds never fall back to API ID or hash fields',
       (tester) async {
     final credentials = InMemoryTelegramCredentialStore();
-    final support = Directory.systemTemp.createTempSync('orbit-bundled-fail-');
+    final support = Directory.systemTemp.createTempSync('cloudfiles-bundled-fail-');
     addTearDown(() {
       if (support.existsSync()) support.deleteSync(recursive: true);
     });
@@ -388,7 +388,7 @@ void main() {
     expect(
         find.text('Could not connect to Telegram. Try again.'), findsOneWidget);
     expect(
-      find.text('Orbit is not affiliated with Telegram.'),
+      find.text('CloudFiles is not affiliated with Telegram.'),
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('telegram-legal-disclosure')),

@@ -6,14 +6,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cloudfiles/tdlib_spike/tdlib_ffi.dart';
 
 void main() {
-  final enabled = Platform.environment['ORBIT_TDLIB_SPIKE'] == '1';
-  final libraryPath = Platform.environment['ORBIT_TDLIB_SPIKE_LIB'];
+  final enabled = Platform.environment['CLOUDFILES_TDLIB_SPIKE'] == '1';
+  final libraryPath = Platform.environment['CLOUDFILES_TDLIB_SPIKE_LIB'];
   final hostLibraryExists =
       libraryPath != null && File(libraryPath).existsSync();
   final skipReason = !enabled
-      ? 'set ORBIT_TDLIB_SPIKE=1 to run the host tdjson spike'
+      ? 'set CLOUDFILES_TDLIB_SPIKE=1 to run the host tdjson spike'
       : !hostLibraryExists
-          ? 'host libtdjson.so not found at ORBIT_TDLIB_SPIKE_LIB'
+          ? 'host libtdjson.so not found at CLOUDFILES_TDLIB_SPIKE_LIB'
           : null;
 
   test('host tdjson loads, answers getOption version, and destroys', () {

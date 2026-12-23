@@ -273,7 +273,7 @@ void main() {
       'notes.txt',
       utf8.encode('hello world'),
     );
-    final target = Directory.systemTemp.createTempSync('orbit-save-copy-');
+    final target = Directory.systemTemp.createTempSync('cloudfiles-save-copy-');
     addTearDown(() {
       if (target.existsSync()) target.deleteSync(recursive: true);
     });
@@ -302,7 +302,7 @@ void main() {
   testWidgets('share and open guard plaintext temp copies', (tester) async {
     final app = await startUi(tester);
     final container = ProviderScope.containerOf(
-      tester.element(find.byType(OrbitApp)),
+      tester.element(find.byType(CloudFilesApp)),
       listen: false,
     );
     final appDir = container.read(appDirectoryProvider);
@@ -513,7 +513,7 @@ void main() {
 
   testWidgets('gallery image cache keeps only pages near the current index',
       (tester) async {
-    final db = OrbitDatabase.memory();
+    final db = CloudFilesDatabase.memory();
     addTearDown(db.close);
     final bytes = Uint8List.fromList(base64Decode(_png));
     final fake = _CountingVaultService(

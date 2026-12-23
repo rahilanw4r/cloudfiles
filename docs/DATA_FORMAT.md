@@ -1,4 +1,4 @@
-# Orbit data format (schema v6)
+# CloudFiles data format (schema v6)
 
 Status. Reflects the current implementation in `app/lib/`. Changes to existing formats or schema tables need a migration and a test vector so existing vaults stay readable.
 
@@ -6,7 +6,7 @@ Status. Reflects the current implementation in `app/lib/`. Changes to existing f
 
 - Master key. 32 random bytes generated on device.
 - Recovery phrase. The master key encoded as 24 BIP39 words. Restore encodes the phrase back to the same 32 bytes.
-- Derived keys. HKDF-SHA256 with zero salt, info = UTF-8 label, 32-byte output (`deriveOrbitKey`):
+- Derived keys. HKDF-SHA256 with zero salt, info = UTF-8 label, 32-byte output (`deriveCloudFilesKey`):
   - `metadata` — encrypted operation log messages and part caption envelopes.
   - `snapshot` — encrypted compacted vault snapshots.
   - `filewrap` — wraps per-file and per-bundle 32-byte content keys.
@@ -17,7 +17,7 @@ Status. Reflects the current implementation in `app/lib/`. Changes to existing f
 
 ## Identifiers
 
-- Vault / Orbit ID. 128-bit value derived from the master key with HKDF-SHA256 label `vaultid`, first 16 bytes, lowercase hex. A new device with only the phrase can address the metadata channel. It is never random for a given phrase.
+- Vault / CloudFiles ID. 128-bit value derived from the master key with HKDF-SHA256 label `vaultid`, first 16 bytes, lowercase hex. A new device with only the phrase can address the metadata channel. It is never random for a given phrase.
 - Node ID. Random 128-bit value per file or folder.
 - Version ID. Random 128-bit value (or `version-<uploadId>` / `bundle-<uploadId>` tokens, `[A-Za-z0-9_-]`, max 64 chars) per file content version.
 - Upload ID. Random 128-bit value per upload attempt series. It makes resume idempotent.
@@ -27,7 +27,7 @@ Status. Reflects the current implementation in `app/lib/`. Changes to existing f
 
 - Plaintext block size. Stored per file version (`block_size`). App import default (`importBlockSize`) is **256 KiB** (`256 * 1024`).
 - Block ciphertext. 24-byte nonce || XChaCha20-Poly1305 ciphertext || 16-byte tag (`cipherBlockOverhead = 40`).
-- Nonce derivation. First 24 bytes of `HMAC-SHA256(fileKey, 'orbit-block-nonce-v1' || blockIndex u64 BE)`.
+- Nonce derivation. First 24 bytes of `HMAC-SHA256(fileKey, 'cloudfiles-block-nonce-v1' || blockIndex u64 BE)`.
 - Associated data. Format version byte (`0x01`), block index as unsigned 64-bit big endian, total blocks as unsigned 64-bit big endian, final flag byte (`0x01`/`0x00`), plaintext length as unsigned 32-bit big endian.
 - Empty files. Stored as one sole final empty block (`totalBlocks == 1`). Non-final empty blocks are rejected.
 - Parts. A part is a contiguous range of whole blocks (`part_block_count`, stored per file version) uploaded as one Telegram message.

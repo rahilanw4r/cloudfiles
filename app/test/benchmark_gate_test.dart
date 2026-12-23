@@ -16,8 +16,8 @@ import 'sqlcipher_host.dart';
 // order-of-magnitude regressions, such as a lost index, on shared
 // runners. They are not phone targets.
 //
-// Enable with ORBIT_BENCH=1, for example:
-//   ORBIT_BENCH=1 flutter test test/benchmark_gate_test.dart
+// Enable with CLOUDFILES_BENCH=1, for example:
+//   CLOUDFILES_BENCH=1 flutter test test/benchmark_gate_test.dart
 // Without the variable the 200k test skips so the normal suite stays fast.
 const double _folderOpenCeilingMs = 250;
 const double _wideFolderCeilingMs = 1000;
@@ -53,11 +53,11 @@ Future<List<int>> _measure(
 
 void main() {
   ensureHostSqlCipherForTests();
-  final benchEnabled = Platform.environment['ORBIT_BENCH'] == '1';
+  final benchEnabled = Platform.environment['CLOUDFILES_BENCH'] == '1';
 
   test('seeder writes a deterministic wide deep folder', () async {
     final List<String> firstSamples;
-    final firstDb = OrbitDatabase.memory();
+    final firstDb = CloudFilesDatabase.memory();
     try {
       final first = await seedDriftDatabase(
         firstDb,
@@ -78,7 +78,7 @@ void main() {
     } finally {
       await firstDb.close();
     }
-    final secondDb = OrbitDatabase.memory();
+    final secondDb = CloudFilesDatabase.memory();
     try {
       final second = await seedDriftDatabase(
         secondDb,
@@ -95,7 +95,7 @@ void main() {
   test(
     '200k drift folder open and search stay under CI ceilings',
     () async {
-      final db = OrbitDatabase.memory();
+      final db = CloudFilesDatabase.memory();
       try {
         final seed = await seedDriftDatabase(
           db,
@@ -141,7 +141,7 @@ void main() {
     },
     skip: benchEnabled
         ? null
-        : 'set ORBIT_BENCH=1 to run the 200k benchmark gate; '
+        : 'set CLOUDFILES_BENCH=1 to run the 200k benchmark gate; '
             'see docs/BENCHMARKS.md',
     timeout: const Timeout(Duration(minutes: 10)),
   );

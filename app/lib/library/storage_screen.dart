@@ -8,8 +8,8 @@ import '../l10n/l10n.dart';
 import '../main.dart';
 import '../ui/components.dart';
 import '../ui/format.dart';
-import '../ui/orbit_feedback.dart';
-import '../ui/orbit_icons.dart';
+import '../ui/cloudfiles_feedback.dart';
+import '../ui/cloudfiles_icons.dart';
 import '../ui/theme.dart';
 import '../ui/tokens.dart';
 
@@ -29,12 +29,12 @@ class _StorageData {
 
   final StorageSummary summary;
   final LibrarySummary counts;
-  final Map<String, OrbitNode> nodesById;
+  final Map<String, CloudFilesNode> nodesById;
 }
 
 String _storageLocationFor(
   String? folderId,
-  Map<String, OrbitNode> nodesById,
+  Map<String, CloudFilesNode> nodesById,
   AppLocalizations l10n,
 ) {
   final parts = <String>[];
@@ -85,11 +85,11 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
     final l10n = context.l10n;
     return Scaffold(
       key: const ValueKey('storage-screen'),
-      backgroundColor: OrbitColors.background,
+      backgroundColor: CloudFilesColors.background,
       appBar: AppBar(
         leading: IconButton(
           tooltip: l10n.actionBack,
-          icon: const OrbitIcon(OrbitGlyph.back),
+          icon: const CloudFilesIcon(CloudFilesGlyph.back),
           onPressed: () {
             HapticFeedback.selectionClick();
             Navigator.of(context).maybePop();
@@ -106,7 +106,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
             final data = snapshot.data;
             if (data == null) {
               return const Center(
-                child: OrbitLoadingBlock(
+                child: CloudFilesLoadingBlock(
                   key: ValueKey('storage-loading'),
                 ),
               );
@@ -115,31 +115,31 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
             if (data.counts.files == 0 &&
                 data.counts.folders == 0 &&
                 summary.trashBytes == 0) {
-              return OrbitEmptyState(
+              return CloudFilesEmptyState(
                 key: const ValueKey('storage-empty'),
-                glyph: OrbitGlyph.pieChart,
+                glyph: CloudFilesGlyph.pieChart,
                 title: l10n.storageEmptyTitle,
                 body: l10n.storageEmptyBody,
               );
             }
             return ListView(
               padding: const EdgeInsets.fromLTRB(
-                OrbitSpacing.four,
-                OrbitSpacing.three,
-                OrbitSpacing.four,
-                OrbitSpacing.six,
+                CloudFilesSpacing.four,
+                CloudFilesSpacing.three,
+                CloudFilesSpacing.four,
+                CloudFilesSpacing.six,
               ),
               children: [
                 _overviewCard(context, data),
-                const SizedBox(height: OrbitSpacing.three),
+                const SizedBox(height: CloudFilesSpacing.three),
                 _trashCard(context, summary),
-                const SizedBox(height: OrbitSpacing.three),
+                const SizedBox(height: CloudFilesSpacing.three),
                 _categoryCard(context, summary),
-                const SizedBox(height: OrbitSpacing.three),
+                const SizedBox(height: CloudFilesSpacing.three),
                 _folderCard(context, data),
-                const SizedBox(height: OrbitSpacing.three),
+                const SizedBox(height: CloudFilesSpacing.three),
                 _largestCard(context, data),
-                const SizedBox(height: OrbitSpacing.three),
+                const SizedBox(height: CloudFilesSpacing.three),
                 _duplicatesCard(context, data),
               ],
             );
@@ -154,27 +154,27 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
     final l10n = context.l10n;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(OrbitSpacing.six),
+        padding: const EdgeInsets.all(CloudFilesSpacing.six),
         child: Column(
           key: const ValueKey('storage-error'),
           mainAxisSize: MainAxisSize.min,
           children: [
-            OrbitIcon(
-              OrbitGlyph.alert,
+            CloudFilesIcon(
+              CloudFilesGlyph.alert,
               size: 44,
-              color: OrbitColors.danger,
+              color: CloudFilesColors.danger,
             ),
-            const SizedBox(height: OrbitSpacing.three),
+            const SizedBox(height: CloudFilesSpacing.three),
             Text(
               l10n.storageLoadFailed,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium,
             ),
-            const SizedBox(height: OrbitSpacing.four),
+            const SizedBox(height: CloudFilesSpacing.four),
             FilledButton.icon(
               key: const ValueKey('storage-retry'),
               onPressed: _reload,
-              icon: const OrbitIcon(OrbitGlyph.rotate),
+              icon: const CloudFilesIcon(CloudFilesGlyph.rotate),
               label: Text(l10n.actionRetry),
             ),
           ],
@@ -187,40 +187,40 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final summary = data.summary;
-    final segments = <OrbitStorageSegment>[
-      OrbitStorageSegment(
+    final segments = <CloudFilesStorageSegment>[
+      CloudFilesStorageSegment(
         bytes: summary.categoryBytes['images'] ?? 0,
         color: filterTint(FileFilter.images),
       ),
-      OrbitStorageSegment(
+      CloudFilesStorageSegment(
         bytes: summary.categoryBytes['videos'] ?? 0,
         color: filterTint(FileFilter.videos),
       ),
-      OrbitStorageSegment(
+      CloudFilesStorageSegment(
         bytes: summary.categoryBytes['audio'] ?? 0,
         color: filterTint(FileFilter.audio),
       ),
-      OrbitStorageSegment(
+      CloudFilesStorageSegment(
         bytes: summary.categoryBytes['documents'] ?? 0,
         color: filterTint(FileFilter.documents),
       ),
-      OrbitStorageSegment(
+      CloudFilesStorageSegment(
         bytes: summary.categoryBytes['other'] ?? 0,
         color: filterTint(FileFilter.other),
       ),
     ];
-    return OrbitCard(
+    return CloudFilesCard(
       child: Padding(
-        padding: const EdgeInsets.all(OrbitSpacing.four),
+        padding: const EdgeInsets.all(CloudFilesSpacing.four),
         child: Row(
           children: [
-            OrbitStorageDial(
+            CloudFilesStorageDial(
               totalBytes: summary.liveBytes,
               segments: segments,
               size: 108,
               totalKey: const ValueKey('storage-total'),
             ),
-            const SizedBox(width: OrbitSpacing.four),
+            const SizedBox(width: CloudFilesSpacing.four),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -229,18 +229,18 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                   Text(
                     l10n.storageStoredInVault,
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: OrbitColors.textSecondary,
+                      color: CloudFilesColors.textSecondary,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.6,
                     ),
                   ),
-                  const SizedBox(height: OrbitSpacing.two),
+                  const SizedBox(height: CloudFilesSpacing.two),
                   Text(
                     '${l10n.filesCount(data.counts.files)} · '
                     '${l10n.foldersCount(data.counts.folders)}',
-                    style: orbitTabularStyle(
+                    style: cloudfilesTabularStyle(
                       theme.textTheme.bodyMedium?.copyWith(
-                        color: OrbitColors.textPrimary,
+                        color: CloudFilesColors.textPrimary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -257,18 +257,18 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
   Widget _trashCard(BuildContext context, StorageSummary summary) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    return OrbitCard(
+    return CloudFilesCard(
       key: const ValueKey('storage-trash'),
       child: Padding(
-        padding: const EdgeInsets.all(OrbitSpacing.three),
+        padding: const EdgeInsets.all(CloudFilesSpacing.three),
         child: Row(
           children: [
             IconBadge(
-              glyph: OrbitGlyph.trash,
-              color: OrbitColors.danger,
+              glyph: CloudFilesGlyph.trash,
+              color: CloudFilesColors.danger,
               size: 42,
             ),
-            const SizedBox(width: OrbitSpacing.three),
+            const SizedBox(width: CloudFilesSpacing.three),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -287,11 +287,11 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                 ],
               ),
             ),
-            const SizedBox(width: OrbitSpacing.two),
+            const SizedBox(width: CloudFilesSpacing.two),
             Text(
               formatBytes(summary.trashBytes),
               key: const ValueKey('storage-trash-size'),
-              style: orbitTabularStyle(
+              style: cloudfilesTabularStyle(
                 theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -313,9 +313,9 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
       ('documents', l10n.filterDocuments),
       ('other', l10n.filterOther),
     ];
-    return OrbitCard(
+    return CloudFilesCard(
       child: Padding(
-        padding: const EdgeInsets.all(OrbitSpacing.four),
+        padding: const EdgeInsets.all(CloudFilesSpacing.four),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -325,11 +325,11 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: OrbitSpacing.three),
+            const SizedBox(height: CloudFilesSpacing.three),
             for (final category in categories)
               Padding(
                 key: ValueKey('storage-category-${category.$1}'),
-                padding: const EdgeInsets.only(bottom: OrbitSpacing.three),
+                padding: const EdgeInsets.only(bottom: CloudFilesSpacing.three),
                 child: _breakdownRow(
                   context,
                   label: category.$2,
@@ -375,10 +375,10 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: OrbitSpacing.two),
+            const SizedBox(width: CloudFilesSpacing.two),
             Text(
               formatBytes(bytes),
-              style: orbitTabularStyle(
+              style: cloudfilesTabularStyle(
                 theme.textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -386,13 +386,13 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
             ),
           ],
         ),
-        const SizedBox(height: OrbitSpacing.one),
+        const SizedBox(height: CloudFilesSpacing.one),
         ClipRRect(
-          borderRadius: BorderRadius.circular(OrbitRadii.full),
+          borderRadius: BorderRadius.circular(CloudFilesRadii.full),
           child: LinearProgressIndicator(
             value: ratio,
             minHeight: 8,
-            backgroundColor: OrbitColors.surface,
+            backgroundColor: CloudFilesColors.surface,
             color: color,
           ),
         ),
@@ -406,9 +406,9 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
     final summary = data.summary;
     final folders = summary.topLevelFolders;
     final hasRoot = summary.rootBytes > 0;
-    return OrbitCard(
+    return CloudFilesCard(
       child: Padding(
-        padding: const EdgeInsets.all(OrbitSpacing.four),
+        padding: const EdgeInsets.all(CloudFilesSpacing.four),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -418,31 +418,31 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: OrbitSpacing.three),
+            const SizedBox(height: CloudFilesSpacing.three),
             if (folders.isEmpty && !hasRoot)
               Text(l10n.storageNoLiveFolders, style: theme.textTheme.bodySmall),
             for (final folder in folders)
               Padding(
                 key: ValueKey('storage-folder-${folder.id}'),
-                padding: const EdgeInsets.only(bottom: OrbitSpacing.three),
+                padding: const EdgeInsets.only(bottom: CloudFilesSpacing.three),
                 child: _breakdownRow(
                   context,
                   label: folder.row.name,
                   bytes: folder.bytes,
                   total: summary.liveBytes,
-                  color: OrbitColors.accent,
+                  color: CloudFilesColors.accent,
                 ),
               ),
             if (hasRoot)
               Padding(
                 key: const ValueKey('storage-folder-root'),
-                padding: const EdgeInsets.only(bottom: OrbitSpacing.three),
+                padding: const EdgeInsets.only(bottom: CloudFilesSpacing.three),
                 child: _breakdownRow(
                   context,
                   label: l10n.storageVaultRoot,
                   bytes: summary.rootBytes,
                   total: summary.liveBytes,
-                  color: OrbitColors.accentAlt,
+                  color: CloudFilesColors.accentAlt,
                 ),
               ),
           ],
@@ -456,10 +456,10 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
     final l10n = context.l10n;
     final loadThumbnail = ref.read(vaultServiceProvider).thumbnailEntryFor;
     final entries = data.summary.largestFiles;
-    return OrbitCard(
+    return CloudFilesCard(
       key: const ValueKey('storage-largest'),
       child: Padding(
-        padding: const EdgeInsets.all(OrbitSpacing.four),
+        padding: const EdgeInsets.all(CloudFilesSpacing.four),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -469,7 +469,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: OrbitSpacing.two),
+            const SizedBox(height: CloudFilesSpacing.two),
             if (entries.isEmpty)
               Text(l10n.storageNoFiles, style: theme.textTheme.bodySmall)
             else
@@ -477,7 +477,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                 Padding(
                   key: ValueKey('storage-largest-${entry.id}'),
                   padding: const EdgeInsets.symmetric(
-                    vertical: OrbitSpacing.two,
+                    vertical: CloudFilesSpacing.two,
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -488,7 +488,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                         size: 40,
                         loadThumbnail: loadThumbnail,
                       ),
-                      const SizedBox(width: OrbitSpacing.three),
+                      const SizedBox(width: CloudFilesSpacing.three),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -515,10 +515,10 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(width: OrbitSpacing.three),
+                      const SizedBox(width: CloudFilesSpacing.three),
                       Text(
                         formatBytes(entry.size),
-                        style: orbitTabularStyle(
+                        style: cloudfilesTabularStyle(
                           theme.textTheme.bodySmall?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -537,10 +537,10 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final groups = data.summary.duplicateGroups;
-    return OrbitCard(
+    return CloudFilesCard(
       key: const ValueKey('storage-duplicates'),
       child: Padding(
-        padding: const EdgeInsets.all(OrbitSpacing.four),
+        padding: const EdgeInsets.all(CloudFilesSpacing.four),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -550,12 +550,12 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: OrbitSpacing.two),
+            const SizedBox(height: CloudFilesSpacing.two),
             if (groups.isEmpty)
               Text(l10n.storageNoDuplicates, style: theme.textTheme.bodySmall)
             else
               for (var i = 0; i < groups.length; i++) ...[
-                if (i > 0) const Divider(height: OrbitSpacing.four),
+                if (i > 0) const Divider(height: CloudFilesSpacing.four),
                 _duplicateGroup(context, groups[i], data.nodesById),
               ],
           ],
@@ -567,7 +567,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
   Widget _duplicateGroup(
     BuildContext context,
     DuplicateGroup group,
-    Map<String, OrbitNode> nodesById,
+    Map<String, CloudFilesNode> nodesById,
   ) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
@@ -577,13 +577,13 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Wrap(
-          spacing: OrbitSpacing.two,
-          runSpacing: OrbitSpacing.one,
+          spacing: CloudFilesSpacing.two,
+          runSpacing: CloudFilesSpacing.one,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
               l10n.storageCopiesEach(group.count, formatBytes(group.size)),
-              style: orbitTabularStyle(
+              style: cloudfilesTabularStyle(
                 theme.textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -591,19 +591,19 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
             ),
             Text(
               l10n.storageReclaim(formatBytes(group.wastedBytes)),
-              style: orbitTabularStyle(
+              style: cloudfilesTabularStyle(
                 theme.textTheme.bodySmall?.copyWith(
-                  color: OrbitColors.textSecondary,
+                  color: CloudFilesColors.textSecondary,
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: OrbitSpacing.two),
+        const SizedBox(height: CloudFilesSpacing.two),
         for (final file in group.files)
           Padding(
             key: ValueKey('storage-duplicate-file-${file.id}'),
-            padding: const EdgeInsets.only(bottom: OrbitSpacing.two),
+            padding: const EdgeInsets.only(bottom: CloudFilesSpacing.two),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -613,7 +613,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                   size: 40,
                   loadThumbnail: loadThumbnail,
                 ),
-                const SizedBox(width: OrbitSpacing.three),
+                const SizedBox(width: CloudFilesSpacing.three),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -636,10 +636,10 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(width: OrbitSpacing.three),
+                const SizedBox(width: CloudFilesSpacing.three),
                 Text(
                   formatBytes(file.size),
-                  style: orbitTabularStyle(
+                  style: cloudfilesTabularStyle(
                     theme.textTheme.bodySmall?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),

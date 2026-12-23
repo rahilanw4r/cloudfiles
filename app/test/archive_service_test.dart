@@ -17,13 +17,13 @@ class _Harness {
   const _Harness(
       {required this.db, required this.vault, required this.service});
 
-  final OrbitDatabase db;
+  final CloudFilesDatabase db;
   final VaultService vault;
   final ArchiveService service;
 }
 
 Future<_Harness> _harness() async {
-  final root = Directory.systemTemp.createTempSync('orbit-archive-');
+  final root = Directory.systemTemp.createTempSync('cloudfiles-archive-');
   addTearDown(() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
@@ -31,7 +31,7 @@ Future<_Harness> _harness() async {
     ..createSync(recursive: true);
   final gateway = await LocalGateway.open(dataDirectory);
   final metadataGateway = LocalMetadataGateway(dataDirectory);
-  final db = OrbitDatabase.memory();
+  final db = CloudFilesDatabase.memory();
   addTearDown(db.close);
   final session = VaultSession.fromMasterKey(
     Uint8List.fromList(List<int>.generate(32, (index) => index + 1)),

@@ -100,7 +100,7 @@ void main() {
     );
 
     final container = ProviderScope.containerOf(
-      tester.element(find.byType(OrbitApp)),
+      tester.element(find.byType(CloudFilesApp)),
       listen: false,
     );
     final oldDb = container.read(databaseProvider);
@@ -126,7 +126,7 @@ void main() {
     expect(openedChatIds, ['tg-reopen']);
     expect(await credentials.readPendingRestore(), isFalse);
     final newContainer = ProviderScope.containerOf(
-      tester.element(find.byType(OrbitApp)),
+      tester.element(find.byType(CloudFilesApp)),
       listen: false,
     );
     expect(newContainer.read(telegramGatewayProvider), same(target));
@@ -141,7 +141,7 @@ void main() {
     final support = tempSupport();
     final store = BrokenSecretStore();
     final sentinel = File(
-      p.join(support.path, 'orbit', 'left-behind', 'keep.txt'),
+      p.join(support.path, 'cloudfiles', 'left-behind', 'keep.txt'),
     )..createSync(recursive: true);
 
     await pumpBootstrap(tester, store: store, support: support);
@@ -181,7 +181,7 @@ void main() {
     expect(store.deleted, isTrue);
     // No session means no known vault. Never guess and delete other vaults.
     expect(sentinel.existsSync(), isTrue);
-    expect(Directory(p.join(support.path, 'orbit')).existsSync(), isTrue);
+    expect(Directory(p.join(support.path, 'cloudfiles')).existsSync(), isTrue);
 
     semantics.dispose();
     await stopApp(tester);
@@ -199,14 +199,14 @@ void main() {
       backend: vaultBackendTelegram,
     );
     await telegram.readOrCreateTdlibDatabaseKeyHex();
-    final tdlib = Directory(p.join(support.path, 'orbit', 'telegram-tdlib'))
+    final tdlib = Directory(p.join(support.path, 'cloudfiles', 'telegram-tdlib'))
       ..createSync(recursive: true);
     File(p.join(tdlib.path, 'db')).writeAsStringSync('session');
-    final tdlibTmp = Directory(p.join(support.path, 'orbit', 'telegram-tmp'))
+    final tdlibTmp = Directory(p.join(support.path, 'cloudfiles', 'telegram-tmp'))
       ..createSync(recursive: true);
     File(p.join(tdlibTmp.path, 'cache')).writeAsStringSync('temp');
     final keep = File(
-      p.join(support.path, 'orbit', 'other-vault', 'keep.txt'),
+      p.join(support.path, 'cloudfiles', 'other-vault', 'keep.txt'),
     )
       ..createSync(recursive: true)
       ..writeAsStringSync('keep');
@@ -263,11 +263,11 @@ void main() {
     final key = generateMasterKey(random: Random(41));
     await store.writeMasterKey(key);
     final session = VaultSession.fromMasterKey(key);
-    final scoped = Directory(p.join(support.path, 'orbit', session.vaultId));
+    final scoped = Directory(p.join(support.path, 'cloudfiles', session.vaultId));
     File(p.join(scoped.path, 'gateway', 'index.json'))
       ..createSync(recursive: true)
       ..writeAsStringSync('not json');
-    final other = Directory(p.join(support.path, 'orbit', 'other-vault'))
+    final other = Directory(p.join(support.path, 'cloudfiles', 'other-vault'))
       ..createSync(recursive: true);
     final keep = File(p.join(other.path, 'keep.txt'))
       ..writeAsStringSync('keep');

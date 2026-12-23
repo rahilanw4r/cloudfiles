@@ -13,7 +13,7 @@ import 'settings/settings_screen.dart';
 import 'transfers/transfer_ui.dart';
 import 'ui/components.dart';
 import 'ui/motion.dart';
-import 'ui/orbit_icons.dart';
+import 'ui/cloudfiles_icons.dart';
 import 'ui/theme.dart';
 import 'ui/tokens.dart';
 import 'updates/update_controller.dart';
@@ -95,31 +95,31 @@ class _AppShellState extends ConsumerState<AppShell> {
     final navSegments = [
       (
         key: 'library',
-        glyph: OrbitGlyph.library,
+        glyph: CloudFilesGlyph.library,
         label: l10n.tabLibrary,
       ),
       (
         key: 'recent',
-        glyph: OrbitGlyph.recent,
+        glyph: CloudFilesGlyph.recent,
         label: l10n.tabRecent,
       ),
       (
         key: 'settings',
-        glyph: OrbitGlyph.settings,
+        glyph: CloudFilesGlyph.settings,
         label: l10n.tabSettings,
       ),
     ];
-    final rimOpacity = OrbitColors.isDark ? 0.65 : 0.75;
+    final rimOpacity = CloudFilesColors.isDark ? 0.65 : 0.75;
     final railGlass = Container(
       decoration: BoxDecoration(
-        color: OrbitColors.surfaceRaised,
-        borderRadius: const BorderRadius.all(Radius.circular(OrbitRadii.nav)),
+        color: CloudFilesColors.surfaceRaised,
+        borderRadius: const BorderRadius.all(Radius.circular(CloudFilesRadii.nav)),
         border: Border.all(
-          color: OrbitColors.hairline.withOpacity(rimOpacity),
+          color: CloudFilesColors.hairline.withOpacity(rimOpacity),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(OrbitColors.isDark ? 0.28 : 0.07),
+            color: Colors.black.withOpacity(CloudFilesColors.isDark ? 0.28 : 0.07),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -131,43 +131,43 @@ class _AppShellState extends ConsumerState<AppShell> {
         onDestinationSelected: _select,
         leading: const Padding(
           padding: EdgeInsets.fromLTRB(0, 14, 0, 8),
-          child: _OrbitMark(),
+          child: _CloudFilesMark(),
         ),
         destinations: [
           NavigationRailDestination(
-            icon: const OrbitIcon(
-              OrbitGlyph.library,
+            icon: const CloudFilesIcon(
+              CloudFilesGlyph.library,
               key: ValueKey('rail-library'),
               size: 22,
             ),
-            selectedIcon: const OrbitIcon(
-              OrbitGlyph.library,
+            selectedIcon: const CloudFilesIcon(
+              CloudFilesGlyph.library,
               size: 22,
               filled: true,
             ),
             label: Text(l10n.tabLibrary),
           ),
           NavigationRailDestination(
-            icon: const OrbitIcon(
-              OrbitGlyph.recent,
+            icon: const CloudFilesIcon(
+              CloudFilesGlyph.recent,
               key: ValueKey('rail-recent'),
               size: 22,
             ),
-            selectedIcon: const OrbitIcon(
-              OrbitGlyph.recent,
+            selectedIcon: const CloudFilesIcon(
+              CloudFilesGlyph.recent,
               size: 22,
               filled: true,
             ),
             label: Text(l10n.tabRecent),
           ),
           NavigationRailDestination(
-            icon: const OrbitIcon(
-              OrbitGlyph.settings,
+            icon: const CloudFilesIcon(
+              CloudFilesGlyph.settings,
               key: ValueKey('rail-settings'),
               size: 22,
             ),
-            selectedIcon: const OrbitIcon(
-              OrbitGlyph.settings,
+            selectedIcon: const CloudFilesIcon(
+              CloudFilesGlyph.settings,
               size: 22,
               filled: true,
             ),
@@ -197,17 +197,17 @@ class _AppShellState extends ConsumerState<AppShell> {
             ],
           )
         : _TabTransition(index: index, child: screen);
-    final navRadius = BorderRadius.circular(OrbitRadii.nav);
+    final navRadius = BorderRadius.circular(CloudFilesRadii.nav);
     final navGlass = Container(
       decoration: BoxDecoration(
-        color: OrbitColors.surfaceRaised,
+        color: CloudFilesColors.surfaceRaised,
         borderRadius: navRadius,
         border: Border.all(
-          color: OrbitColors.hairline.withOpacity(rimOpacity),
+          color: CloudFilesColors.hairline.withOpacity(rimOpacity),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(OrbitColors.isDark ? 0.30 : 0.08),
+            color: Colors.black.withOpacity(CloudFilesColors.isDark ? 0.30 : 0.08),
             blurRadius: 24,
             offset: const Offset(0, 10),
           ),
@@ -233,34 +233,34 @@ class _AppShellState extends ConsumerState<AppShell> {
                       onTap: () => _select(i),
                       child: Center(
                         child: AnimatedContainer(
-                          duration: OrbitMotion.duration(
+                          duration: CloudFilesMotion.duration(
                             context,
-                            OrbitMotion.medium,
+                            CloudFilesMotion.medium,
                           ),
-                          curve: OrbitMotion.emphasizedDecelerate,
+                          curve: CloudFilesMotion.emphasizedDecelerate,
                           height: 46,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
                           ),
                           decoration: BoxDecoration(
                             color: i == index
-                                ? OrbitColors.accentSoft
+                                ? CloudFilesColors.accentSoft
                                 : Colors.transparent,
                             borderRadius:
-                                BorderRadius.circular(OrbitRadii.full),
+                                BorderRadius.circular(CloudFilesRadii.full),
                           ),
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                OrbitIcon(
+                                CloudFilesIcon(
                                   navSegments[i].glyph,
                                   size: 23,
                                   filled: i == index,
                                   color: i == index
-                                      ? OrbitColors.accent
-                                      : OrbitColors.textSecondary,
+                                      ? CloudFilesColors.accent
+                                      : CloudFilesColors.textSecondary,
                                 ),
                                 if (i == index) ...[
                                   const SizedBox(width: 6),
@@ -270,7 +270,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                                         .textTheme
                                         .labelLarge
                                         ?.copyWith(
-                                          color: OrbitColors.accent,
+                                          color: CloudFilesColors.accent,
                                           fontSize: 14,
                                           fontWeight: FontWeight.w600,
                                           letterSpacing: 0.1,
@@ -322,7 +322,7 @@ class _AppShellState extends ConsumerState<AppShell> {
             ],
           )
         : mainBody;
-    final scaffold = OrbitBackdrop(
+    final scaffold = CloudFilesBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: wide
@@ -342,8 +342,8 @@ class _AppShellState extends ConsumerState<AppShell> {
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              OrbitColors.background.withOpacity(0.0),
-                              OrbitColors.background,
+                              CloudFilesColors.background.withOpacity(0.0),
+                              CloudFilesColors.background,
                             ],
                           ),
                         ),
@@ -363,7 +363,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                     children: [
                       if (!transfersOpen) const _TransferPill(),
                       if (!transfersOpen)
-                        const SizedBox(height: OrbitSpacing.one),
+                        const SizedBox(height: CloudFilesSpacing.one),
                       Row(
                         children: [
                           Expanded(child: navGlass),
@@ -418,23 +418,23 @@ class _NavSearchButtonState extends ConsumerState<_NavSearchButton> {
       button: true,
       child: AnimatedScale(
         scale: _pressed && !disableAnimations ? 0.92 : 1.0,
-        duration: OrbitMotion.duration(context, OrbitMotion.fast),
-        curve: OrbitMotion.emphasizedDecelerate,
+        duration: CloudFilesMotion.duration(context, CloudFilesMotion.fast),
+        curve: CloudFilesMotion.emphasizedDecelerate,
         child: Container(
           width: 62,
           height: 62,
           decoration: BoxDecoration(
-            color: OrbitColors.surfaceRaised,
+            color: CloudFilesColors.surfaceRaised,
             shape: BoxShape.circle,
             border: Border.all(
-              color: OrbitColors.hairline.withOpacity(
-                OrbitColors.isDark ? 0.65 : 0.75,
+              color: CloudFilesColors.hairline.withOpacity(
+                CloudFilesColors.isDark ? 0.65 : 0.75,
               ),
             ),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(
-                  OrbitColors.isDark ? 0.30 : 0.08,
+                  CloudFilesColors.isDark ? 0.30 : 0.08,
                 ),
                 blurRadius: 24,
                 offset: const Offset(0, 10),
@@ -460,10 +460,10 @@ class _NavSearchButtonState extends ConsumerState<_NavSearchButton> {
               },
               child: SizedBox.expand(
                 child: Center(
-                  child: OrbitIcon(
-                    OrbitGlyph.search,
+                  child: CloudFilesIcon(
+                    CloudFilesGlyph.search,
                     size: 25,
-                    color: OrbitColors.textPrimary,
+                    color: CloudFilesColors.textPrimary,
                   ),
                 ),
               ),
@@ -487,26 +487,26 @@ class _UpdateBanner extends ConsumerWidget {
     }
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final radius = BorderRadius.circular(OrbitRadii.large);
+    final radius = BorderRadius.circular(CloudFilesRadii.large);
     return SafeArea(
       bottom: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          OrbitSpacing.page,
-          OrbitSpacing.two,
-          OrbitSpacing.page,
-          OrbitSpacing.two,
+          CloudFilesSpacing.page,
+          CloudFilesSpacing.two,
+          CloudFilesSpacing.page,
+          CloudFilesSpacing.two,
         ),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 960),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: OrbitColors.surfaceRaised,
+                color: CloudFilesColors.surfaceRaised,
                 borderRadius: radius,
                 border: Border.all(
-                  color: OrbitColors.hairline.withOpacity(
-                    OrbitColors.isDark ? 0.55 : 0.65,
+                  color: CloudFilesColors.hairline.withOpacity(
+                    CloudFilesColors.isDark ? 0.55 : 0.65,
                   ),
                 ),
               ),
@@ -524,8 +524,8 @@ class _UpdateBanner extends ConsumerWidget {
                           MediaQuery.textScalerOf(context).scale(14) > 19;
                       final stacked = constraints.maxWidth < 360 || largeText;
                       final badge = IconBadge(
-                        glyph: OrbitGlyph.download,
-                        color: OrbitColors.accent,
+                        glyph: CloudFilesGlyph.download,
+                        color: CloudFilesColors.accent,
                         size: 32,
                       );
                       final title = Text(
@@ -543,15 +543,15 @@ class _UpdateBanner extends ConsumerWidget {
                         onPressed: () => ref
                             .read(updateControllerProvider.notifier)
                             .dismissBanner(),
-                        icon: const OrbitIcon(OrbitGlyph.close, size: 20),
+                        icon: const CloudFilesIcon(CloudFilesGlyph.close, size: 20),
                       );
                       if (stacked) {
                         return Padding(
                           padding: const EdgeInsets.fromLTRB(
-                            OrbitSpacing.three,
-                            OrbitSpacing.two,
-                            OrbitSpacing.one,
-                            OrbitSpacing.one,
+                            CloudFilesSpacing.three,
+                            CloudFilesSpacing.two,
+                            CloudFilesSpacing.one,
+                            CloudFilesSpacing.one,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -560,7 +560,7 @@ class _UpdateBanner extends ConsumerWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   badge,
-                                  const SizedBox(width: OrbitSpacing.two),
+                                  const SizedBox(width: CloudFilesSpacing.two),
                                   Expanded(child: title),
                                 ],
                               ),
@@ -576,15 +576,15 @@ class _UpdateBanner extends ConsumerWidget {
                         constraints: const BoxConstraints(minHeight: 52),
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(
-                            OrbitSpacing.three,
-                            OrbitSpacing.one,
-                            OrbitSpacing.one,
-                            OrbitSpacing.one,
+                            CloudFilesSpacing.three,
+                            CloudFilesSpacing.one,
+                            CloudFilesSpacing.one,
+                            CloudFilesSpacing.one,
                           ),
                           child: Row(
                             children: [
                               badge,
-                              const SizedBox(width: OrbitSpacing.two),
+                              const SizedBox(width: CloudFilesSpacing.two),
                               Expanded(child: title),
                               updateButton,
                               dismissButton,
@@ -630,7 +630,7 @@ class _TabTransitionState extends State<_TabTransition>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.index == widget.index) return;
     _direction = widget.index > oldWidget.index ? 1.0 : -1.0;
-    final duration = OrbitMotion.duration(context, _transitionDuration);
+    final duration = CloudFilesMotion.duration(context, _transitionDuration);
     _controller.duration = duration;
     if (duration == Duration.zero) {
       _controller.value = 1;
@@ -652,7 +652,7 @@ class _TabTransitionState extends State<_TabTransition>
       animation: _controller,
       child: widget.child,
       builder: (context, child) {
-        final t = OrbitMotion.emphasizedDecelerate.transform(_controller.value);
+        final t = CloudFilesMotion.emphasizedDecelerate.transform(_controller.value);
         return Opacity(
           opacity: t.clamp(0.0, 1.0),
           child: Transform.translate(
@@ -689,8 +689,8 @@ class _TransfersOverlay extends StatelessWidget {
   }
 }
 
-class _OrbitMark extends StatelessWidget {
-  const _OrbitMark();
+class _CloudFilesMark extends StatelessWidget {
+  const _CloudFilesMark();
 
   @override
   Widget build(BuildContext context) {
@@ -725,10 +725,10 @@ class _TransferPill extends ConsumerWidget {
       ref.read(transfersOpenProvider.notifier).state = true;
     }
 
-    final radius = BorderRadius.circular(OrbitRadii.large);
+    final radius = BorderRadius.circular(CloudFilesRadii.large);
     return Padding(
       padding:
-          const EdgeInsets.fromLTRB(OrbitSpacing.four, 0, OrbitSpacing.four, 0),
+          const EdgeInsets.fromLTRB(CloudFilesSpacing.four, 0, CloudFilesSpacing.four, 0),
       child: Semantics(
         container: true,
         button: true,
@@ -737,13 +737,13 @@ class _TransferPill extends ConsumerWidget {
         excludeSemantics: true,
         onTap: open,
         child: Material(
-          color: OrbitColors.surfaceRaised,
+          color: CloudFilesColors.surfaceRaised,
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
             borderRadius: radius,
             side: BorderSide(
-              color: OrbitColors.hairline.withOpacity(
-                OrbitColors.isDark ? 0.55 : 0.65,
+              color: CloudFilesColors.hairline.withOpacity(
+                CloudFilesColors.isDark ? 0.55 : 0.65,
               ),
             ),
           ),
@@ -764,23 +764,23 @@ class _TransferPill extends ConsumerWidget {
                           width: 30,
                           height: 30,
                           decoration: BoxDecoration(
-                            color: OrbitColors.accentSoft,
+                            color: CloudFilesColors.accentSoft,
                             borderRadius:
-                                BorderRadius.circular(OrbitRadii.small),
+                                BorderRadius.circular(CloudFilesRadii.small),
                           ),
-                          child: OrbitIcon(
-                            OrbitGlyph.upload,
+                          child: CloudFilesIcon(
+                            CloudFilesGlyph.upload,
                             size: 17,
-                            color: OrbitColors.accent,
+                            color: CloudFilesColors.accent,
                           ),
                         ),
-                        const SizedBox(width: OrbitSpacing.three),
+                        const SizedBox(width: CloudFilesSpacing.three),
                         Expanded(
                           child: Text(
                             label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: orbitTabularStyle(
+                            style: cloudfilesTabularStyle(
                               Theme.of(context)
                                   .textTheme
                                   .labelLarge
@@ -788,21 +788,21 @@ class _TransferPill extends ConsumerWidget {
                             ),
                           ),
                         ),
-                        OrbitIcon(
-                          OrbitGlyph.chevronRight,
+                        CloudFilesIcon(
+                          CloudFilesGlyph.chevronRight,
                           size: 20,
-                          color: OrbitColors.textSecondary,
+                          color: CloudFilesColors.textSecondary,
                         ),
                       ],
                     ),
                   ),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(OrbitRadii.full),
+                    borderRadius: BorderRadius.circular(CloudFilesRadii.full),
                     child: LinearProgressIndicator(
                       value: info.progress,
                       minHeight: 2.5,
-                      backgroundColor: OrbitColors.hairline,
-                      color: OrbitColors.accent,
+                      backgroundColor: CloudFilesColors.hairline,
+                      color: CloudFilesColors.accent,
                     ),
                   ),
                 ],

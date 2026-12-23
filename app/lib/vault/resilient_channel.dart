@@ -14,7 +14,7 @@ import 'parity.dart';
 
 /// Title of the separate Telegram channel that holds parity shards in
 /// Resilient mode.
-const String orbitParityChannelTitle = 'CloudFiles Parity';
+const String cloudfilesParityChannelTitle = 'CloudFiles Parity';
 
 /// Preferences key for the opt-in Resilient mode toggle.
 const String resilientModeSettingKey = 'resilient_mode_v1';
@@ -26,7 +26,7 @@ const String parityBindingKind = 'parity-binding';
 const int parityBindingNonceLength = 24;
 const int parityBindingMacLength = 16;
 const int parityBindingMaxPlaintextBytes = 512;
-const String parityBindingAadLabel = 'orbit-parity-binding';
+const String parityBindingAadLabel = 'cloudfiles-parity-binding';
 
 const String parityUploadIdPrefix = 'parity-';
 const int parityVersionIdMaxLength = 64;
@@ -196,7 +196,7 @@ String parityUploadIdFor(String versionId) {
     throw ArgumentError.value(versionId, 'versionId');
   }
   final digest =
-      crypto.sha256.convert(utf8.encode('orbit-parity:$versionId')).toString();
+      crypto.sha256.convert(utf8.encode('cloudfiles-parity:$versionId')).toString();
   return digest.substring(0, 32);
 }
 
@@ -344,7 +344,7 @@ String encodeResilientMode(bool enabled) => enabled ? '1' : '0';
 class ResilientModeStore {
   ResilientModeStore(this._db);
 
-  final OrbitDatabase _db;
+  final CloudFilesDatabase _db;
 
   Future<bool> load() async {
     final row = await (_db.select(_db.settings)

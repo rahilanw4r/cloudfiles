@@ -57,7 +57,7 @@ class ArchiveInput {
 /// through [VaultService].
 class ArchiveService {
   ArchiveService({
-    required OrbitDatabase db,
+    required CloudFilesDatabase db,
     required VaultService vault,
     this.maxArchiveBytes = maxArchiveInputBytes,
     this.maxEntries = maxArchiveEntryCount,
@@ -66,7 +66,7 @@ class ArchiveService {
   })  : _db = db,
         _vault = vault;
 
-  final OrbitDatabase _db;
+  final CloudFilesDatabase _db;
   final VaultService _vault;
   final int maxArchiveBytes;
   final int maxEntries;
@@ -412,13 +412,13 @@ class _NameAllocator {
 
 class _ZipBuilder {
   _ZipBuilder({
-    required OrbitDatabase db,
+    required CloudFilesDatabase db,
     required VaultService vault,
     required this.maxBytes,
   })  : _db = db,
         _vault = vault;
 
-  final OrbitDatabase _db;
+  final CloudFilesDatabase _db;
   final VaultService _vault;
   final int maxBytes;
   final Archive archive = Archive();
