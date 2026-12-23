@@ -61,7 +61,9 @@ class MainActivity : FlutterActivity() {
         if (cached != null) return cached
         val engine = FlutterEngine(context.applicationContext)
         try {
-            io.flutter.plugins.GeneratedPluginRegistrant.registerWith(engine)
+            Class.forName("io.flutter.plugins.GeneratedPluginRegistrant")
+                .getMethod("registerWith", FlutterEngine::class.java)
+                .invoke(null, engine)
         } catch (e: Exception) {
             android.util.Log.e("CloudFiles", "Plugin registration failed", e)
         }
