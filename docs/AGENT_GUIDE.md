@@ -1,7 +1,7 @@
 # CloudFiles agent guide
 
 This guide gives coding agents the context and workflows that used to live in
-one maintainer's head. Read `AGENTS.md` and `CONTRIBUTING.md` first, then this
+one maintainer's head. Read `AGENTS.md` and `docs/PROJECT.md` first, then this
 file before changing behavior.
 
 ## Goal and current release
@@ -16,38 +16,19 @@ release is tracked in `docs/RELEASE_NOTES_<version>.md` once written.
 
 ## Read order
 
-1. `AGENTS.md` for non-negotiable invariants.
-2. `CONTRIBUTING.md` for setup, commands, and the ship pipeline.
-3. This file for architecture, subsystem ownership, and debugging recipes.
-4. `docs/DESIGN_SYSTEM.md` and `docs/UX_RESEARCH.md` before visual or motion
-   changes.
-5. `docs/DATA_FORMAT.md` and the relevant ADR in `docs/adr/` before storage,
-   crypto, schema, or gateway changes.
-6. `docs/RELEASE.md` before a release, version bump, or signing change.
+See `AGENTS.md`.
 
 ## Toolchain
 
-The repository pins Flutter 3.24.5 and Dart 3.5.4 in CI. Confirm the local SDK:
+CI (`.github/workflows/release.yml`) uses Flutter 3.50.0 and Java 21. It only builds
+releases; there is no test workflow, so run the checks below locally.
 
-```bash
-export PATH="$HOME/flutter-sdk/bin:$PATH"   # adjust if your SDK lives elsewhere
-flutter --version
-dart --version
-```
+Full local verification also needs:
 
-Requirements for full local verification:
-
-- Flutter 3.24.5 and Dart 3.5.4.
-- Android SDK, platform tools, and an Android 8.0 (API 26) or newer emulator
-  for APK and e2e work.
+- Android SDK and an Android 8.0 (API 26) or newer device or emulator.
 - Host libsodium (`libsodium23` on Debian or Ubuntu) for native crypto tests.
-- Host SQLCipher for encrypted database tests. `app/test/sqlcipher_host.dart`
-  searches `$CLOUDFILES_SQLCIPHER_LIB`, `app/build/sqlcipher_host/libsqlcipher.so`,
-  and system library paths. Without it, database tests skip and the output
-  reports skipped tests. A skipped database test is not proof.
-
-CI is the source of truth for the pinned toolchain. Copy its versions from
-`.github/workflows/ci.yml` when local output differs.
+- Host SQLCipher for database tests (see `app/test/sqlcipher_host.dart`). Without it
+  those tests skip, and a skipped test is not proof.
 
 ## Verification commands
 
@@ -276,7 +257,7 @@ Never delete or rewrite existing columns without a migration path.
 
 ### Change crypto or the data format
 
-Read `docs/DATA_FORMAT.md`, `SECURITY.md`, `THREAT_MODEL.md`, and the relevant
+Read `docs/DATA_FORMAT.md`, `SECURITY.md`, and the relevant
 ADR first. Changes need a version bump, an upgrade path, a test vector, and an
 honest note in the release notes. Keep the native and Dart cipher backends
 byte compatible. Never log keys, plaintext, or tokens.
@@ -289,18 +270,6 @@ byte compatible. Never log keys, plaintext, or tokens.
 4. Remember live Telegram gaps: multi-GB transfer, process-kill resume,
    FloodWait, second-device restore, and restored remote video need device
    verification and are not proven by unit tests.
-
-### Update the README, site, or screenshots
-
-- README lives at `README.md`.
-- Site lives at `docs/index.html` and is static. Keep it self-contained and
-  offline-friendly.
-- Screenshots live in `docs/img/`. Capture fresh 1080x2400 screenshots from a
-  build that includes the change.
-- On the emulator, install the debug APK, seed files through the picker, take
-  `adb exec-out screencap -p > docs/img/<name>.png`, and confirm the result.
-- Update the version, size, and screenshots in `README.md`,
-  `docs/index.html`, and `STATUS.md` together.
 
 ## Testing map
 
@@ -413,7 +382,7 @@ generated plaintext, personal screenshots, or temporary logs.
 | `app/lib/security/` | App lock, lock screen, stores |
 | `app/lib/updates/` | GitHub release checks and installer sheet |
 | `app/lib/ui/` | Tokens, theme, components, gallery, masonry grid, feedback widgets |
-| `app/android/app/src/main/kotlin/com/cloudfiles/cloudfiles/` | Native bridges and services |
+| `app/android/app/src/main/kotlin/com/bootscreen/cloudfiles/` | Native bridges and services |
 | `app/test/` | Flutter unit, widget, golden, and migration tests |
 | `app/e2e/` | Android end-to-end suite |
 | `tool/cloudfiles_cli/` | Offline recovery CLI |
