@@ -180,6 +180,52 @@ String formatTransferSpeed(double bytesPerSecond) {
   return '${formatBytes(bytesPerSecond.round())}/s';
 }
 
+/// Maps raw TDLib, network, and storage errors into calm, user-friendly copy.
+String friendlyTransferError(String? rawError) {
+  final text = rawError?.trim() ?? '';
+  if (text.isEmpty) {
+    return 'Transfer could not be completed. Tap Retry to try again.';
+  }
+  final upper = text.toUpperCase();
+  final floodMatch = RegExp(r'FLOOD_WAIT[_\s]+(\d+)').firstMatch(upper);
+  if (floodMatch != null) {
+    final seconds = int.tryParse(floodMatch.group(1) ?? '');
+    if (seconds != null && seconds >= 60) {
+      final minutes = (seconds / 60).ceil();
+      return 'Telegram is temporarily limiting uploads. CloudFiles will retry after about $minutes ${minutes == 1 ? 'minute' : 'minutes'}.';
+    }
+    if (seconds != null && seconds > 0) {
+      return 'Telegram is temporarily limiting uploads. CloudFiles will retry after about $seconds seconds.';
+    }
+    return 'Telegram is temporarily limiting uploads. CloudFiles will retry when the waiting period ends.';
+  }
+  if (upper.contains('TIMEOUT') || upper.contains('TIMED OUT')) {
+    return 'The connection timed out before this part finished. Tap Retry to continue.';
+  }
+  if (upper.contains('SOCKETEXCEPTION') ||
+      upper.contains('FAILED HOST LOOKUP') ||
+      upper.contains('NETWORK IS UNREACHABLE') ||
+      upper.contains('CONNECTION REFUSED') ||
+      upper.contains('CONNECTION RESET') ||
+      upper.contains('OFFLINE')) {
+    return 'No stable internet connection. Check your network and tap Retry.';
+  }
+  if (upper.contains('NO SPACE') ||
+      upper.contains('DISK FULL') ||
+      upper.contains('ENOSPC')) {
+    return 'Not enough free storage on this device to prepare the encrypted file.';
+  }
+  if (upper.contains('UNAUTHORIZED') ||
+      upper.contains('AUTH_KEY') ||
+      upper.contains('SESSION_REVOKED')) {
+    return 'Your Telegram session needs to be reconnected in Settings.';
+  }
+  if (upper.contains('FILE_TOO_BIG') || upper.contains('TOO LARGE')) {
+    return 'This file exceeds Telegram’s size limit for a single part.';
+  }
+  return 'Transfer interrupted. Tap Retry to resume where it stopped.';
+}
+
 String formatTransferEta(int seconds) {
   if (seconds < 60) return '${seconds}s';
   final minutes = seconds ~/ 60;

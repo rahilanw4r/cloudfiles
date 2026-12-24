@@ -48,58 +48,59 @@ class _CloudFilesPalette {
   final Color toastAction;
 }
 
-// CloudFiles light palette: clean, minimal file-manager canvas (#F5F8FA) with
-// calm cloud-teal accent (#0B6B7A) and crisp white cards. Foreground, accent,
-// and status colors clear WCAG AA (4.5:1) on background, surface, and raised
+// CloudFiles light palette: calm neutral canvas (#F6F7F8) with crisp white
+// surfaces and restrained teal accent (#0B6B7A). All foreground, accent, and
+// status colors clear WCAG AA (>= 4.5:1) on background, surface, and raised
 // surfaces.
 const _lightPalette = _CloudFilesPalette(
-  background: Color(0xFFF5F8FA),
-  surface: Color(0xFFE9F0F3),
+  background: Color(0xFFF6F7F8),
+  surface: Color(0xFFECEFF2),
   surfaceRaised: Color(0xFFFFFFFF),
-  hairline: Color(0xFFDCE5EA),
-  textPrimary: Color(0xFF141C21),
-  textSecondary: Color(0xFF44525B),
+  hairline: Color(0xFFDEE3E8),
+  textPrimary: Color(0xFF14181D),
+  textSecondary: Color(0xFF4B5560),
   accent: Color(0xFF0B6B7A),
   onAccent: Color(0xFFFFFFFF),
-  accentSoft: Color(0xFFD5EDF1),
-  accentAlt: Color(0xFF198597),
-  accentEdge: Color(0xFF69BBC7),
+  accentSoft: Color(0xFFD8EDF0),
+  accentAlt: Color(0xFF157D8E),
+  accentEdge: Color(0xFF6AB5C0),
   danger: Color(0xFFB3261E),
-  success: Color(0xFF0D6B4B),
-  warning: Color(0xFF9A4406),
+  success: Color(0xFF0E6A49),
+  warning: Color(0xFF8F4700),
   heroStart: Color(0xFFFFFFFF),
-  heroMid: Color(0xFFF2F7F9),
-  heroEnd: Color(0xFFE6EFF2),
-  heroBorder: Color(0xFFDCE5EA),
-  toastBackground: Color(0xFF182229),
+  heroMid: Color(0xFFF6F7F8),
+  heroEnd: Color(0xFFECEFF2),
+  heroBorder: Color(0xFFDEE3E8),
+  toastBackground: Color(0xFF1B2026),
   toastForeground: Color(0xFFFFFFFF),
-  toastAction: Color(0xFF6AD1E0),
+  toastAction: Color(0xFF64CDDC),
 );
 
-// CloudFiles dark palette: deep slate-OLED canvas (#0B0F14) with elevated
-// charcoal cards (#181F26) and luminous aqua accent (#6AD1E0).
+// CloudFiles dark palette: deliberately crafted deep charcoal (#0D0F12) with
+// neutral elevated surfaces (#1B1F24) and restrained cyan-teal accent
+// (#64CDDC). All text and accents clear WCAG AA (>= 4.5:1).
 const _darkPalette = _CloudFilesPalette(
-  background: Color(0xFF0B0F14),
-  surface: Color(0xFF12181F),
-  surfaceRaised: Color(0xFF181F26),
-  hairline: Color(0xFF26313B),
-  textPrimary: Color(0xFFEDF2F5),
-  textSecondary: Color(0xFFAAB7C2),
-  accent: Color(0xFF6AD1E0),
-  onAccent: Color(0xFF042B33),
-  accentSoft: Color(0xFF16323B),
-  accentAlt: Color(0xFF4BBAD0),
-  accentEdge: Color(0xFF6AD1E0),
+  background: Color(0xFF0D0F12),
+  surface: Color(0xFF14171B),
+  surfaceRaised: Color(0xFF1B1F24),
+  hairline: Color(0xFF282E36),
+  textPrimary: Color(0xFFF1F4F7),
+  textSecondary: Color(0xFF9EAAB6),
+  accent: Color(0xFF64CDDC),
+  onAccent: Color(0xFF05272E),
+  accentSoft: Color(0xFF152E34),
+  accentAlt: Color(0xFF4AB7C7),
+  accentEdge: Color(0xFF64CDDC),
   danger: Color(0xFFFF7B76),
-  success: Color(0xFF52D692),
-  warning: Color(0xFFF7BD52),
-  heroStart: Color(0xFF1F2A33),
-  heroMid: Color(0xFF181F26),
-  heroEnd: Color(0xFF12181F),
-  heroBorder: Color(0xFF26313B),
-  toastBackground: Color(0xFF222C36),
-  toastForeground: Color(0xFFEDF2F5),
-  toastAction: Color(0xFF6AD1E0),
+  success: Color(0xFF56D196),
+  warning: Color(0xFFF2B84B),
+  heroStart: Color(0xFF1B1F24),
+  heroMid: Color(0xFF171B20),
+  heroEnd: Color(0xFF14171B),
+  heroBorder: Color(0xFF282E36),
+  toastBackground: Color(0xFF252A31),
+  toastForeground: Color(0xFFF1F4F7),
+  toastAction: Color(0xFF64CDDC),
 );
 
 bool _cloudfilesDark = false;

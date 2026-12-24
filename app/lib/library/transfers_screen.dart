@@ -435,12 +435,15 @@ class _TransferJobCardState extends State<_TransferJobCard> {
                 error != null &&
                 error.isNotEmpty) ...[
               const SizedBox(height: CloudFilesSpacing.two),
-              Text(
-                error,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: CloudFilesColors.danger),
+              Tooltip(
+                message: error,
+                child: Text(
+                  friendlyTransferError(error),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: CloudFilesColors.danger),
+                ),
               ),
             ],
             const SizedBox(height: CloudFilesSpacing.three),

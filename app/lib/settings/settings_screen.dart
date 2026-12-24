@@ -27,6 +27,7 @@ import '../vault/secret_store.dart';
 import '../vault/telegram_migration.dart';
 import '../vault/vault_service.dart';
 import 'backup_rules.dart';
+import 'privacy_dashboard_screen.dart';
 import 'privacy_policy_screen.dart';
 import 'recovery_phrase_screen.dart';
 
@@ -154,8 +155,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               key: const ValueKey('settings-health'),
                               glyph: CloudFilesGlyph.shieldCheck,
                               tint: CloudFilesColors.success,
-                              title: l10n.settingsHealthTitle,
-                              subtitle: l10n.settingsHealthSubtitle,
+                              title: 'Vault integrity',
+                              subtitle:
+                                  'Verify encrypted storage parts can be found and decrypted',
                               onTap: () => Navigator.of(context).push(
                                 CloudFilesPageRoute<void>(
                                   builder: (context) => const HealthScreen(),
@@ -192,6 +194,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               tint: CloudFilesColors.accent,
                               title: l10n.settingsWhereFilesTitle,
                               subtitle: l10n.settingsWhereFilesSubtitle,
+                            ),
+                            _SettingsTile(
+                              key: const ValueKey('settings-privacy-dashboard'),
+                              glyph: CloudFilesGlyph.lock,
+                              tint: CloudFilesColors.accent,
+                              title: 'Privacy & encryption',
+                              subtitle:
+                                  'Live protection status & how device-side encryption works',
+                              trailingIcon: CloudFilesGlyph.chevronRight,
+                              onTap: () => Navigator.of(context).push(
+                                CloudFilesPageRoute<void>(
+                                  builder: (context) =>
+                                      const PrivacyDashboardScreen(),
+                                ),
+                              ),
                             ),
                             _SettingsTile(
                               key: const ValueKey('settings-privacy-policy'),

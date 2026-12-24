@@ -149,8 +149,23 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
               padding: EdgeInsets.fromLTRB(inset, 0, inset, CloudFilesSpacing.eight),
               children: [
                 PageTitle(
-                  l10n.settingsHealthTitle,
+                  'Vault integrity',
                   onBack: () => Navigator.of(context).maybePop(),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    CloudFilesSpacing.page,
+                    0,
+                    CloudFilesSpacing.page,
+                    CloudFilesSpacing.three,
+                  ),
+                  child: Text(
+                    'Checks whether encrypted file parts stored in your vault can be found and decrypted. This checks your vault data, not your phone hardware.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: CloudFilesColors.textSecondary,
+                          height: 1.45,
+                        ),
+                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -318,6 +333,21 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                     ),
                   ),
                 ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    CloudFilesSpacing.page,
+                    CloudFilesSpacing.three,
+                    CloudFilesSpacing.page,
+                    0,
+                  ),
+                  child: Text(
+                    'Passing a check confirms listed parts exist and pass decryption checks at the time of scanning. It cannot prevent future channel deletions or replace keeping your 24-word recovery phrase safe.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: CloudFilesColors.textSecondary,
+                          height: 1.45,
+                        ),
+                  ),
+                ),
               ],
             );
           },

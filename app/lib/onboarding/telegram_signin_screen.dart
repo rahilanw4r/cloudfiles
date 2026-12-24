@@ -727,6 +727,22 @@ class _TelegramSignInScreenState extends State<TelegramSignInScreen>
       title: l10n.telegramPhoneTitle,
       subtitle: l10n.telegramPhoneSubtitle,
       children: [
+        Container(
+          margin: const EdgeInsets.only(bottom: CloudFilesSpacing.three),
+          padding: const EdgeInsets.all(CloudFilesSpacing.three),
+          decoration: BoxDecoration(
+            color: CloudFilesColors.surfaceRaised,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: CloudFilesColors.hairline),
+          ),
+          child: Text(
+            'This is not a CloudFiles account. Sign-in goes directly to Telegram so encrypted files can be stored in a private channel you own. Telegram’s terms and file limits apply.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: CloudFilesColors.textSecondary,
+                  height: 1.45,
+                ),
+          ),
+        ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

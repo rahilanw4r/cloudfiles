@@ -44,7 +44,7 @@ SystemUiOverlayStyle cloudfilesOverlayStyle({required bool dark}) {
   if (dark == CloudFilesColors.isDark) {
     navigation = CloudFilesColors.background;
   } else {
-    navigation = dark ? const Color(0xFF0B0F14) : const Color(0xFFF5F8FA);
+    navigation = dark ? const Color(0xFF0D0F12) : const Color(0xFFF6F7F8);
   }
   return SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
