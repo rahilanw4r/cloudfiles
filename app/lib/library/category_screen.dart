@@ -16,6 +16,7 @@ import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
 import '../viewer/gallery_entry.dart';
 import '../viewer/viewer_screen.dart';
+import 'add_files_helper.dart';
 import 'library_file_actions.dart';
 import 'library_view_store.dart';
 import 'move_copy_picker.dart';
@@ -62,9 +63,14 @@ List<CategoryDateGroup> groupCategoryEntriesByDate(
 
 /// Dedicated page for one file category across the whole vault, newest first.
 class CategoryScreen extends ConsumerStatefulWidget {
-  const CategoryScreen({super.key, required this.filter});
+  const CategoryScreen({
+    super.key,
+    required this.filter,
+    this.appsOnly = false,
+  });
 
   final FileFilter filter;
+  final bool appsOnly;
 
   @override
   ConsumerState<CategoryScreen> createState() => _CategoryScreenState();
@@ -225,6 +231,16 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
           child: Scaffold(
             key: const ValueKey('category-page'),
             backgroundColor: Colors.transparent,
+            floatingActionButton: _selecting
+                ? null
+                : CloudFilesAddButton(
+                    onPressed: () => pickAndAddFiles(
+                      context,
+                      ref,
+                      categoryFilter: widget.filter,
+                      appsOnly: widget.appsOnly,
+                    ),
+                  ),
             bottomNavigationBar: _selecting
                 ? CloudFilesScrollVisibility(
                     visible: !_isDragging,
@@ -715,8 +731,6 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
             primaryLabel: l10n.actionTryAgain,
             onPrimary: () =>
                 ref.invalidate(_categoryFilesProvider(widget.filter)),
-            secondaryLabel: l10n.categoryBackToLibrary,
-            onSecondary: () => Navigator.of(context).maybePop(),
           ),
         ),
       ];
@@ -737,9 +751,14 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
             icon: filterIcon(widget.filter),
             iconColor: filterTint(widget.filter),
             title: _emptyTitle(l10n),
-            body: l10n.categoryEmptyBody,
-            primaryLabel: l10n.categoryBackToLibrary,
-            onPrimary: () => Navigator.of(context).maybePop(),
+            body: '',
+            primaryLabel: 'Add',
+            onPrimary: () => pickAndAddFiles(
+              context,
+              ref,
+              categoryFilter: widget.filter,
+              appsOnly: widget.appsOnly,
+            ),
           ),
         ),
       ];

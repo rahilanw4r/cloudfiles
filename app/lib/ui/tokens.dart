@@ -48,59 +48,54 @@ class _CloudFilesPalette {
   final Color toastAction;
 }
 
-// CloudFiles light palette: calm neutral canvas (#F6F7F8) with crisp white
-// surfaces and restrained teal accent (#0B6B7A). All foreground, accent, and
-// status colors clear WCAG AA (>= 4.5:1) on background, surface, and raised
-// surfaces.
+// Flat minimal light palette.
 const _lightPalette = _CloudFilesPalette(
-  background: Color(0xFFF6F7F8),
-  surface: Color(0xFFECEFF2),
+  background: Color(0xFFF4F4F1),
+  surface: Color(0xFFFFFFFF),
   surfaceRaised: Color(0xFFFFFFFF),
-  hairline: Color(0xFFDEE3E8),
-  textPrimary: Color(0xFF14181D),
-  textSecondary: Color(0xFF4B5560),
-  accent: Color(0xFF0B6B7A),
+  hairline: Color(0xFFDEDED8),
+  textPrimary: Color(0xFF161616),
+  textSecondary: Color(0xFF6B6B66),
+  accent: Color(0xFFD9480F),
   onAccent: Color(0xFFFFFFFF),
-  accentSoft: Color(0xFFD8EDF0),
-  accentAlt: Color(0xFF157D8E),
-  accentEdge: Color(0xFF6AB5C0),
+  accentSoft: Color(0xFFF8E6DE),
+  accentAlt: Color(0xFFD9480F),
+  accentEdge: Color(0xFFD9480F),
   danger: Color(0xFFB3261E),
-  success: Color(0xFF0E6A49),
+  success: Color(0xFF1E6B45),
   warning: Color(0xFF8F4700),
   heroStart: Color(0xFFFFFFFF),
-  heroMid: Color(0xFFF6F7F8),
-  heroEnd: Color(0xFFECEFF2),
-  heroBorder: Color(0xFFDEE3E8),
-  toastBackground: Color(0xFF1B2026),
-  toastForeground: Color(0xFFFFFFFF),
-  toastAction: Color(0xFF64CDDC),
+  heroMid: Color(0xFFFFFFFF),
+  heroEnd: Color(0xFFFFFFFF),
+  heroBorder: Color(0xFFDEDED8),
+  toastBackground: Color(0xFF161616),
+  toastForeground: Color(0xFFEDEDE8),
+  toastAction: Color(0xFFFF6A2B),
 );
 
-// CloudFiles dark palette: deliberately crafted deep charcoal (#0D0F12) with
-// neutral elevated surfaces (#1B1F24) and restrained cyan-teal accent
-// (#64CDDC). All text and accents clear WCAG AA (>= 4.5:1).
+// Flat minimal dark palette.
 const _darkPalette = _CloudFilesPalette(
-  background: Color(0xFF0D0F12),
-  surface: Color(0xFF14171B),
-  surfaceRaised: Color(0xFF1B1F24),
-  hairline: Color(0xFF282E36),
-  textPrimary: Color(0xFFF1F4F7),
-  textSecondary: Color(0xFF9EAAB6),
-  accent: Color(0xFF64CDDC),
-  onAccent: Color(0xFF05272E),
-  accentSoft: Color(0xFF152E34),
-  accentAlt: Color(0xFF4AB7C7),
-  accentEdge: Color(0xFF64CDDC),
+  background: Color(0xFF121212),
+  surface: Color(0xFF1A1A1A),
+  surfaceRaised: Color(0xFF1A1A1A),
+  hairline: Color(0xFF2E2E2B),
+  textPrimary: Color(0xFFEDEDE8),
+  textSecondary: Color(0xFF9A9A93),
+  accent: Color(0xFFFF6A2B),
+  onAccent: Color(0xFF121212),
+  accentSoft: Color(0xFF2B1C14),
+  accentAlt: Color(0xFFFF6A2B),
+  accentEdge: Color(0xFFFF6A2B),
   danger: Color(0xFFFF7B76),
-  success: Color(0xFF56D196),
+  success: Color(0xFF66C291),
   warning: Color(0xFFF2B84B),
-  heroStart: Color(0xFF1B1F24),
-  heroMid: Color(0xFF171B20),
-  heroEnd: Color(0xFF14171B),
-  heroBorder: Color(0xFF282E36),
-  toastBackground: Color(0xFF252A31),
-  toastForeground: Color(0xFFF1F4F7),
-  toastAction: Color(0xFF64CDDC),
+  heroStart: Color(0xFF1A1A1A),
+  heroMid: Color(0xFF1A1A1A),
+  heroEnd: Color(0xFF1A1A1A),
+  heroBorder: Color(0xFF2E2E2B),
+  toastBackground: Color(0xFF242422),
+  toastForeground: Color(0xFFEDEDE8),
+  toastAction: Color(0xFFFF6A2B),
 );
 
 bool _cloudfilesDark = false;
@@ -110,17 +105,12 @@ _CloudFilesPalette? _seededDark;
 
 bool get cloudfilesDarkMode => _cloudfilesDark;
 
-/// Sets the palette read by [CloudFilesColors]. Call before building ThemeData
-/// and rebuild widgets that depend on Theme so they pick up the new colors.
 void setCloudFilesDarkMode(bool dark) {
   _cloudfilesDark = dark;
 }
 
-/// Android 12+ wallpaper seed, or null for the default CloudFiles blue.
 Color? get cloudfilesDynamicSeed => _cloudfilesDynamicSeed;
 
-/// Sets the wallpaper seed read by [CloudFilesColors]. Null restores the default
-/// CloudFiles blue palette. Derived palettes are cached per seed.
 void setCloudFilesDynamicSeed(Color? seed) {
   if (seed?.value == _cloudfilesDynamicSeed?.value) return;
   _cloudfilesDynamicSeed = seed;
@@ -154,10 +144,6 @@ double _minContrast(Color foreground, List<Color> backgrounds) {
   return lowest;
 }
 
-/// Steps HSL lightness in small increments until [foreground] clears
-/// [minRatio] on every color in [backgrounds]. Darkens on light backgrounds
-/// and lightens on dark ones. Deterministic for any input, and falls back to
-/// pure black or white, which always clear AA on these canvases.
 Color _ensureContrast(
   Color foreground,
   List<Color> backgrounds, {
@@ -184,9 +170,6 @@ Color _ensureContrast(
 Color _mix(Color base, Color tint, double amount) =>
     Color.lerp(base, tint, amount)!.withAlpha(0xFF);
 
-/// Builds a palette from a wallpaper seed. Surfaces take a light seed tint,
-/// the dark canvas stays deep OLED, and every foreground pair is pushed
-/// until it clears WCAG AA so arbitrary wallpapers never break contrast.
 _CloudFilesPalette _derivePalette(Color seed, {required bool dark}) {
   final base = dark ? _darkPalette : _lightPalette;
   final scheme = ColorScheme.fromSeed(
@@ -196,51 +179,35 @@ _CloudFilesPalette _derivePalette(Color seed, {required bool dark}) {
   final darkScheme = dark
       ? scheme
       : ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark);
-  // Light canvases take the tone-90 container so the calm canvas keeps its
-  // brightness; dark canvases take a whisper of the tone-80 primary so the
-  // OLED background stays near #080808.
-  final tint = dark ? scheme.primary : scheme.primaryContainer;
-
-  final background = _mix(base.background, tint, dark ? 0.02 : 0.18);
-  final surface = _mix(base.surface, tint, dark ? 0.03 : 0.18);
-  final surfaceRaised = _mix(base.surfaceRaised, tint, dark ? 0.035 : 0.10);
-  final surfaces = [background, surface, surfaceRaised];
-  final hairline = _mix(base.hairline, scheme.primary, 0.08);
-  final textTint = scheme.primary;
-
+  final surfaces = [base.background, base.surface, base.surfaceRaised];
   final accentSoft = dark
-      ? _mix(surfaceRaised, scheme.primary, 0.16)
-      : _mix(scheme.primaryContainer, surfaceRaised, 0.25);
+      ? _mix(base.surface, scheme.primary, 0.16)
+      : _mix(base.background, scheme.primary, 0.12);
   final accent = _ensureContrast(scheme.primary, [...surfaces, accentSoft]);
   final onAccent = _ensureContrast(scheme.onPrimary, [accent]);
-  final toastBackground = _mix(base.toastBackground, textTint, 0.05);
 
   return _CloudFilesPalette(
-    background: background,
-    surface: surface,
-    surfaceRaised: surfaceRaised,
-    hairline: hairline,
-    textPrimary:
-        _ensureContrast(_mix(base.textPrimary, textTint, 0.06), surfaces),
-    textSecondary:
-        _ensureContrast(_mix(base.textSecondary, textTint, 0.10), surfaces),
+    background: base.background,
+    surface: base.surface,
+    surfaceRaised: base.surfaceRaised,
+    hairline: base.hairline,
+    textPrimary: base.textPrimary,
+    textSecondary: base.textSecondary,
     accent: accent,
     onAccent: onAccent,
     accentSoft: accentSoft,
-    accentAlt: dark
-        ? _mix(accent, Colors.black, 0.12)
-        : _mix(accent, Colors.white, 0.22),
-    accentEdge: dark ? accent : _mix(accent, Colors.white, 0.45),
+    accentAlt: accent,
+    accentEdge: accent,
     danger: _ensureContrast(base.danger, surfaces),
     success: _ensureContrast(base.success, surfaces),
     warning: _ensureContrast(base.warning, surfaces),
-    heroStart: dark ? _mix(base.heroStart, textTint, 0.04) : surfaceRaised,
-    heroMid: dark ? surfaceRaised : background,
-    heroEnd: surface,
-    heroBorder: hairline,
-    toastBackground: toastBackground,
-    toastForeground: _ensureContrast(base.toastForeground, [toastBackground]),
-    toastAction: _ensureContrast(darkScheme.primary, [toastBackground]),
+    heroStart: base.surface,
+    heroMid: base.surface,
+    heroEnd: base.surface,
+    heroBorder: base.hairline,
+    toastBackground: base.toastBackground,
+    toastForeground: base.toastForeground,
+    toastAction: _ensureContrast(darkScheme.primary, [base.toastBackground]),
   );
 }
 
@@ -249,10 +216,7 @@ abstract final class CloudFilesColors {
   static bool get isDark => _cloudfilesDark;
   static _CloudFilesPalette get _p => _activePalette();
 
-  /// Current wallpaper seed, or null for the default CloudFiles blue palette.
   static Color? get dynamicSeed => _cloudfilesDynamicSeed;
-
-  /// Same as [setCloudFilesDynamicSeed].
   static void setDynamicSeed(Color? seed) => setCloudFilesDynamicSeed(seed);
 
   static Color get background => _p.background;
@@ -277,61 +241,51 @@ abstract final class CloudFilesColors {
   static Color get toastForeground => _p.toastForeground;
   static Color get toastAction => _p.toastAction;
 
-  /// Flat blue accent for controls and progress fills. Kept as a gradient
-  /// type so older callers stay compatible without adding color noise.
+  /// Flat solid accent (kept as LinearGradient for source compatibility).
   static LinearGradient get accentGradient => LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [accent, accentAlt],
+        colors: [accent, accent],
       );
 
-  /// Quiet neutral surface for hero and status panels.
+  /// Flat solid surface (kept as LinearGradient for source compatibility).
   static LinearGradient get heroGradient => LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [heroStart, heroEnd],
+        colors: [surface, surface],
       );
 
-  /// Raised content surface. Focus blocks stay flat, not tinted.
+  /// Flat solid surface (kept as LinearGradient for source compatibility).
   static LinearGradient get cardGradient => LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [surfaceRaised, surfaceRaised],
+        colors: [surface, surface],
       );
 
-  static Color get glassTint => isDark ? surfaceRaised : Colors.white;
-  static Color get glassBorder => isDark
-      ? Colors.white.withOpacity(0.10)
-      : const Color(0xFF101828).withOpacity(0.08);
-  static Color get glassHighlight =>
-      isDark ? Colors.white.withOpacity(0.16) : Colors.white.withOpacity(0.90);
+  static Color get glassTint => surface;
+  static Color get glassBorder => hairline;
+  static Color get glassHighlight => Colors.transparent;
 }
 
-/// One UI radius ramp: 26 focus blocks, 18 inner controls, 12 tiles, 10 grid.
+/// Unified 8dp corner radius system. No pills or oversized rounds.
 abstract final class CloudFilesRadii {
-  static const small = 12.0;
-  static const tile = 12.0;
-  static const gridTile = 10.0;
-  static const medium = 18.0;
-  static const large = 26.0;
-  static const dialog = 28.0;
-  static const xl = 28.0;
-  static const sheet = 28.0;
-  static const toast = 16.0;
-  static const nav = 32.0;
-  static const full = 999.0;
+  static const small = 8.0;
+  static const tile = 8.0;
+  static const gridTile = 8.0;
+  static const medium = 8.0;
+  static const large = 8.0;
+  static const dialog = 8.0;
+  static const xl = 8.0;
+  static const sheet = 8.0;
+  static const toast = 8.0;
+  static const nav = 0.0;
+  static const full = 8.0;
 }
 
 /// Fixed dark chrome used over edge-to-edge media in either app theme.
 abstract final class CloudFilesViewerColors {
-  static const Color chrome = Color(0xFF16171A);
-  static const Color menu = Color(0xFF1B1B1E);
-  static const Color menuRaised = Color(0xFF242428);
-  static const Color text = Color(0xFFFFFFFF);
-  static const Color textMuted = Color(0xFFB8BBC2);
-  static const Color accent = Color(0xFF9CC4FF);
-  static const Color divider = Color(0x33FFFFFF);
-  static const Color danger = Color(0xFFFF8A80);
+  static const Color chrome = Color(0xFF121212);
+  static const Color menu = Color(0xFF1A1A1A);
+  static const Color menuRaised = Color(0xFF242422);
+  static const Color text = Color(0xFFEDEDE8);
+  static const Color textMuted = Color(0xFF9A9A93);
+  static const Color accent = Color(0xFFFF6A2B);
+  static const Color divider = Color(0xFF2E2E2B);
+  static const Color danger = Color(0xFFFF7B76);
 }
 
 abstract final class CloudFilesSpacing {

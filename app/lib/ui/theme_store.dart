@@ -56,7 +56,7 @@ class ThemeModeStore {
 }
 
 /// Persists the Android 12+ dynamic wallpaper color preference.
-/// Defaults to `true` when no setting has been saved yet.
+/// Defaults to `false` so CloudFiles uses its minimal palette by default.
 class DynamicColorStore {
   DynamicColorStore(this._db);
 
@@ -66,14 +66,14 @@ class DynamicColorStore {
     final row = await (_db.select(_db.settings)
           ..where((table) => table.key.equals(dynamicColorSettingsKey)))
         .getSingleOrNull();
-    return decodeDynamicColor(row?.value);
+    return row == null ? false : decodeDynamicColor(row.value);
   }
 
   Stream<bool> watch() {
     final query = _db.select(_db.settings)
       ..where((table) => table.key.equals(dynamicColorSettingsKey));
     return query.watch().map(
-          (rows) => rows.isEmpty ? true : decodeDynamicColor(rows.first.value),
+          (rows) => rows.isEmpty ? false : decodeDynamicColor(rows.first.value),
         );
   }
 

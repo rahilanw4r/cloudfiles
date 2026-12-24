@@ -22,6 +22,7 @@ import '../ui/theme.dart';
 import '../vault/vault_service.dart';
 import '../viewer/gallery_entry.dart';
 import '../viewer/viewer_screen.dart';
+import 'add_files_helper.dart';
 import 'category_screen.dart';
 import 'favorites_store.dart';
 import 'library_file_actions.dart'
@@ -1235,6 +1236,11 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
       },
       child: Scaffold(
         backgroundColor: Colors.transparent,
+        floatingActionButton: selecting
+            ? null
+            : CloudFilesAddButton(
+                onPressed: () => pickAndAddFiles(context, ref),
+              ),
         bottomNavigationBar: selecting
             ? CloudFilesScrollVisibility(
                 visible: !_isDragging,
@@ -1476,11 +1482,9 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
           child: CloudFilesEmptyState(
             glyph: CloudFilesGlyph.recent,
             title: l10n.recentEmptyTitle,
-            body: l10n.recentEmptyBody,
-            primaryLabel: widget.onBrowseLibrary == null
-                ? null
-                : l10n.recentBrowseLibrary,
-            onPrimary: widget.onBrowseLibrary,
+            body: '',
+            primaryLabel: 'Add',
+            onPrimary: () => pickAndAddFiles(context, ref),
           ),
         ),
       ];

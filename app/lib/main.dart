@@ -751,7 +751,7 @@ class _CloudFilesAppState extends ConsumerState<CloudFilesApp>
     final dark =
         mode == ThemeMode.dark || (mode == ThemeMode.system && platformDark);
     final dynamicEnabled =
-        ref.watch(dynamicColorEnabledProvider).valueOrNull ?? true;
+        ref.watch(dynamicColorEnabledProvider).valueOrNull ?? false;
     final seed = ref.watch(platformDynamicSeedProvider).valueOrNull;
     final dynamicSeed = dynamicEnabled ? seed : null;
     final theme = cloudfilesTheme(dark: dark, dynamicSeed: dynamicSeed);

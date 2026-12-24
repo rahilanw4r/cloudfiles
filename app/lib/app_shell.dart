@@ -228,30 +228,16 @@ class _AppShellState extends ConsumerState<AppShell> {
         label: l10n.tabSettings,
       ),
     ];
-    final rimOpacity = CloudFilesColors.isDark ? 0.65 : 0.75;
-    final railGlass = Container(
+    final railFlat = Container(
       decoration: BoxDecoration(
-        color: CloudFilesColors.surfaceRaised,
-        borderRadius: const BorderRadius.all(Radius.circular(CloudFilesRadii.nav)),
-        border: Border.all(
-          color: CloudFilesColors.hairline.withOpacity(rimOpacity),
+        color: CloudFilesColors.surface,
+        border: Border(
+          right: BorderSide(color: CloudFilesColors.hairline),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(CloudFilesColors.isDark ? 0.28 : 0.07),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
       ),
-      clipBehavior: Clip.antiAlias,
       child: NavigationRail(
         selectedIndex: index,
         onDestinationSelected: _select,
-        leading: const Padding(
-          padding: EdgeInsets.fromLTRB(0, 14, 0, 8),
-          child: _CloudFilesMark(),
-        ),
         destinations: [
           NavigationRailDestination(
             icon: const CloudFilesIcon(
@@ -298,13 +284,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     final body = wide
         ? Row(
             children: [
-              SafeArea(
-                right: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
-                  child: railGlass,
-                ),
-              ),
+              SafeArea(right: false, child: railFlat),
               Expanded(
                 child: Center(
                   child: ConstrainedBox(
@@ -316,90 +296,55 @@ class _AppShellState extends ConsumerState<AppShell> {
             ],
           )
         : _TabTransition(index: index, child: screen);
-    final navRadius = BorderRadius.circular(CloudFilesRadii.nav);
-    final navGlass = Container(
+    final bottomBar = Container(
       decoration: BoxDecoration(
-        color: CloudFilesColors.surfaceRaised,
-        borderRadius: navRadius,
-        border: Border.all(
-          color: CloudFilesColors.hairline.withOpacity(rimOpacity),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(CloudFilesColors.isDark ? 0.30 : 0.08),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        color: CloudFilesColors.surface,
+        border: Border(top: BorderSide(color: CloudFilesColors.hairline)),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: SizedBox(
-        height: 62,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 60,
           child: Row(
             children: [
               for (var i = 0; i < navSegments.length; i++)
-                Flexible(
-                  flex: i == index ? 3 : 2,
+                Expanded(
                   child: Semantics(
                     button: true,
                     selected: i == index,
                     label: navSegments[i].label,
                     child: InkWell(
                       key: ValueKey('tab-${navSegments[i].key}'),
-                      customBorder: const StadiumBorder(),
                       onTap: () => _select(i),
-                      child: Center(
-                        child: AnimatedContainer(
-                          duration: CloudFilesMotion.duration(
-                            context,
-                            CloudFilesMotion.medium,
-                          ),
-                          curve: CloudFilesMotion.emphasizedDecelerate,
-                          height: 46,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                          ),
-                          decoration: BoxDecoration(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          CloudFilesIcon(
+                            navSegments[i].glyph,
+                            size: 22,
+                            filled: i == index,
                             color: i == index
-                                ? CloudFilesColors.accentSoft
-                                : Colors.transparent,
-                            borderRadius:
-                                BorderRadius.circular(CloudFilesRadii.full),
+                                ? CloudFilesColors.accent
+                                : CloudFilesColors.textSecondary,
                           ),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                CloudFilesIcon(
-                                  navSegments[i].glyph,
-                                  size: 23,
-                                  filled: i == index,
-                                  color: i == index
-                                      ? CloudFilesColors.accent
-                                      : CloudFilesColors.textSecondary,
-                                ),
-                                if (i == index) ...[
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    navSegments[i].label,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelLarge
-                                        ?.copyWith(
-                                          color: CloudFilesColors.accent,
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600,
-                                          letterSpacing: 0.1,
-                                        ),
-                                  ),
-                                ],
-                              ],
-                            ),
+                          const SizedBox(height: 3),
+                          Text(
+                            navSegments[i].label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style:
+                                Theme.of(context).textTheme.labelSmall?.copyWith(
+                                      fontSize: 12,
+                                      letterSpacing: 0,
+                                      fontWeight: i == index
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: i == index
+                                          ? CloudFilesColors.accent
+                                          : CloudFilesColors.textSecondary,
+                                    ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ),
@@ -444,55 +389,15 @@ class _AppShellState extends ConsumerState<AppShell> {
     final scaffold = CloudFilesBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: wide
-            ? scaffoldBody
-            : Stack(
-                children: [
-                  Positioned.fill(child: scaffoldBody),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    height: 22,
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              CloudFilesColors.background.withOpacity(0.0),
-                              CloudFilesColors.background,
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+        body: scaffoldBody,
         bottomNavigationBar: wide
             ? null
-            : Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                child: SafeArea(
-                  top: false,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (!transfersOpen) const _TransferPill(),
-                      if (!transfersOpen)
-                        const SizedBox(height: CloudFilesSpacing.one),
-                      Row(
-                        children: [
-                          Expanded(child: navGlass),
-                          const SizedBox(width: 12),
-                          const _NavSearchButton(),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (!transfersOpen) const _TransferPill(),
+                  bottomBar,
+                ],
               ),
       ),
     );

@@ -125,9 +125,7 @@ class _TransfersScreenState extends ConsumerState<TransfersScreen> {
                 child: CloudFilesEmptyState(
                   glyph: CloudFilesGlyph.upload,
                   title: l10n.transfersEmptyTitle,
-                  body: l10n.transfersEmptyBody,
-                  primaryLabel: l10n.transfersBrowseLibrary,
-                  onPrimary: _browseLibrary,
+                  body: '',
                 ),
               )
             else ...[

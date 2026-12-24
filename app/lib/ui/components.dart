@@ -36,31 +36,23 @@ class IconBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Theme.of(context);
-    final radius = BorderRadius.circular(size * 0.34);
-    final background = filled
-        ? CloudFilesColors.accent
-        : color.withOpacity(CloudFilesColors.isDark ? 0.20 : 0.10);
-    final foreground = filled ? CloudFilesColors.onAccent : color;
+    final foreground = filled ? CloudFilesColors.accent : color;
     final glyph = this.glyph;
     return ExcludeSemantics(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: radius,
-        ),
+      child: SizedBox(
+        width: size * 0.7,
+        height: size * 0.7,
         child: glyph != null
             ? Center(
                 child: CloudFilesIcon(
                   glyph,
-                  size: iconSize ?? size * 0.5,
+                  size: iconSize ?? size * 0.52,
                   color: foreground,
                 ),
               )
             : Icon(
                 icon,
-                size: iconSize ?? size * 0.5,
+                size: iconSize ?? size * 0.52,
                 color: foreground,
               ),
       ),
@@ -68,7 +60,7 @@ class IconBadge extends StatelessWidget {
   }
 }
 
-/// Compact file/folder tile used before names when no raster thumbnail exists.
+/// Compact file/folder icon used before names when no raster thumbnail exists.
 class TypeTile extends StatelessWidget {
   const TypeTile({
     super.key,
@@ -85,23 +77,19 @@ class TypeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     Theme.of(context);
     final visual = fileVisual(name, folder: folder);
-    final radius = BorderRadius.circular(CloudFilesRadii.tile);
-    final tint = folder ? CloudFilesColors.accent : visual.tint;
-    final background = folder
-        ? CloudFilesColors.accentSoft
-        : tint.withOpacity(CloudFilesColors.isDark ? 0.18 : 0.10);
+    final tint = folder
+        ? CloudFilesColors.textPrimary
+        : CloudFilesColors.textSecondary;
     return ExcludeSemantics(
-      child: Container(
+      child: SizedBox(
         width: size,
         height: size,
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: radius,
-        ),
-        child: CloudFilesIcon(
-          visual.glyph,
-          size: size * 0.48,
-          color: tint,
+        child: Center(
+          child: CloudFilesIcon(
+            visual.glyph,
+            size: size * 0.5,
+            color: tint,
+          ),
         ),
       ),
     );
@@ -342,26 +330,19 @@ class CloudFilesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Theme.of(context);
-    final radius = BorderRadius.circular(CloudFilesRadii.large);
-    final rimOpacity = CloudFilesColors.isDark ? 0.55 : 0.65;
     final content =
         padding == null ? child : Padding(padding: padding!, child: child);
     return Material(
-      color: color ?? CloudFilesColors.surfaceRaised,
+      color: color ?? Colors.transparent,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: BorderSide(color: CloudFilesColors.hairline.withOpacity(rimOpacity)),
-      ),
       child: content,
     );
   }
 }
 
-/// Hairline divider for grouped rows, inset to line up with row text after a
-/// leading tile.
+/// Hairline divider for grouped rows.
 class CloudFilesRowDivider extends StatelessWidget {
-  const CloudFilesRowDivider({super.key, this.indent = 72});
+  const CloudFilesRowDivider({super.key, this.indent = 16});
 
   final double indent;
 
@@ -384,15 +365,15 @@ class SectionHeading extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         CloudFilesSpacing.four,
-        CloudFilesSpacing.section,
+        CloudFilesSpacing.five,
         CloudFilesSpacing.four,
         CloudFilesSpacing.two,
       ),
       child: Text(
         label.toUpperCase(),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              fontSize: 12,
-              letterSpacing: 0.8,
+              fontSize: 11.5,
+              letterSpacing: 0.7,
               fontWeight: FontWeight.w700,
               color: CloudFilesColors.textSecondary,
             ),
@@ -401,7 +382,7 @@ class SectionHeading extends StatelessWidget {
   }
 }
 
-/// Large screen title with an optional trailing action and back affordance.
+/// Uniform top screen title with plain back arrow and optional trailing action.
 class PageTitle extends StatelessWidget {
   const PageTitle(
     this.title, {
@@ -423,7 +404,7 @@ class PageTitle extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         CloudFilesSpacing.page,
-        CloudFilesSpacing.four,
+        CloudFilesSpacing.three,
         CloudFilesSpacing.page,
         CloudFilesSpacing.two,
       ),
@@ -431,22 +412,15 @@ class PageTitle extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           if (onBack != null) ...[
-            Material(
-              color: CloudFilesColors.surfaceRaised,
-              shape: CircleBorder(
-                side: BorderSide(color: CloudFilesColors.hairline),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: IconButton(
-                tooltip: context.l10n.actionBack,
-                onPressed: () {
-                  HapticFeedback.selectionClick();
-                  onBack!();
-                },
-                icon: const CloudFilesIcon(CloudFilesGlyph.back, size: 21),
-              ),
+            IconButton(
+              tooltip: context.l10n.actionBack,
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                onBack!();
+              },
+              icon: const CloudFilesIcon(CloudFilesGlyph.back, size: 22),
             ),
-            const SizedBox(width: CloudFilesSpacing.three),
+            const SizedBox(width: CloudFilesSpacing.one),
           ],
           Expanded(
             child: Column(
@@ -455,12 +429,14 @@ class PageTitle extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: theme.textTheme.displaySmall,
+                  style: theme.textTheme.headlineMedium,
                 ),
                 if (detail != null) ...[
                   const SizedBox(height: 2),
                   Text(
                     detail,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontSize: 13,
                       color: CloudFilesColors.textSecondary,
@@ -471,7 +447,7 @@ class PageTitle extends StatelessWidget {
             ),
           ),
           if (trailing != null) ...[
-            const SizedBox(width: CloudFilesSpacing.three),
+            const SizedBox(width: CloudFilesSpacing.two),
             trailing!,
           ],
         ],
@@ -480,6 +456,7 @@ class PageTitle extends StatelessWidget {
   }
 }
 
+/// Minimal empty state: one line of text and at most one primary action.
 class CloudFilesEmptyState extends StatelessWidget {
   const CloudFilesEmptyState({
     super.key,
@@ -509,12 +486,9 @@ class CloudFilesEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primary = primaryLabel;
-    final secondary = secondaryLabel;
-    final tint = iconColor ?? CloudFilesColors.accent;
-    final glyph = this.glyph;
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 400),
+        constraints: const BoxConstraints(maxWidth: 360),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: CloudFilesSpacing.six,
@@ -523,55 +497,20 @@ class CloudFilesEmptyState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: tint.withOpacity(CloudFilesColors.isDark ? 0.18 : 0.10),
-                  shape: BoxShape.circle,
-                ),
-                child: glyph != null
-                    ? Center(
-                        child: CloudFilesIcon(glyph, size: 28, color: tint),
-                      )
-                    : Icon(icon, size: 28, color: tint),
-              ),
-              const SizedBox(height: CloudFilesSpacing.four),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.titleLarge,
-              ),
-              const SizedBox(height: CloudFilesSpacing.two),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 320),
-                child: Text(
-                  body,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: CloudFilesColors.textSecondary,
-                    height: 1.45,
-                  ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: CloudFilesColors.textSecondary,
                 ),
               ),
-              if (primary != null || secondary != null) ...[
-                const SizedBox(height: CloudFilesSpacing.five),
-                Wrap(
-                  spacing: CloudFilesSpacing.three,
-                  runSpacing: CloudFilesSpacing.three,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    if (primary != null)
-                      FilledButton(
-                        onPressed: onPrimary,
-                        child: Text(primary),
-                      ),
-                    if (secondary != null)
-                      OutlinedButton(
-                        onPressed: onSecondary,
-                        child: Text(secondary),
-                      ),
-                  ],
+              if (primary != null && onPrimary != null) ...[
+                const SizedBox(height: CloudFilesSpacing.four),
+                FilledButton(
+                  onPressed: onPrimary,
+                  child: Text(primary),
                 ),
               ],
             ],

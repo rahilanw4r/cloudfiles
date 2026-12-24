@@ -155,9 +155,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               key: const ValueKey('settings-health'),
                               glyph: CloudFilesGlyph.shieldCheck,
                               tint: CloudFilesColors.success,
-                              title: 'Vault integrity',
+                              title: 'Vault check',
                               subtitle:
-                                  'Verify encrypted storage parts can be found and decrypted',
+                                  'Scan encrypted storage parts',
                               onTap: () => Navigator.of(context).push(
                                 CloudFilesPageRoute<void>(
                                   builder: (context) => const HealthScreen(),
@@ -1576,9 +1576,6 @@ class _SettingsTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            IconBadge(
-                glyph: glyph, color: tint ?? CloudFilesColors.accent, size: 36),
-            const SizedBox(width: CloudFilesSpacing.three),
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,

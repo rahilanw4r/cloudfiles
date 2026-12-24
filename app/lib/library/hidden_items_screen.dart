@@ -11,6 +11,7 @@ import '../ui/components.dart';
 import '../ui/cloudfiles_feedback.dart';
 import '../ui/cloudfiles_icons.dart';
 import '../ui/tokens.dart';
+import 'add_files_helper.dart';
 import 'favorites_store.dart';
 
 /// Lists nodes hidden from the library with a one-tap Unhide action.
@@ -98,7 +99,14 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
             Navigator.of(context).maybePop();
           },
         ),
-        title: Text(l10n.hiddenItemsTitle),
+        title: const Text('Safe folder'),
+      ),
+      floatingActionButton: CloudFilesAddButton(
+        onPressed: () => pickAndAddFiles(
+          context,
+          ref,
+          safeFolder: true,
+        ),
       ),
       body: SafeArea(
         top: false,
@@ -107,16 +115,19 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
             : items.isEmpty
                 ? CloudFilesEmptyState(
                     glyph: CloudFilesGlyph.visibilityOff,
-                    title: l10n.hiddenEmptyTitle,
-                    body: l10n.hiddenEmptyBody,
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(
-                      CloudFilesSpacing.two,
-                      CloudFilesSpacing.two,
-                      CloudFilesSpacing.two,
-                      CloudFilesSpacing.six,
+                    title: 'Safe folder is empty',
+                    body: '',
+                    primaryLabel: 'Add',
+                    onPrimary: () => pickAndAddFiles(
+                      context,
+                      ref,
+                      safeFolder: true,
                     ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.only(bottom: 88),
+                    separatorBuilder: (_, __) =>
+                        Divider(height: 1, color: CloudFilesColors.hairline),
                     itemCount: items.length,
                     itemBuilder: (context, index) {
                       final row = items[index];

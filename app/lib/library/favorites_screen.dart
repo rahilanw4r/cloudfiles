@@ -14,6 +14,7 @@ import '../ui/cloudfiles_icons.dart';
 import '../ui/theme.dart';
 import '../ui/tokens.dart';
 import '../viewer/viewer_screen.dart';
+import 'add_files_helper.dart';
 import 'favorites_store.dart';
 
 /// Lists live favorites with a one-tap unfavorite action. Folder rows pop

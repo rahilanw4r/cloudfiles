@@ -149,7 +149,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
               padding: EdgeInsets.fromLTRB(inset, 0, inset, CloudFilesSpacing.eight),
               children: [
                 PageTitle(
-                  'Vault integrity',
+                  'Vault check',
                   onBack: () => Navigator.of(context).maybePop(),
                 ),
                 Padding(
@@ -159,119 +159,59 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                     CloudFilesSpacing.page,
                     CloudFilesSpacing.three,
                   ),
-                  child: Text(
-                    'Checks whether encrypted file parts stored in your vault can be found and decrypted. This checks your vault data, not your phone hardware.',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: CloudFilesColors.textSecondary,
-                          height: 1.45,
-                        ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: CloudFilesSpacing.page,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                  child: Row(
                     children: [
-                      CloudFilesCard(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            CloudFilesSpacing.three,
-                            CloudFilesSpacing.four,
-                            CloudFilesSpacing.three,
-                            CloudFilesSpacing.three,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Center(
-                                child: _HealthRing(
-                                  fraction: fraction,
-                                  percent: percent,
-                                ),
+                      Expanded(
+                        child: Text(
+                          _status(report, l10n),
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                color: CloudFilesColors.textSecondary,
                               ),
-                              const SizedBox(height: CloudFilesSpacing.three),
-                              Text(
-                                _status(report, l10n),
-                                textAlign: TextAlign.center,
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                              const SizedBox(height: CloudFilesSpacing.one),
-                              Text(
-                                _lastChecked(report, l10n),
-                                textAlign: TextAlign.center,
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                              if (_scanning) ...[
-                                const SizedBox(height: CloudFilesSpacing.three),
-                                ClipRRect(
-                                  borderRadius:
-                                      BorderRadius.circular(CloudFilesRadii.full),
-                                  child: const LinearProgressIndicator(
-                                    minHeight: 3,
-                                  ),
-                                ),
-                              ],
-                              const SizedBox(height: CloudFilesSpacing.three),
-                              Center(
-                                child: CloudFilesBusyButton(
-                                  key: const ValueKey('health-scan'),
-                                  outlined: true,
-                                  busy: _scanning,
-                                  onPressed: _scanning ? null : _scan,
-                                  child: Text(
-                                    _scanning
-                                        ? l10n.healthScanningButton
-                                        : l10n.healthScanAgain,
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
                         ),
                       ),
-                      const SizedBox(height: CloudFilesSpacing.three),
-                      CloudFilesCard(
-                        child: Column(
-                          children: [
-                            _CountRow(
-                              label: l10n.healthPartsChecked,
-                              value: total,
-                              glyph: CloudFilesGlyph.shieldCheck,
-                              tint: CloudFilesColors.accent,
-                            ),
-                            const CloudFilesRowDivider(indent: 64),
-                            _CountRow(
-                              label: l10n.healthMissing,
-                              value: report?.missing ?? 0,
-                              glyph: CloudFilesGlyph.alert,
-                              tint: (report?.missing ?? 0) > 0
-                                  ? CloudFilesColors.danger
-                                  : CloudFilesColors.textSecondary,
-                              color: (report?.missing ?? 0) > 0
-                                  ? CloudFilesColors.danger
-                                  : null,
-                            ),
-                            const CloudFilesRowDivider(indent: 64),
-                            _CountRow(
-                              label: l10n.healthUnreadable,
-                              value: report?.unreadable ?? 0,
-                              glyph: CloudFilesGlyph.warning,
-                              tint: (report?.unreadable ?? 0) > 0
-                                  ? CloudFilesColors.warning
-                                  : CloudFilesColors.textSecondary,
-                              color: (report?.unreadable ?? 0) > 0
-                                  ? CloudFilesColors.warning
-                                  : null,
-                            ),
-                          ],
-                        ),
+                      const SizedBox(width: CloudFilesSpacing.three),
+                      FilledButton(
+                        key: const ValueKey('health-scan'),
+                        onPressed: _scanning ? null : _scan,
+                        child: Text(_scanning ? 'Scanning...' : 'Scan'),
                       ),
                     ],
                   ),
                 ),
+                if (_scanning)
+                  const LinearProgressIndicator(minHeight: 2),
+                Divider(height: 1, color: CloudFilesColors.hairline),
+                _CountRow(
+                  label: l10n.healthPartsChecked,
+                  value: total,
+                  glyph: CloudFilesGlyph.shieldCheck,
+                  tint: CloudFilesColors.textSecondary,
+                ),
+                Divider(height: 1, color: CloudFilesColors.hairline),
+                _CountRow(
+                  label: l10n.healthMissing,
+                  value: report?.missing ?? 0,
+                  glyph: CloudFilesGlyph.alert,
+                  tint: (report?.missing ?? 0) > 0
+                      ? CloudFilesColors.danger
+                      : CloudFilesColors.textSecondary,
+                  color: (report?.missing ?? 0) > 0
+                      ? CloudFilesColors.danger
+                      : null,
+                ),
+                Divider(height: 1, color: CloudFilesColors.hairline),
+                _CountRow(
+                  label: l10n.healthUnreadable,
+                  value: report?.unreadable ?? 0,
+                  glyph: CloudFilesGlyph.warning,
+                  tint: (report?.unreadable ?? 0) > 0
+                      ? CloudFilesColors.warning
+                      : CloudFilesColors.textSecondary,
+                  color: (report?.unreadable ?? 0) > 0
+                      ? CloudFilesColors.warning
+                      : null,
+                ),
+                Divider(height: 1, color: CloudFilesColors.hairline),
                 if (issues.isNotEmpty) ...[
                   SectionHeading(l10n.healthIssuesSection),
                   Padding(
@@ -511,8 +451,6 @@ class _CountRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            IconBadge(glyph: glyph, color: tint, size: 36),
-            const SizedBox(width: CloudFilesSpacing.three),
             Expanded(
               child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
             ),

@@ -44,7 +44,7 @@ SystemUiOverlayStyle cloudfilesOverlayStyle({required bool dark}) {
   if (dark == CloudFilesColors.isDark) {
     navigation = CloudFilesColors.background;
   } else {
-    navigation = dark ? const Color(0xFF0D0F12) : const Color(0xFFF6F7F8);
+    navigation = dark ? const Color(0xFF121212) : const Color(0xFFF4F4F1);
   }
   return SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
@@ -188,17 +188,17 @@ ThemeData _buildCloudFilesTheme({required bool dark, Color? seed}) {
       color: CloudFilesColors.textPrimary,
     ),
     displaySmall: _type(
-      fontSize: 30,
-      height: 1.12,
+      fontSize: 22,
+      height: 1.2,
       fontWeight: FontWeight.w700,
-      letterSpacing: -0.7,
+      letterSpacing: -0.3,
       color: CloudFilesColors.textPrimary,
     ),
     headlineMedium: _type(
-      fontSize: 24,
-      height: 1.18,
+      fontSize: 22,
+      height: 1.2,
       fontWeight: FontWeight.w700,
-      letterSpacing: -0.4,
+      letterSpacing: -0.3,
       color: CloudFilesColors.textPrimary,
     ),
     headlineSmall: _type(

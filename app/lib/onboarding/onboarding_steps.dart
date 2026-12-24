@@ -31,94 +31,48 @@ class WelcomeStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: CloudFilesSpacing.two),
         const Spacer(flex: 2),
-        const Center(child: _LogoFrame()),
-        const SizedBox(height: CloudFilesSpacing.four),
+        const Center(
+          child: SizedBox(width: 56, height: 56, child: _LogoFrame()),
+        ),
+        const SizedBox(height: CloudFilesSpacing.three),
         Semantics(
           header: true,
           child: Text(
             'CloudFiles',
             key: const ValueKey('welcome-wordmark'),
             textAlign: TextAlign.center,
-            style: textTheme.displaySmall?.copyWith(
-              fontSize: 38,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.9,
-            ),
+            style: textTheme.headlineMedium,
           ),
         ),
         const SizedBox(height: CloudFilesSpacing.two),
         Text(
-          l10n.welcomeTagline,
+          'Encrypted files stored in your own Telegram channel. Not affiliated with Telegram.',
           textAlign: TextAlign.center,
-          style: textTheme.bodyLarge?.copyWith(
+          style: textTheme.bodyMedium?.copyWith(
             color: CloudFilesColors.textSecondary,
-            fontSize: 15,
-          ),
-        ),
-        const SizedBox(height: CloudFilesSpacing.three),
-        Center(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: CloudFilesColors.accentSoft,
-              borderRadius: BorderRadius.circular(CloudFilesRadii.full),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ExcludeSemantics(
-                  child: CloudFilesIcon(
-                    CloudFilesGlyph.lock,
-                    size: 14,
-                    color: CloudFilesColors.accent,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    l10n.welcomeNoAccount,
-                    style: textTheme.labelMedium?.copyWith(
-                      color: CloudFilesColors.accent,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
           ),
         ),
         const Spacer(flex: 3),
-        _PrimaryButton(
+        FilledButton(
           key: const ValueKey('telegram-sign-in'),
-          label: l10n.welcomeTelegramSignIn,
-          busy: saving,
-          glyph: CloudFilesGlyph.send,
           onPressed: saving ? null : onTelegramSignIn,
+          child: Text(l10n.welcomeTelegramSignIn),
         ),
         const SizedBox(height: CloudFilesSpacing.two),
-        SizedBox(
-          width: double.infinity,
-          child: TextButton.icon(
-            key: const ValueKey('restore-instead'),
-            onPressed: saving ? null : onRestore,
-            style: TextButton.styleFrom(
-              minimumSize: const Size(double.infinity, 48),
-            ),
-            icon: const CloudFilesIcon(CloudFilesGlyph.restore, size: 18),
-            label: Text(l10n.welcomeRestoreVault),
-          ),
+        OutlinedButton(
+          key: const ValueKey('restore-instead'),
+          onPressed: saving ? null : onRestore,
+          child: Text(l10n.welcomeRestoreVault),
         ),
         if (onCreateVault != null) ...[
           const SizedBox(height: CloudFilesSpacing.two),
-          _PrimaryButton(
+          OutlinedButton(
             key: const ValueKey('create-vault'),
-            label: l10n.welcomeCreateVault,
-            busyLabel: l10n.welcomeCreatingVault,
-            busy: saving,
-            glyph: CloudFilesGlyph.lock,
             onPressed: saving ? null : onCreateVault,
+            child: Text(
+              saving ? l10n.welcomeCreatingVault : l10n.welcomeCreateVault,
+            ),
           ),
         ],
         if (error != null) ...[
@@ -128,26 +82,7 @@ class WelcomeStep extends StatelessWidget {
             text: error!,
           ),
         ],
-        const SizedBox(height: CloudFilesSpacing.two),
-        Center(
-          child: TextButton(
-            key: const ValueKey('welcome-privacy-policy'),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const PrivacyPolicyScreen(),
-              ),
-            ),
-            child: Text(
-              'Privacy Policy · Encrypted locally',
-              textAlign: TextAlign.center,
-              style: textTheme.bodySmall?.copyWith(
-                color: CloudFilesColors.textSecondary,
-                decoration: TextDecoration.underline,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: CloudFilesSpacing.two),
+        const SizedBox(height: CloudFilesSpacing.three),
       ],
     );
   }

@@ -27,6 +27,7 @@ import '../vault/vault_service.dart';
 import '../viewer/gallery_entry.dart';
 import '../viewer/viewer_screen.dart';
 import 'category_screen.dart';
+import 'add_files_helper.dart';
 import 'favorites_screen.dart';
 import 'hidden_items_screen.dart';
 import 'library_file_actions.dart';
@@ -306,7 +307,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final isRoot = path.isEmpty && !_selecting;
     final slivers = <Widget>[
       _header(context, path),
-      if (isRoot) SliverToBoxAdapter(child: _homeSearchPill(context)),
       if (path.isNotEmpty)
         SliverToBoxAdapter(child: _breadcrumbs(context, path)),
       if (isRoot && ready.hasValue) ..._homeExtras(context, summary: _summary),
@@ -332,8 +332,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         key: _messengerKey,
         child: Scaffold(
           backgroundColor: Colors.transparent,
-          floatingActionButton:
-              _selecting || isRoot ? null : _subfolderFabBar(context),
+          floatingActionButton: _selecting
+              ? null
+              : CloudFilesAddButton(
+                  key: const ValueKey('import-fab'),
+                  busy: _staging,
+                  onPressed: _staging ? null : _importFile,
+                ),
           bottomNavigationBar: AnimatedSwitcher(
             duration: cloudfilesFade(context),
             transitionBuilder: (child, animation) {
@@ -1080,22 +1085,160 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           otherBytes: 0,
           appsBytes: 0,
         );
-    final pulse = SliverToBoxAdapter(
-      child: _vaultPulseCard(context, effective),
-    );
-    final recent = SliverToBoxAdapter(child: _recentSection(context));
-    if (summary == null && !_summaryFailed) {
-      return [
-        pulse,
-        recent,
-        SliverToBoxAdapter(child: _homeSummarySkeleton(context)),
-      ];
+    final totalBytes = effective.imagesBytes +
+        effective.videosBytes +
+        effective.audioBytes +
+        effective.documentsBytes +
+        effective.otherBytes;
+    final nonAppOtherBytes =
+        math.max(0, effective.otherBytes - effective.appsBytes);
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+
+    Widget row({
+      required Key key,
+      required String label,
+      String? trailing,
+      required VoidCallback onTap,
+    }) {
+      return InkWell(
+        key: key,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: CloudFilesSpacing.page,
+            vertical: 14,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: CloudFilesColors.textPrimary,
+                  ),
+                ),
+              ),
+              if (trailing != null) ...[
+                const SizedBox(width: CloudFilesSpacing.two),
+                Text(
+                  trailing,
+                  style: cloudfilesTabularStyle(
+                    theme.textTheme.bodySmall?.copyWith(
+                      color: CloudFilesColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
     }
+
     return [
-      pulse,
-      recent,
-      SliverToBoxAdapter(child: _categoryStrip(context, effective)),
-      SliverToBoxAdapter(child: _collectionsSection(context)),
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            CloudFilesSpacing.page,
+            CloudFilesSpacing.two,
+            CloudFilesSpacing.page,
+            CloudFilesSpacing.three,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                formatBytes(totalBytes),
+                style: cloudfilesTabularStyle(
+                  theme.textTheme.headlineMedium?.copyWith(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                '${effective.files} ${effective.files == 1 ? 'file' : 'files'} stored',
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+      ),
+      SliverToBoxAdapter(
+        child: Divider(height: 1, color: CloudFilesColors.hairline),
+      ),
+      SliverToBoxAdapter(
+        child: Column(
+          children: [
+            row(
+              key: const ValueKey('category-images'),
+              label: localizedFilterLabel(FileFilter.images, l10n),
+              trailing: formatBytes(effective.imagesBytes),
+              onTap: () => _openCategory(FileFilter.images),
+            ),
+            Divider(height: 1, color: CloudFilesColors.hairline),
+            row(
+              key: const ValueKey('category-videos'),
+              label: localizedFilterLabel(FileFilter.videos, l10n),
+              trailing: formatBytes(effective.videosBytes),
+              onTap: () => _openCategory(FileFilter.videos),
+            ),
+            Divider(height: 1, color: CloudFilesColors.hairline),
+            row(
+              key: const ValueKey('category-audio'),
+              label: localizedFilterLabel(FileFilter.audio, l10n),
+              trailing: formatBytes(effective.audioBytes),
+              onTap: () => _openCategory(FileFilter.audio),
+            ),
+            Divider(height: 1, color: CloudFilesColors.hairline),
+            row(
+              key: const ValueKey('category-documents'),
+              label: localizedFilterLabel(FileFilter.documents, l10n),
+              trailing: formatBytes(effective.documentsBytes),
+              onTap: () => _openCategory(FileFilter.documents),
+            ),
+            Divider(height: 1, color: CloudFilesColors.hairline),
+            row(
+              key: const ValueKey('category-apps'),
+              label: l10n.homeCategoryApps,
+              trailing: formatBytes(effective.appsBytes),
+              onTap: () => Navigator.of(context).push(
+                CloudFilesPageRoute<void>(
+                  builder: (_) => const CategoryScreen(
+                    filter: FileFilter.other,
+                    appsOnly: true,
+                  ),
+                ),
+              ),
+            ),
+            Divider(height: 1, color: CloudFilesColors.hairline),
+            row(
+              key: const ValueKey('category-other'),
+              label: localizedFilterLabel(FileFilter.other, l10n),
+              trailing: formatBytes(nonAppOtherBytes),
+              onTap: () => _openCategory(FileFilter.other),
+            ),
+            Divider(height: 1, color: CloudFilesColors.hairline),
+            row(
+              key: const ValueKey('collection-favorites'),
+              label: l10n.favoritesTitle,
+              onTap: _openFavorites,
+            ),
+            Divider(height: 1, color: CloudFilesColors.hairline),
+            row(
+              key: const ValueKey('collection-safe-folder'),
+              label: 'Safe folder',
+              onTap: _openHiddenItems,
+            ),
+            Divider(height: 1, color: CloudFilesColors.hairline),
+          ],
+        ),
+      ),
     ];
   }
 
