@@ -50,8 +50,7 @@ The product should feel calm, small and carefully made. Privacy claims are factu
 6. **Leftover old UI:** unused bento cards with a "coming soon" Safe folder in
    `library_screen.dart`, gradients and `liquid_glass.dart`, per-category colors in
    `ui/format.dart`.
-7. **Dynamic color default disagrees:** the store defaults to off, `settings_screen.dart`
-   falls back to on while loading.
+7. ~~**Dynamic color default disagrees:**~~ **Resolved:** Both `DynamicColorStore` and `settings_screen.dart` now default to `false`.
 8. **Release workflow** signs with a temporary random key if secrets are unset. Such an
    APK cannot update an existing install. It should fail.
 9. **No test CI.** Only `.github/workflows/release.yml` exists.

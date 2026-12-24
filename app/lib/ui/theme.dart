@@ -40,19 +40,16 @@ TextStyle _type({
 /// System bars match the canvas. Reads the active palette when [dark]
 /// matches it, so a wallpaper seed tints the navigation bar too.
 SystemUiOverlayStyle cloudfilesOverlayStyle({required bool dark}) {
-  final Color navigation;
-  if (dark == CloudFilesColors.isDark) {
-    navigation = CloudFilesColors.background;
-  } else {
-    navigation = dark ? const Color(0xFF121212) : const Color(0xFFF4F4F1);
-  }
   return SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
     statusBarBrightness: dark ? Brightness.dark : Brightness.light,
-    systemNavigationBarColor: navigation,
+    systemStatusBarContrastEnforced: false,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarDividerColor: Colors.transparent,
     systemNavigationBarIconBrightness:
         dark ? Brightness.light : Brightness.dark,
+    systemNavigationBarContrastEnforced: false,
   );
 }
 

@@ -482,6 +482,7 @@ Future<Directory> _loadAppSupportDirectory() async {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   runApp(
     CloudFilesRoot(
       secretStore: SecureStorageSecretStore(),
