@@ -74,7 +74,17 @@ jobs:
         working-directory: app
         run: |
           rm -f android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
-          flutter build apk --release --no-pub
+          for attempt in 1 2 3; do
+            echo "Build attempt $attempt..."
+            if flutter build apk --release --no-pub; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            echo "Build attempt $attempt failed, waiting before retry..."
+            sleep 30
+          done
 
       - name: Prepare APK and SHA-256 checksum
         run: |
