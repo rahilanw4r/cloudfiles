@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to attach the APK to (e.g. v0.1.0)"
+        description: "Release tag to attach the APK to (e.g. v0.1.5)"
         required: true
-        default: "v0.1.0"
+        default: "v0.1.5"
   push:
     tags:
       - "v*"
@@ -64,6 +64,29 @@ jobs:
           EOF
           fi
 
+      - name: Prepare optional Telegram API defines
+        env:
+          TELEGRAM_API_ID: ${{ secrets.CLOUDFILES_TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.CLOUDFILES_TELEGRAM_API_HASH }}
+        run: |
+          if [ -n "$TELEGRAM_API_ID" ] && [ -n "$TELEGRAM_API_HASH" ]; then
+            python3 - <<'PY'
+          import json, os
+          path = os.path.join(os.environ["RUNNER_TEMP"], "telegram_api.json")
+          with open(path, "w") as f:
+              json.dump({
+                  "CLOUDFILES_TELEGRAM_API_ID": os.environ["TELEGRAM_API_ID"],
+                  "CLOUDFILES_TELEGRAM_API_HASH": os.environ["TELEGRAM_API_HASH"],
+              }, f)
+          os.chmod(path, 0o600)
+          PY
+            echo "DART_DEFINE_FLAG=--dart-define-from-file=$RUNNER_TEMP/telegram_api.json" >> "$GITHUB_ENV"
+            echo "Bundled Telegram API credentials enabled from repository secrets."
+          else
+            echo "DART_DEFINE_FLAG=" >> "$GITHUB_ENV"
+            echo "No bundled Telegram API secrets set; users will enter their own API ID & hash on sign-in."
+          fi
+
       - name: Install dependencies & regenerate localizations
         working-directory: app
         run: |
@@ -73,10 +96,11 @@ jobs:
       - name: Build release APK
         working-directory: app
         run: |
-          rm -f android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+          # NEVER delete GeneratedPluginRegistrant.java before building with --no-pub!
+          # Running `flutter build apk --release` cleanly regenerates plugin bindings.
           for attempt in 1 2 3; do
             echo "Build attempt $attempt..."
-            if flutter build apk --release --no-pub; then
+            if flutter build apk --release --target-platform android-arm64,android-x64 $DART_DEFINE_FLAG; then
               break
             fi
             if [ "$attempt" -eq 3 ]; then
@@ -85,6 +109,30 @@ jobs:
             echo "Build attempt $attempt failed, waiting before retry..."
             sleep 30
           done
+
+      - name: Verify GeneratedPluginRegistrant and native libs in APK
+        working-directory: app
+        run: |
+          set -euo pipefail
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          TMP="$RUNNER_TEMP/apk_verify"
+          rm -rf "$TMP" && mkdir -p "$TMP"
+          unzip -q "$APK" 'classes*.dex' -d "$TMP"
+          DEXDUMP=$(find "${ANDROID_HOME}/build-tools" -name dexdump | sort | tail -n 1)
+          echo "Using dexdump: $DEXDUMP"
+          "$DEXDUMP" "$TMP"/classes*.dex | grep -q "Class descriptor  : 'Lio/flutter/plugins/GeneratedPluginRegistrant;'" \
+            || { echo "::error::GeneratedPluginRegistrant is missing from APK DEX!"; exit 1; }
+          "$DEXDUMP" "$TMP"/classes*.dex | grep -A 5 "name          : 'registerWith'" | grep -q "(Lio/flutter/embedding/engine/FlutterEngine;)V" \
+            || { echo "::error::registerWith(FlutterEngine) signature broken or obfuscated!"; exit 1; }
+          unzip -l "$APK" | grep -q "lib/arm64-v8a/libtdjson.so" \
+            || { echo "::error::arm64 libtdjson.so missing from APK!"; exit 1; }
+          unzip -l "$APK" | grep -q "lib/arm64-v8a/libsodium.so" \
+            || { echo "::error::arm64 libsodium.so missing from APK!"; exit 1; }
+          echo "APK verification PASSED: GeneratedPluginRegistrant + registerWith(FlutterEngine) + libtdjson.so + libsodium.so present."
+
+      - name: Clean up temporary secrets
+        if: always()
+        run: rm -f "$RUNNER_TEMP/telegram_api.json" app/android/release.jks app/android/key.properties
 
       - name: Prepare APK and SHA-256 checksum
         run: |
