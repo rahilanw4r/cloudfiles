@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
+import '../settings/privacy_policy_screen.dart';
 import '../ui/components.dart';
 import '../ui/cloudfiles_icons.dart';
 import 'onboarding_theme.dart';
@@ -127,7 +128,26 @@ class WelcomeStep extends StatelessWidget {
             text: error!,
           ),
         ],
-        const SizedBox(height: CloudFilesSpacing.four),
+        const SizedBox(height: CloudFilesSpacing.two),
+        Center(
+          child: TextButton(
+            key: const ValueKey('welcome-privacy-policy'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const PrivacyPolicyScreen(),
+              ),
+            ),
+            child: Text(
+              'Privacy Policy · Encrypted locally',
+              textAlign: TextAlign.center,
+              style: textTheme.bodySmall?.copyWith(
+                color: CloudFilesColors.textSecondary,
+                decoration: TextDecoration.underline,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: CloudFilesSpacing.two),
       ],
     );
   }

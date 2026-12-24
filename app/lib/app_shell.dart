@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +11,8 @@ import 'library/recent_screen.dart';
 import 'library/search_screen.dart';
 import 'library/transfers_screen.dart';
 import 'main.dart';
+import 'security/storage_permissions.dart';
+import 'settings/privacy_policy_screen.dart';
 import 'settings/settings_screen.dart';
 import 'transfers/transfer_ui.dart';
 import 'ui/components.dart';
@@ -34,6 +38,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   // Recent then add zero startup queries, while returning to a tab stays
   // instant with its scroll position and loaded pages intact.
   final Set<int> _visitedTabs = {0};
+  static bool _checkedPermissionThisSession = false;
 
   @override
   void initState() {
@@ -43,6 +48,120 @@ class _AppShellState extends ConsumerState<AppShell> {
     ref.listenManual<int>(selectedTabProvider, (_, next) {
       if (_visitedTabs.add(next)) setState(() {});
     });
+    if (Platform.isAndroid && !_checkedPermissionThisSession) {
+      _checkedPermissionThisSession = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _maybePromptStoragePermission();
+      });
+    }
+  }
+
+  Future<void> _maybePromptStoragePermission() async {
+    final granted = await StoragePermissions.isGranted();
+    if (granted || !mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: CloudFilesColors.surfaceRaised,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: CloudFilesColors.hairline,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: CloudFilesColors.accentSoft,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Icon(
+                    Icons.folder_open_rounded,
+                    size: 28,
+                    color: CloudFilesColors.accent,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Allow access to files & media',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'CloudFiles needs permission to find and back up your photos, videos, audio, and files. Everything is encrypted on your phone before upload.',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: CloudFilesColors.textSecondary,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    key: const ValueKey('permission-allow'),
+                    onPressed: () async {
+                      Navigator.of(sheetContext).pop();
+                      await StoragePermissions.request();
+                    },
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 50),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    child: const Text('Allow access'),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        Navigator.of(context).push(
+                          CloudFilesPageRoute<void>(
+                            builder: (_) => const PrivacyPolicyScreen(),
+                          ),
+                        );
+                      },
+                      child: const Text('Privacy Policy'),
+                    ),
+                    const SizedBox(width: 12),
+                    TextButton(
+                      onPressed: () => Navigator.of(sheetContext).pop(),
+                      child: Text(
+                        'Not now',
+                        style: TextStyle(color: CloudFilesColors.textSecondary),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   void _select(int index) {

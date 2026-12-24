@@ -1218,8 +1218,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                               Expanded(
                                 child: dotSummary.isEmpty
                                     ? Text(
-                                        l10n.libraryEncryptedOnPhone,
-                                        maxLines: 1,
+                                        'Encrypted locally',
+                                        maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style:
                                             theme.textTheme.bodySmall?.copyWith(
@@ -1851,9 +1851,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyLarge?.copyWith(
-                          fontSize: 15,
+                          fontSize: 13.5,
                           height: 1.2,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: CloudFilesColors.textPrimary,
                         ),
                       ),
@@ -1951,27 +1951,27 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             child: Row(
               children: [
                 Container(
-                  width: 38,
-                  height: 38,
+                  width: 34,
+                  height: 34,
                   decoration: BoxDecoration(
                     color: iconColor.withOpacity(
                       CloudFilesColors.isDark ? 0.20 : 0.12,
                     ),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   alignment: Alignment.center,
-                  child: CloudFilesIcon(glyph, size: 20, color: iconColor),
+                  child: CloudFilesIcon(glyph, size: 18, color: iconColor),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 9),
                 Expanded(
                   child: Text(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyLarge?.copyWith(
-                      fontSize: 15,
+                      fontSize: 13.5,
                       height: 1.2,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: CloudFilesColors.textPrimary,
                     ),
                   ),

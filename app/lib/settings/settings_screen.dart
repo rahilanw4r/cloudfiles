@@ -13,8 +13,8 @@ import '../library/trash_screen.dart';
 import '../main.dart';
 import '../onboarding/telegram_signin_screen.dart';
 import '../security/app_lock_store.dart';
+import '../security/storage_permissions.dart';
 import '../ui/components.dart';
-import '../ui/gallery.dart';
 import '../ui/locale_store.dart';
 import '../ui/motion.dart';
 import '../ui/cloudfiles_feedback.dart';
@@ -27,6 +27,7 @@ import '../vault/secret_store.dart';
 import '../vault/telegram_migration.dart';
 import '../vault/vault_service.dart';
 import 'backup_rules.dart';
+import 'privacy_policy_screen.dart';
 import 'recovery_phrase_screen.dart';
 
 const String cloudfilesSourceUrl = 'https://github.com/rahilanw4r/cloudfiles';
@@ -193,17 +194,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               subtitle: l10n.settingsWhereFilesSubtitle,
                             ),
                             _SettingsTile(
-                              key: const ValueKey('settings-design-gallery'),
-                              glyph: CloudFilesGlyph.palette,
-                              tint: CloudFilesColors.accent,
-                              title: l10n.settingsDesignGalleryTitle,
-                              subtitle: l10n.settingsDesignGallerySubtitle,
+                              key: const ValueKey('settings-privacy-policy'),
+                              glyph: CloudFilesGlyph.shieldCheck,
+                              tint: CloudFilesColors.success,
+                              title: 'Privacy Policy',
+                              subtitle:
+                                  'Zero tracking, device-side encryption & data rights',
+                              trailingIcon: CloudFilesGlyph.chevronRight,
                               onTap: () => Navigator.of(context).push(
                                 CloudFilesPageRoute<void>(
                                   builder: (context) =>
-                                      const DesignGalleryScreen(),
+                                      const PrivacyPolicyScreen(),
                                 ),
                               ),
+                            ),
+                            _SettingsTile(
+                              key: const ValueKey('settings-files-permission'),
+                              glyph: CloudFilesGlyph.folder,
+                              tint: CloudFilesColors.accent,
+                              title: 'Files & media access',
+                              subtitle:
+                                  'Allow browsing & backing up device photos and files',
+                              trailingIcon: CloudFilesGlyph.chevronRight,
+                              onTap: () async {
+                                final granted =
+                                    await StoragePermissions.isGranted();
+                                if (!granted) {
+                                  final requested =
+                                      await StoragePermissions.request();
+                                  if (!requested && context.mounted) {
+                                    await StoragePermissions.openSettings();
+                                  }
+                                } else if (context.mounted) {
+                                  CloudFilesToast.show(
+                                    context,
+                                    'Files & media access is allowed',
+                                  );
+                                }
+                              },
                             ),
                             _SettingsTile(
                               glyph: CloudFilesGlyph.code,

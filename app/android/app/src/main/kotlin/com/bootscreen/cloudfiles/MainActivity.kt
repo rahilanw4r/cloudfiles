@@ -40,6 +40,8 @@ class MainActivity : FlutterActivity() {
     private var media3Bridge: CloudFilesMedia3Bridge? = null
     private var outboundChannel: MethodChannel? = null
     private var dynamicColorChannel: MethodChannel? = null
+    private var permissionsChannel: MethodChannel? = null
+    private var pendingPermissionResult: MethodChannel.Result? = null
     private var shareChannelReady = false
     private val pendingShares = mutableListOf<Map<String, String>>()
     private val handledIntents: MutableSet<Intent> =
@@ -117,6 +119,9 @@ class MainActivity : FlutterActivity() {
         outboundChannel = null
         dynamicColorChannel?.setMethodCallHandler(null)
         dynamicColorChannel = null
+        permissionsChannel?.setMethodCallHandler(null)
+        permissionsChannel = null
+        pendingPermissionResult = null
         shareExecutor.shutdownNow()
         super.onDestroy()
     }
@@ -226,6 +231,89 @@ class MainActivity : FlutterActivity() {
             } else {
                 result.notImplemented()
             }
+        }
+        permissionsChannel?.setMethodCallHandler(null)
+        val permissions = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            PERMISSIONS_CHANNEL_NAME,
+        )
+        permissionsChannel = permissions
+        permissions.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "checkStoragePermission" -> result.success(hasStoragePermissions())
+                "requestStoragePermission" -> requestStoragePermissions(result)
+                "openAppSettings" -> {
+                    openAppDetailsSettings()
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun requiredStoragePermissions(): Array<String> {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            arrayOf(
+                android.Manifest.permission.READ_MEDIA_IMAGES,
+                android.Manifest.permission.READ_MEDIA_VIDEO,
+                android.Manifest.permission.READ_MEDIA_AUDIO,
+            )
+        } else {
+            arrayOf(android.Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
+    }
+
+    private fun hasStoragePermissions(): Boolean {
+        val perms = requiredStoragePermissions()
+        return perms.all {
+            androidx.core.content.ContextCompat.checkSelfPermission(
+                this,
+                it,
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        }
+    }
+
+    private fun requestStoragePermissions(result: MethodChannel.Result) {
+        if (hasStoragePermissions()) {
+            result.success(true)
+            return
+        }
+        if (pendingPermissionResult != null) {
+            result.success(false)
+            return
+        }
+        pendingPermissionResult = result
+        androidx.core.app.ActivityCompat.requestPermissions(
+            this,
+            requiredStoragePermissions(),
+            REQUEST_STORAGE_PERMISSIONS,
+        )
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (requestCode == REQUEST_STORAGE_PERMISSIONS) {
+            val pending = pendingPermissionResult
+            pendingPermissionResult = null
+            pending?.success(hasStoragePermissions())
+            return
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
+    private fun openAppDetailsSettings() {
+        try {
+            val intent = Intent(
+                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", packageName, null),
+            )
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(intent)
+        } catch (_: Exception) {
+            // Best-effort settings launch.
         }
     }
 
@@ -697,6 +785,8 @@ class MainActivity : FlutterActivity() {
         private const val CHANNEL_NAME = "cloudfiles/share_inbox"
         private const val OUTBOUND_CHANNEL_NAME = "cloudfiles/share_out"
         private const val DYNAMIC_COLOR_CHANNEL_NAME = "cloudfiles/dynamic_color"
+        private const val PERMISSIONS_CHANNEL_NAME = "cloudfiles/permissions"
+        private const val REQUEST_STORAGE_PERMISSIONS = 4102
         private const val ENGINE_ID = "cloudfiles-main-engine"
         private const val CLOUDFILES_TMP_DIR = "cloudfiles-tmp"
         private const val MAX_SHARE_FILES = 50

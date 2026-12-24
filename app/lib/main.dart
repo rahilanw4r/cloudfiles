@@ -1427,81 +1427,92 @@ class _BootstrapLoadingScreen extends StatelessWidget {
           ),
         ),
         child: SafeArea(
-          child: Semantics(
-            label: l10n.bootstrapOpeningSemantics,
-            child: Column(
-              children: [
-                const Spacer(),
-                Container(
-                  width: 112,
-                  height: 112,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(28),
-                    boxShadow: [
-                      BoxShadow(
-                        color: CloudFilesColors.accent
-                            .withOpacity(dark ? 0.28 : 0.22),
-                        blurRadius: 32,
-                        offset: const Offset(0, 12),
+          child: SizedBox.expand(
+            child: Semantics(
+              label: l10n.bootstrapOpeningSemantics,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    const Spacer(),
+                    Container(
+                      width: 104,
+                      height: 104,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(26),
+                        boxShadow: [
+                          BoxShadow(
+                            color: CloudFilesColors.accent
+                                .withOpacity(dark ? 0.24 : 0.18),
+                            blurRadius: 28,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(28),
-                    child: Image.asset(
-                      'assets/img/logo.png',
-                      width: 112,
-                      height: 112,
-                      fit: BoxFit.cover,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(26),
+                        child: Image.asset(
+                          'assets/img/logo.png',
+                          width: 104,
+                          height: 104,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: CloudFilesSpacing.six),
-                Text(
-                  'CloudFiles',
-                  style: theme.textTheme.displaySmall?.copyWith(
-                    fontSize: 34,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -1.1,
-                  ),
-                ),
-                const SizedBox(height: CloudFilesSpacing.two),
-                Text(
-                  'Encrypted personal cloud',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: CloudFilesColors.textSecondary,
-                    letterSpacing: 0.1,
-                  ),
-                ),
-                const SizedBox(height: CloudFilesSpacing.six),
-                SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    color: CloudFilesColors.accent,
-                  ),
-                ),
-                const SizedBox(height: CloudFilesSpacing.three),
-                Text(
-                  l10n.bootstrapUnlocking,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: CloudFilesColors.textSecondary,
-                  ),
-                ),
-                const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: CloudFilesSpacing.six),
-                  child: Text(
-                    'by bootscreen',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: CloudFilesColors.textSecondary.withOpacity(0.75),
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w600,
+                    const SizedBox(height: 24),
+                    Text(
+                      'CloudFiles',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.displaySmall?.copyWith(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.9,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Simple, encrypted personal cloud',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: CloudFilesColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        color: CloudFilesColors.accent,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      l10n.bootstrapUnlocking,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: CloudFilesColors.textSecondary,
+                      ),
+                    ),
+                    const Spacer(),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 24),
+                      child: Text(
+                        'by bootscreen',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: CloudFilesColors.textSecondary
+                              .withOpacity(0.65),
+                          letterSpacing: 1.4,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
