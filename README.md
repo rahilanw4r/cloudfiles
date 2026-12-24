@@ -15,7 +15,7 @@ CloudFiles combines the simplicity and familiarity of a modern Android file mana
   - Continuous PDF reader (`pdfrx`/PDFium) with search, outline, text selection, and night mode.
   - Previews for Office/OpenDocument/text/code files and ZIP archive browsing, extraction, and creation.
   - Optional on-device OCR (ML Kit) with encrypted tags.
-- **Familiar file manager experience**: Categories, recent files, folders, FTS5 search, favorites, hidden items, sorting, filtering, selection batch actions, sharing, Trash with Undo, storage dashboard, and folder rewind.
+- **Familiar file manager experience**: Categories, recent files, folders, FTS5 search, favorites, hidden items ("Safe folder" hides files but does not add a lock), sorting, filtering, selection batch actions, sharing, Trash with Undo, storage dashboard, and folder rewind.
 - **Privacy by default**:
   - Zero analytics, telemetry, or crash-reporting SDKs.
   - Zero silent startup update checks (manual-only in Settings).
@@ -29,7 +29,7 @@ CloudFiles does **not** advertise "unlimited storage." Because storage uses your
 - **File-size & part limits**: Telegram enforces per-file limits (approximately 2 GB for standard accounts, ~4 GB for Premium accounts). Large files are split into encrypted parts below those limits.
 - **Rate limits**: Telegram enforces `FLOOD_WAIT` throttling on heavy upload/download activity.
 - **Account & Terms**: CloudFiles is not affiliated with or endorsed by Telegram. See `docs/TELEGRAM_CONSTRAINTS.md`.
-- **Backup your recovery phrase**: Nobody can reset a lost 24-word phrase. Keep extra copies of irreplaceable files.
+- **Backup your recovery phrase** (Settings > Recovery phrase; it is not shown during setup): Nobody can reset a lost 24-word phrase. Keep extra copies of irreplaceable files.
 
 ## Architecture
 
@@ -51,6 +51,16 @@ flowchart LR
 - **Build-time Telegram credentials** (never commit real secrets):
   - `--dart-define=CLOUDFILES_TELEGRAM_API_ID=<id>`
   - `--dart-define=CLOUDFILES_TELEGRAM_API_HASH=<hash>`
+
+## Project documentation
+
+| File | Contents |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Rules and commands for AI coding agents (start here) |
+| [docs/PROJECT.md](docs/PROJECT.md) | Vision, features, known gaps, architecture, stack |
+| [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | UI rules |
+| [docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md) | Code map and debugging |
+| [docs/DATA_FORMAT.md](docs/DATA_FORMAT.md) | Keys, blocks, schema |
 
 ## Development
 
