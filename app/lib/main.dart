@@ -1395,7 +1395,7 @@ String _failureMessage(Object error) => switch (error) {
         'No backup was found in Telegram channels.',
       VaultNotFoundException(backend: vaultBackendLocal) =>
         'No vault data was found on this device.',
-      _ => 'Something went wrong while opening the vault.',
+      _ => 'Something went wrong while opening the vault.\n\n${error.runtimeType}: $error',
     };
 
 class _BootstrapLoadingScreen extends StatelessWidget {
