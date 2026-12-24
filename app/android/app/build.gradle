@@ -92,6 +92,12 @@ android {
             if (keystorePropertiesFile.exists()) {
                 signingConfig = signingConfigs.release
             }
+            // Keep Java/Kotlin plugin classes un-obfuscated so all Flutter
+            // MethodChannels (path_provider, flutter_secure_storage, etc.)
+            // register and respond reliably under AGP 9 / Flutter 3.50.
+            // Dart code still compiles to full AOT release machine code.
+            minifyEnabled = false
+            shrinkResources = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
