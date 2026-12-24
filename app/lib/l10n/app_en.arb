@@ -1479,5 +1479,22 @@
         "type": "String"
       }
     }
-  }
+  },
+  "phraseSaveTitle": "Save your recovery phrase",
+  "phraseSavedContinue": "I saved it",
+  "phraseCopyWarnTitle": "Copy recovery phrase?",
+  "phraseCopyWarnBody": "Other apps on this device may read the clipboard. Keep your phrase somewhere private.",
+  "phraseCopyConfirm": "Copy",
+  "phraseConfirmTitle": "Confirm your phrase",
+  "phraseConfirmSubtitle": "Enter these 3 words to finish creating your vault.",
+  "phraseConfirmWordLabel": "Word {number}",
+  "@phraseConfirmWordLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "phraseConfirmMismatch": "One or more words do not match. Check your phrase and try again.",
+  "phraseConfirmSubmit": "Create vault"
 }

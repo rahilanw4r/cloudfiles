@@ -26,7 +26,7 @@ The product should feel calm, small and carefully made. Privacy claims are factu
 ## 3. Features (present in code)
 | Area | What exists |
 | --- | --- |
-| Onboarding | Create vault, restore from phrase, Telegram sign-in and discovery |
+| Onboarding | Create vault with 24-word recovery phrase backup & 3-word confirmation, restore from phrase, Telegram sign-in and discovery |
 | Library | Category rows, Favorites, Safe folder, folders and files, sort, filter, list/grid |
 | Add | Multi-select picker from Library, folders, Recent, categories, Safe folder; camera folder import; Android share-in |
 | Organize | New folder, rename, batch rename, move, copy, tags, favorite, hide |
@@ -38,11 +38,7 @@ The product should feel calm, small and carefully made. Privacy claims are factu
 | Other | Storage screen, export decrypted, manual GitHub update check, recovery CLI |
 
 ## 4. Known gaps (fix in this order)
-1. **Recovery phrase is never shown when a vault is created.** It is only in Settings.
-   `onboarding/onboarding_screen.dart` `_createVault` goes straight into the app, and
-   `test/onboarding_test.dart` expects no phrase screen. A user who loses the phone
-   without opening Settings loses the vault. Helpers `pickConfirmationWords` and
-   `confirmWords` exist but are unused.
+1. ~~**Recovery phrase is never shown when a vault is created.**~~ **Resolved:** Both local and Telegram vault creation keep the generated key in memory only, show the 24-word phrase with `FLAG_SECURE` and a clipboard warning dialog, and only write the master key and backend settings after 3 words are confirmed via `pickConfirmationWords` / `confirmWords`. Back discards and zeroes the key.
 2. **Safe folder is only a hidden flag.** `HiddenItemsScreen` uses `HiddenStore`: no unlock,
    no separate key. Favorites does not filter hidden items. Either add real protection
    or rename it "Hidden".

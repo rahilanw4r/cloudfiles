@@ -5,10 +5,14 @@ import 'dart:ui' show SemanticsFlag;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:cloudfiles/l10n/l10n.dart';
+import 'package:cloudfiles/onboarding/onboarding_screen.dart';
+import 'package:cloudfiles/security/app_lock_service.dart';
 import 'package:cloudfiles/vault/recovery_phrase.dart';
 import 'package:cloudfiles/vault/secret_store.dart';
 
 import 'bootstrap_harness.dart';
+import 'onboarding_helpers.dart';
 import 'telegram_signin_harness.dart';
 import 'ui_harness.dart';
 
@@ -120,16 +124,47 @@ void main() {
     expect(find.byKey(const ValueKey('category-images')), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('telegram-create-vault')));
+    await tester.pumpAndSettle();
+
+    // Key and backend must not be saved until all 3 words are confirmed.
+    expect(find.byKey(const ValueKey('phrase-title')), findsOneWidget);
+    expect(find.byKey(const ValueKey('saved-phrase')), findsOneWidget);
+    expect(find.text('Save your recovery phrase'), findsOneWidget);
+    expect(await store.exists(), isFalse);
+    expect(await harness.credentials.readBackend(), isNull);
+
+    // Confirming with wrong words keeps the user out and writes nothing.
+    final words = [
+      for (var i = 0; i < 24; i++)
+        tester.widget<Text>(find.byKey(ValueKey('recovery-word-$i'))).data!,
+    ];
+    await tester.tap(find.byKey(const ValueKey('phrase-saved-continue')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('confirm-word-0')), 'wrong');
+    await tester.enterText(find.byKey(const ValueKey('confirm-word-1')), 'wrong');
+    await tester.enterText(find.byKey(const ValueKey('confirm-word-2')), 'wrong');
+    await tester.tap(find.byKey(const ValueKey('confirm-phrase-submit')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+          'One or more words do not match. Check your phrase and try again.'),
+      findsOneWidget,
+    );
+    expect(await store.exists(), isFalse);
+
+    // Back from confirm returns to the phrase screen.
+    await tester.tap(find.byKey(const ValueKey('confirm-phrase-back')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('phrase-title')), findsOneWidget);
+
+    await confirmNewVaultPhrase(tester, uppercase: true);
     await settleOpen(tester, opener);
 
     expect(find.byKey(const ValueKey('category-images')), findsOneWidget);
     expect(await store.exists(), isTrue);
     expect(await harness.credentials.readBackend(), vaultBackendTelegram);
     expect(await harness.credentials.readChatId(), isNull);
-    expect(find.byKey(const ValueKey('phrase-title')), findsNothing);
-    expect(find.byKey(const ValueKey('saved-phrase')), findsNothing);
-    expect(find.byKey(const ValueKey('confirm-word-0')), findsNothing);
-    expect(find.text('Save your recovery phrase'), findsNothing);
+    expect(words.length, 24);
 
     await stopApp(tester);
 
@@ -141,7 +176,7 @@ void main() {
     await stopApp(tester);
   });
 
-  testWidgets('a failed key write stays on Telegram confirmation with an error',
+  testWidgets('a failed key write stays on phrase confirm with an error',
       (tester) async {
     final semantics = tester.ensureSemantics();
     final harness = TelegramSignInHarness();
@@ -160,9 +195,10 @@ void main() {
     await driveTelegramSignIn(tester);
     await tester.tap(find.byKey(const ValueKey('telegram-create-vault')));
     await tester.pumpAndSettle();
+    await confirmNewVaultPhrase(tester);
 
     expect(find.text('Could not create the vault. Try again.'), findsOneWidget);
-    expect(find.byKey(const ValueKey('telegram-create-vault')), findsOneWidget);
+    expect(find.byKey(const ValueKey('confirm-phrase-submit')), findsOneWidget);
     final errorNode = tester.getSemantics(
       find.byKey(const ValueKey('create-error')),
     );
@@ -383,6 +419,8 @@ void main() {
     await tester.pumpAndSettle();
     await driveTelegramSignIn(tester);
     await tester.tap(find.byKey(const ValueKey('telegram-create-vault')));
+    await tester.pumpAndSettle();
+    await confirmNewVaultPhrase(tester);
     await settleOpen(tester, opener);
 
     expect(find.byKey(const ValueKey('category-images')), findsOneWidget);
@@ -492,6 +530,125 @@ void main() {
 
     await stopUi(tester);
   });
+
+  testWidgets(
+      'closing the app before phrase confirmation leaves no stored key',
+      (tester) async {
+    final store = InMemorySecretStore();
+    final harness = TelegramSignInHarness();
+    addTearDown(harness.dispose);
+    await pumpBootstrap(
+      tester,
+      store: store,
+      support: tempSupport(),
+      telegramCredentialStore: harness.credentials,
+      telegramAuthFactory: harness.authFactory,
+      telegramTransportFactory: harness.transportFactory,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('telegram-sign-in')));
+    await tester.pumpAndSettle();
+    await driveTelegramSignIn(tester);
+    await tester.tap(find.byKey(const ValueKey('telegram-create-vault')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('phrase-title')), findsOneWidget);
+    expect(await store.exists(), isFalse);
+
+    // Simulate closing/disposing the app before confirming the phrase.
+    await stopApp(tester);
+    expect(await store.exists(), isFalse);
+    expect(await harness.credentials.readBackend(), isNull);
+  });
+
+  testWidgets(
+      'phrase screen enables secure flag, warns before copying, and Back discards key',
+      (tester) async {
+    final store = InMemorySecretStore();
+    final lock = _RecordingAppLockService();
+    final harness = TelegramSignInHarness();
+    addTearDown(harness.dispose);
+    VaultSession? created;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: OnboardingScreen(
+          secretStore: store,
+          onVaultCreated: (session, _) => created = session,
+          telegramCredentialStore: harness.credentials,
+          telegramAuthFactory: harness.authFactory,
+          telegramTransportFactory: harness.transportFactory,
+          appLockService: lock,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('telegram-sign-in')));
+    await tester.pumpAndSettle();
+    await driveTelegramSignIn(tester);
+    await tester.tap(find.byKey(const ValueKey('telegram-create-vault')));
+    await tester.pumpAndSettle();
+
+    expect(lock.secureFlags, [true]);
+
+    // Copy warns first; canceling does not copy.
+    await tester.ensureVisible(find.byKey(const ValueKey('copy-saved-phrase')));
+    await tester.tap(find.byKey(const ValueKey('copy-saved-phrase')));
+    await tester.pumpAndSettle();
+    expect(find.text('Copy recovery phrase?'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('copy-phrase-cancel')));
+    await tester.pumpAndSettle();
+    expect(lock.copied, isEmpty);
+
+    // Confirming the warning copies the 24-word phrase via copySensitiveText.
+    await tester.ensureVisible(find.byKey(const ValueKey('copy-saved-phrase')));
+    await tester.tap(find.byKey(const ValueKey('copy-saved-phrase')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('copy-phrase-confirm')));
+    await tester.pumpAndSettle();
+    expect(lock.copied, hasLength(1));
+    expect(lock.copied.single.split(' '), hasLength(24));
+
+    // Back from phrase discards the key and restores the secure flag.
+    await tester.ensureVisible(find.byKey(const ValueKey('phrase-back')));
+    await tester.tap(find.byKey(const ValueKey('phrase-back')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('telegram-confirm-title')), findsOneWidget);
+    expect(lock.secureFlags, [true, false]);
+    expect(created, isNull);
+    expect(await store.exists(), isFalse);
+  });
+}
+
+class _RecordingAppLockService implements AppLockService {
+  final List<bool> secureFlags = [];
+  final List<String> copied = [];
+
+  @override
+  Future<bool> authenticate({
+    required String title,
+    String subtitle = '',
+    String description = '',
+  }) async =>
+      true;
+
+  @override
+  Future<bool> copySensitiveText(String text) async {
+    copied.add(text);
+    return true;
+  }
+
+  @override
+  Future<bool> isDeviceSecure() async => true;
+
+  @override
+  Future<bool> setSecureFlag(bool enabled) async {
+    secureFlags.add(enabled);
+    return true;
+  }
 }
 
 class _FailingSecretStore extends InMemorySecretStore {

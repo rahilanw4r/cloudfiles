@@ -2598,4 +2598,39 @@ class AppLocalizationsHi extends AppLocalizations {
   String trashDeletedOn(String date) {
     return 'हटाया गया $date';
   }
+
+  @override
+  String get phraseSaveTitle => 'अपना रिकवरी फ़्रेज़ सहेजें';
+
+  @override
+  String get phraseSavedContinue => 'मैंने सहेज लिया';
+
+  @override
+  String get phraseCopyWarnTitle => 'रिकवरी फ़्रेज़ कॉपी करें?';
+
+  @override
+  String get phraseCopyWarnBody =>
+      'इस डिवाइस के अन्य ऐप क्लिपबोर्ड पढ़ सकते हैं। अपने फ़्रेज़ को किसी निजी स्थान पर रखें।';
+
+  @override
+  String get phraseCopyConfirm => 'कॉपी करें';
+
+  @override
+  String get phraseConfirmTitle => 'अपने फ़्रेज़ की पुष्टि करें';
+
+  @override
+  String get phraseConfirmSubtitle =>
+      'अपना वॉल्ट बनाने के लिए ये 3 शब्द दर्ज करें।';
+
+  @override
+  String phraseConfirmWordLabel(int number) {
+    return 'शब्द $number';
+  }
+
+  @override
+  String get phraseConfirmMismatch =>
+      'एक या अधिक शब्द मेल नहीं खाते। अपना फ़्रेज़ जाँचें और फिर से प्रयास करें।';
+
+  @override
+  String get phraseConfirmSubmit => 'वॉल्ट बनाएँ';
 }

@@ -775,6 +775,7 @@ class _CloudFilesAppState extends ConsumerState<CloudFilesApp>
       home: session == null
           ? OnboardingScreen(
               secretStore: ref.watch(secretStoreProvider),
+              appLockService: ref.read(appLockServiceProvider),
               onVaultCreated: (created, _) =>
                   ref.read(vaultSessionProvider.notifier).state = created,
             )

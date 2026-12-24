@@ -750,5 +750,15 @@
   "shareLimitExceeded": "Puedes compartir hasta 50 archivos a la vez.",
   "shareCloudFilesTitle": "Compartir archivos de CloudFiles",
   "sharePrepareFailed": "No se pudo preparar ese archivo para compartir.",
-  "trashDeletedOn": "Eliminado el {date}"
+  "trashDeletedOn": "Eliminado el {date}",
+  "phraseSaveTitle": "Guarda tu frase de recuperación",
+  "phraseSavedContinue": "La guardé",
+  "phraseCopyWarnTitle": "¿Copiar la frase de recuperación?",
+  "phraseCopyWarnBody": "Otras aplicaciones en este dispositivo pueden leer el portapapeles. Guarda tu frase en un lugar privado.",
+  "phraseCopyConfirm": "Copiar",
+  "phraseConfirmTitle": "Confirma tu frase",
+  "phraseConfirmSubtitle": "Escribe estas 3 palabras para terminar de crear tu bóveda.",
+  "phraseConfirmWordLabel": "Palabra {number}",
+  "phraseConfirmMismatch": "Una o más palabras no coinciden. Revisa tu frase e inténtalo de nuevo.",
+  "phraseConfirmSubmit": "Crear bóveda"
 }

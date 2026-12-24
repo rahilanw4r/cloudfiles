@@ -29,6 +29,24 @@ async function createVault(screen: Screen) {
   const create = screen.getByRole('button', 'Create vault');
   await expect(create).toBeVisible({ timeout: 30_000 });
   await create.tap();
+
+  await expect(screen.getByTestId('phrase-title')).toBeVisible({ timeout: 15_000 });
+  const words: string[] = [];
+  for (let i = 0; i < 24; i++) {
+    words.push((await screen.getByTestId(`recovery-word-${i}`).textContent()).trim());
+  }
+  await screen.getByTestId('phrase-saved-continue').tap();
+
+  await expect(screen.getByTestId('confirm-phrase-title')).toBeVisible();
+  for (let i = 0; i < 3; i++) {
+    const field = screen.getByTestId(`confirm-word-${i}`);
+    const label = (await field.getAttribute('label')) ?? '';
+    const match = label.match(/(\d+)/);
+    if (!match) throw new Error(`Missing word number in label "${label}"`);
+    const position = Number(match[1]);
+    await field.fill(words[position - 1]);
+  }
+  await screen.getByTestId('confirm-phrase-submit').tap();
   await expect(screen.getByTestId('category-images')).toBeVisible();
 }
 

@@ -2629,4 +2629,39 @@ class AppLocalizationsEs extends AppLocalizations {
   String trashDeletedOn(String date) {
     return 'Eliminado el $date';
   }
+
+  @override
+  String get phraseSaveTitle => 'Guarda tu frase de recuperación';
+
+  @override
+  String get phraseSavedContinue => 'La guardé';
+
+  @override
+  String get phraseCopyWarnTitle => '¿Copiar la frase de recuperación?';
+
+  @override
+  String get phraseCopyWarnBody =>
+      'Otras aplicaciones en este dispositivo pueden leer el portapapeles. Guarda tu frase en un lugar privado.';
+
+  @override
+  String get phraseCopyConfirm => 'Copiar';
+
+  @override
+  String get phraseConfirmTitle => 'Confirma tu frase';
+
+  @override
+  String get phraseConfirmSubtitle =>
+      'Escribe estas 3 palabras para terminar de crear tu bóveda.';
+
+  @override
+  String phraseConfirmWordLabel(int number) {
+    return 'Palabra $number';
+  }
+
+  @override
+  String get phraseConfirmMismatch =>
+      'Una o más palabras no coinciden. Revisa tu frase e inténtalo de nuevo.';
+
+  @override
+  String get phraseConfirmSubmit => 'Crear bóveda';
 }

@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../l10n/l10n.dart';
+import '../security/app_lock_service.dart';
 import '../ui/motion.dart';
 import '../ui/theme.dart';
 import '../vault/recovery_phrase.dart';
@@ -21,6 +24,7 @@ class OnboardingScreen extends StatefulWidget {
     this.telegramAuthFactory,
     this.telegramTransportFactory,
     this.supportDirectory,
+    this.appLockService,
   });
 
   final SecretStore secretStore;
@@ -29,19 +33,43 @@ class OnboardingScreen extends StatefulWidget {
   final TelegramAuthFactory? telegramAuthFactory;
   final TelegramTransportFactory? telegramTransportFactory;
   final Directory? supportDirectory;
+  final AppLockService? appLockService;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-enum OnboardingStep { welcome, restore, telegramConfirm }
+enum OnboardingStep {
+  welcome,
+  restore,
+  telegramConfirm,
+  savePhrase,
+  confirmPhrase,
+}
 
 const bool _cloudfilesE2E = bool.fromEnvironment('CLOUDFILES_E2E') ||
     String.fromEnvironment('CLOUDFILES_E2E') == '1';
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
+  late final AppLockService _appLockService = widget.appLockService ??
+      (Platform.isAndroid
+          ? const MethodChannelAppLockService()
+          : const UnavailableAppLockService());
+
   TelegramSignInResult? _pendingTelegram;
+  Uint8List? _pendingMasterKey;
+  String? _pendingPhrase;
+  List<int> _confirmPositions = const [];
+  OnboardingStep _pendingOrigin = OnboardingStep.welcome;
+  var _secureFlagForced = false;
+  var _phraseCopied = false;
+
   final TextEditingController _restoreInput = TextEditingController();
+  final List<TextEditingController> _confirmControllers = [
+    TextEditingController(),
+    TextEditingController(),
+    TextEditingController(),
+  ];
 
   var _step = OnboardingStep.welcome;
   var _saving = false;
@@ -49,8 +77,43 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   void dispose() {
+    _discardPendingVault();
     _restoreInput.dispose();
+    for (final controller in _confirmControllers) {
+      controller.dispose();
+    }
     super.dispose();
+  }
+
+  void _forceSecureFlag() {
+    if (_secureFlagForced) return;
+    _secureFlagForced = true;
+    unawaited(
+      _appLockService.setSecureFlag(true).catchError((Object _) => false),
+    );
+  }
+
+  void _restoreSecureFlag() {
+    if (!_secureFlagForced) return;
+    _secureFlagForced = false;
+    unawaited(
+      _appLockService.setSecureFlag(false).catchError((Object _) => false),
+    );
+  }
+
+  void _discardPendingVault() {
+    final key = _pendingMasterKey;
+    if (key != null) {
+      key.fillRange(0, key.length, 0);
+      _pendingMasterKey = null;
+    }
+    _pendingPhrase = null;
+    _confirmPositions = const [];
+    _phraseCopied = false;
+    for (final controller in _confirmControllers) {
+      controller.clear();
+    }
+    _restoreSecureFlag();
   }
 
   void _goTo(OnboardingStep next, {bool forward = false}) {
@@ -64,9 +127,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     });
   }
 
-  Future<void> _startLocalCreate() {
+  void _startLocalCreate() {
     _pendingTelegram = null;
-    return _createVault();
+    _beginVaultCreation(origin: OnboardingStep.welcome);
+  }
+
+  void _startTelegramCreate() {
+    _beginVaultCreation(origin: OnboardingStep.telegramConfirm);
+  }
+
+  /// Generates a candidate key in memory only. Nothing is written to storage
+  /// and no VaultSession is created until the user confirms 3 phrase words.
+  void _beginVaultCreation({required OnboardingStep origin}) {
+    if (_saving) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    _discardPendingVault();
+    final key = generateMasterKey();
+    final phrase = encodePhrase(key);
+    _pendingMasterKey = key;
+    _pendingPhrase = phrase;
+    _confirmPositions = pickConfirmationWords(phrase, Random.secure());
+    _pendingOrigin = origin;
+    _phraseCopied = false;
+    _forceSecureFlag();
+    _goTo(OnboardingStep.savePhrase, forward: true);
   }
 
   Future<TelegramSignInResult?> _pushTelegramSignIn() {
@@ -107,25 +191,66 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       case OnboardingStep.restore:
       case OnboardingStep.telegramConfirm:
         _goTo(OnboardingStep.welcome);
+      case OnboardingStep.savePhrase:
+        _discardPendingVault();
+        _goTo(_pendingOrigin);
+      case OnboardingStep.confirmPhrase:
+        _goTo(OnboardingStep.savePhrase);
     }
   }
 
-  Future<void> _createVault() async {
+  Future<void> _copyPendingPhrase() async {
+    final phrase = _pendingPhrase;
+    if (phrase == null) return;
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.phraseCopyWarnTitle),
+        content: Text(l10n.phraseCopyWarnBody),
+        actions: [
+          TextButton(
+            key: const ValueKey('copy-phrase-cancel'),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.actionCancel),
+          ),
+          FilledButton(
+            key: const ValueKey('copy-phrase-confirm'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.phraseCopyConfirm),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final copied = await _appLockService.copySensitiveText(phrase);
+    if (!mounted || !copied) return;
+    HapticFeedback.selectionClick();
+    setState(() => _phraseCopied = true);
+  }
+
+  Future<void> _confirmAndCreateVault() async {
     if (_saving) return;
+    final phrase = _pendingPhrase;
+    final key = _pendingMasterKey;
+    if (phrase == null || key == null) return;
     FocusManager.instance.primaryFocus?.unfocus();
+    final answers = [for (final c in _confirmControllers) c.text];
+    if (!confirmWords(phrase, _confirmPositions, answers)) {
+      setState(() => _error = context.l10n.phraseConfirmMismatch);
+      return;
+    }
     setState(() {
       _saving = true;
       _error = null;
     });
-    final masterKey = generateMasterKey();
     try {
-      await widget.secretStore.writeMasterKey(masterKey);
+      await widget.secretStore.writeMasterKey(key);
       await _saveBackendForVault(VaultOpenIntent.createNew);
       if (!mounted) return;
-      widget.onVaultCreated(
-        VaultSession.fromMasterKey(masterKey),
-        VaultOpenIntent.createNew,
-      );
+      final session = VaultSession.fromMasterKey(key);
+      _discardPendingVault();
+      widget.onVaultCreated(session, VaultOpenIntent.createNew);
       if (mounted) setState(() => _saving = false);
     } on Object {
       if (!mounted) return;
@@ -133,8 +258,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         _saving = false;
         _error = context.l10n.onboardingCreateFailed;
       });
-    } finally {
-      masterKey.fillRange(0, masterKey.length, 0);
     }
   }
 
@@ -243,7 +366,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
-                      minHeight: constraints.maxHeight - CloudFilesSpacing.five * 2,
+                      minHeight:
+                          constraints.maxHeight - CloudFilesSpacing.five * 2,
                       maxWidth: 520,
                     ),
                     child: IntrinsicHeight(
@@ -300,11 +424,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
         OnboardingStep.telegramConfirm => TelegramConfirmStep(
             onBack: _back,
-            onCreateVault: _createVault,
+            onCreateVault: _startTelegramCreate,
             onRestoreExisting: () =>
                 _goTo(OnboardingStep.restore, forward: true),
             saving: _saving,
             error: _error,
+          ),
+        OnboardingStep.savePhrase => SavePhraseStep(
+            phrase: _pendingPhrase ?? '',
+            copied: _phraseCopied,
+            onBack: _back,
+            onCopy: _copyPendingPhrase,
+            onContinue: () => _goTo(OnboardingStep.confirmPhrase, forward: true),
+          ),
+        OnboardingStep.confirmPhrase => ConfirmPhraseStep(
+            positions: _confirmPositions,
+            controllers: _confirmControllers,
+            saving: _saving,
+            error: _error,
+            onBack: _back,
+            onSubmit: _confirmAndCreateVault,
           ),
         OnboardingStep.restore => RestoreStep(
             controller: _restoreInput,

@@ -2582,4 +2582,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String trashDeletedOn(String date) {
     return 'Deleted $date';
   }
+
+  @override
+  String get phraseSaveTitle => 'Save your recovery phrase';
+
+  @override
+  String get phraseSavedContinue => 'I saved it';
+
+  @override
+  String get phraseCopyWarnTitle => 'Copy recovery phrase?';
+
+  @override
+  String get phraseCopyWarnBody =>
+      'Other apps on this device may read the clipboard. Keep your phrase somewhere private.';
+
+  @override
+  String get phraseCopyConfirm => 'Copy';
+
+  @override
+  String get phraseConfirmTitle => 'Confirm your phrase';
+
+  @override
+  String get phraseConfirmSubtitle =>
+      'Enter these 3 words to finish creating your vault.';
+
+  @override
+  String phraseConfirmWordLabel(int number) {
+    return 'Word $number';
+  }
+
+  @override
+  String get phraseConfirmMismatch =>
+      'One or more words do not match. Check your phrase and try again.';
+
+  @override
+  String get phraseConfirmSubmit => 'Create vault';
 }

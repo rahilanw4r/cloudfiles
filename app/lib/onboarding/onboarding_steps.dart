@@ -190,6 +190,233 @@ class TelegramConfirmStep extends StatelessWidget {
   }
 }
 
+class SavePhraseStep extends StatelessWidget {
+  const SavePhraseStep({
+    super.key,
+    required this.phrase,
+    required this.onBack,
+    required this.onCopy,
+    required this.onContinue,
+    this.copied = false,
+  });
+
+  final String phrase;
+  final VoidCallback onBack;
+  final VoidCallback onCopy;
+  final VoidCallback onContinue;
+  final bool copied;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    final words = phrase.trim().split(RegExp(r'\s+'));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: IconButton(
+            key: const ValueKey('phrase-back'),
+            onPressed: onBack,
+            tooltip: l10n.actionBack,
+            icon: const CloudFilesIcon(CloudFilesGlyph.back, size: 22),
+          ),
+        ),
+        const SizedBox(height: CloudFilesSpacing.two),
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.phraseSaveTitle,
+            key: const ValueKey('phrase-title'),
+            style: textTheme.headlineMedium,
+          ),
+        ),
+        const SizedBox(height: CloudFilesSpacing.two),
+        Text(
+          l10n.recoveryNeedWords,
+          style: textTheme.bodyMedium?.copyWith(
+            color: CloudFilesColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: CloudFilesSpacing.three),
+        Container(
+          key: const ValueKey('saved-phrase'),
+          decoration: BoxDecoration(
+            color: CloudFilesColors.surface,
+            borderRadius: BorderRadius.circular(CloudFilesRadii.small),
+            border: Border.all(color: CloudFilesColors.hairline),
+          ),
+          padding: const EdgeInsets.all(CloudFilesSpacing.three),
+          child: Column(
+            children: [
+              for (var r = 0; r < (words.length / 2).ceil(); r++)
+                Padding(
+                  padding: EdgeInsets.only(
+                    bottom: r == (words.length / 2).ceil() - 1
+                        ? 0
+                        : CloudFilesSpacing.two,
+                  ),
+                  child: Row(
+                    children: [
+                      for (var c = 0; c < 2; c++) ...[
+                        if (c > 0)
+                          const SizedBox(width: CloudFilesSpacing.three),
+                        Expanded(
+                          child: (r * 2 + c < words.length)
+                              ? Row(
+                                  children: [
+                                    SizedBox(
+                                      width: 24,
+                                      child: Text(
+                                        '${r * 2 + c + 1}.',
+                                        style: textTheme.bodySmall?.copyWith(
+                                          color: CloudFilesColors.textSecondary,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Text(
+                                        words[r * 2 + c],
+                                        key: ValueKey(
+                                          'recovery-word-${r * 2 + c}',
+                                        ),
+                                        style: textTheme.bodyMedium?.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: CloudFilesSpacing.three),
+        Text(
+          l10n.recoveryWarning,
+          style: textTheme.bodySmall?.copyWith(
+            color: CloudFilesColors.warning,
+          ),
+        ),
+        const SizedBox(height: CloudFilesSpacing.four),
+        OutlinedButton(
+          key: const ValueKey('copy-saved-phrase'),
+          onPressed: onCopy,
+          child: Text(copied ? l10n.recoveryCopied : l10n.recoveryCopy),
+        ),
+        const SizedBox(height: CloudFilesSpacing.two),
+        FilledButton(
+          key: const ValueKey('phrase-saved-continue'),
+          onPressed: onContinue,
+          child: Text(l10n.phraseSavedContinue),
+        ),
+        const SizedBox(height: CloudFilesSpacing.two),
+      ],
+    );
+  }
+}
+
+class ConfirmPhraseStep extends StatelessWidget {
+  const ConfirmPhraseStep({
+    super.key,
+    required this.positions,
+    required this.controllers,
+    required this.onBack,
+    required this.onSubmit,
+    this.saving = false,
+    this.error,
+  });
+
+  final List<int> positions;
+  final List<TextEditingController> controllers;
+  final VoidCallback onBack;
+  final VoidCallback onSubmit;
+  final bool saving;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: IconButton(
+            key: const ValueKey('confirm-phrase-back'),
+            onPressed: saving ? null : onBack,
+            tooltip: l10n.actionBack,
+            icon: const CloudFilesIcon(CloudFilesGlyph.back, size: 22),
+          ),
+        ),
+        const SizedBox(height: CloudFilesSpacing.two),
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.phraseConfirmTitle,
+            key: const ValueKey('confirm-phrase-title'),
+            style: textTheme.headlineMedium,
+          ),
+        ),
+        const SizedBox(height: CloudFilesSpacing.two),
+        Text(
+          l10n.phraseConfirmSubtitle,
+          style: textTheme.bodyMedium?.copyWith(
+            color: CloudFilesColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: CloudFilesSpacing.four),
+        for (var i = 0; i < positions.length; i++) ...[
+          TextField(
+            key: ValueKey('confirm-word-$i'),
+            controller: controllers[i],
+            enabled: !saving,
+            autocorrect: false,
+            enableSuggestions: false,
+            textInputAction: i == positions.length - 1
+                ? TextInputAction.done
+                : TextInputAction.next,
+            decoration: InputDecoration(
+              labelText: l10n.phraseConfirmWordLabel(positions[i]),
+            ),
+            onSubmitted:
+                i == positions.length - 1 && !saving ? (_) => onSubmit() : null,
+          ),
+          if (i != positions.length - 1)
+            const SizedBox(height: CloudFilesSpacing.three),
+        ],
+        if (error != null) ...[
+          const SizedBox(height: CloudFilesSpacing.three),
+          _InlineError(
+            key: const ValueKey('create-error'),
+            text: error!,
+          ),
+        ],
+        const Spacer(),
+        const SizedBox(height: CloudFilesSpacing.four),
+        FilledButton(
+          key: const ValueKey('confirm-phrase-submit'),
+          onPressed: saving ? null : onSubmit,
+          child: Text(
+            saving ? l10n.welcomeCreatingVault : l10n.phraseConfirmSubmit,
+          ),
+        ),
+        const SizedBox(height: CloudFilesSpacing.two),
+      ],
+    );
+  }
+}
+
 class _LogoFrame extends StatelessWidget {
   const _LogoFrame();
 

@@ -4605,6 +4605,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deleted {date}'**
   String trashDeletedOn(String date);
+
+  /// No description provided for @phraseSaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your recovery phrase'**
+  String get phraseSaveTitle;
+
+  /// No description provided for @phraseSavedContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'I saved it'**
+  String get phraseSavedContinue;
+
+  /// No description provided for @phraseCopyWarnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy recovery phrase?'**
+  String get phraseCopyWarnTitle;
+
+  /// No description provided for @phraseCopyWarnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Other apps on this device may read the clipboard. Keep your phrase somewhere private.'**
+  String get phraseCopyWarnBody;
+
+  /// No description provided for @phraseCopyConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get phraseCopyConfirm;
+
+  /// No description provided for @phraseConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your phrase'**
+  String get phraseConfirmTitle;
+
+  /// No description provided for @phraseConfirmSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter these 3 words to finish creating your vault.'**
+  String get phraseConfirmSubtitle;
+
+  /// No description provided for @phraseConfirmWordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Word {number}'**
+  String phraseConfirmWordLabel(int number);
+
+  /// No description provided for @phraseConfirmMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'One or more words do not match. Check your phrase and try again.'**
+  String get phraseConfirmMismatch;
+
+  /// No description provided for @phraseConfirmSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Create vault'**
+  String get phraseConfirmSubmit;
 }
 
 class _AppLocalizationsDelegate

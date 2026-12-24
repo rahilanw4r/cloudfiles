@@ -12,6 +12,8 @@ import 'package:cloudfiles/telegram_gateway/tdlib_auth.dart';
 import 'package:cloudfiles/vault/recovery_phrase.dart';
 import 'package:cloudfiles/vault/secret_store.dart';
 
+import 'onboarding_helpers.dart';
+
 const _apiHash = 'super-secret-api-hash';
 
 Map<String, dynamic> _authUpdate(String stateType) => {
@@ -798,10 +800,15 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('telegram-create-vault')));
     await tester.pumpAndSettle();
 
+    expect(created, isNull);
+    expect(find.text('Save your recovery phrase'), findsOneWidget);
+    expect(find.byKey(const ValueKey('saved-phrase')), findsOneWidget);
+    expect(await secretStore.exists(), isFalse);
+
+    await confirmNewVaultPhrase(tester, settle: true);
+
     expect(created, isNotNull);
     expect(createdIntent, VaultOpenIntent.createNew);
-    expect(find.text('Save your recovery phrase'), findsNothing);
-    expect(find.byKey(const ValueKey('saved-phrase')), findsNothing);
     expect(await secretStore.exists(), isTrue);
     expect(await credentials.readBackend(), vaultBackendTelegram);
     expect((await credentials.readCredentials())!.apiId, 424242);

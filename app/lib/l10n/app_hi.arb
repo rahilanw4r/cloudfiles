@@ -750,5 +750,15 @@
   "shareLimitExceeded": "एक बार में अधिकतम 50 फ़ाइलें शेयर कर सकते हैं।",
   "shareCloudFilesTitle": "CloudFiles फ़ाइलें शेयर करें",
   "sharePrepareFailed": "उस फ़ाइल को शेयर करने के लिए तैयार नहीं किया जा सका।",
-  "trashDeletedOn": "हटाया गया {date}"
+  "trashDeletedOn": "हटाया गया {date}",
+  "phraseSaveTitle": "अपना रिकवरी फ़्रेज़ सहेजें",
+  "phraseSavedContinue": "मैंने सहेज लिया",
+  "phraseCopyWarnTitle": "रिकवरी फ़्रेज़ कॉपी करें?",
+  "phraseCopyWarnBody": "इस डिवाइस के अन्य ऐप क्लिपबोर्ड पढ़ सकते हैं। अपने फ़्रेज़ को किसी निजी स्थान पर रखें।",
+  "phraseCopyConfirm": "कॉपी करें",
+  "phraseConfirmTitle": "अपने फ़्रेज़ की पुष्टि करें",
+  "phraseConfirmSubtitle": "अपना वॉल्ट बनाने के लिए ये 3 शब्द दर्ज करें।",
+  "phraseConfirmWordLabel": "शब्द {number}",
+  "phraseConfirmMismatch": "एक या अधिक शब्द मेल नहीं खाते। अपना फ़्रेज़ जाँचें और फिर से प्रयास करें।",
+  "phraseConfirmSubmit": "वॉल्ट बनाएँ"
 }

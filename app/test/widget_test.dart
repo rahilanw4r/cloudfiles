@@ -11,6 +11,7 @@ import 'package:cloudfiles/vault/secret_store.dart';
 import 'package:path/path.dart' as p;
 
 import 'bootstrap_harness.dart';
+import 'onboarding_helpers.dart';
 import 'telegram_signin_harness.dart';
 
 Future<void> _pumpLibrary(WidgetTester tester) async {
@@ -61,11 +62,14 @@ void main() {
     await driveTelegramSignIn(tester);
     expect(find.text("You're connected"), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('telegram-create-vault')));
+    await tester.pumpAndSettle();
+    expect(find.text('Save your recovery phrase'), findsOneWidget);
+    expect(await store.exists(), isFalse);
+    await confirmNewVaultPhrase(tester);
     await settleOpen(tester, opener);
 
     expect(find.byKey(const ValueKey('category-images')), findsOneWidget);
     expect(await store.exists(), isTrue);
-    expect(find.text('Save your recovery phrase'), findsNothing);
 
     await stopApp(tester);
   });
