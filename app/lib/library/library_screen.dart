@@ -38,8 +38,12 @@ import 'recent_screen.dart' show nodeHiddenIdsProvider;
 import 'rewind_screen.dart';
 import 'search_screen.dart';
 import 'selection_bar.dart';
+import '../settings/privacy_dashboard_screen.dart';
+import '../settings/privacy_policy_screen.dart';
+import '../settings/settings_screen.dart';
 import 'storage_screen.dart';
 import 'tags_screen.dart';
+import 'trash_screen.dart';
 
 enum _LibraryAction {
   newFolder,
@@ -76,6 +80,7 @@ class LibraryScreen extends ConsumerStatefulWidget {
 
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _scrollController = ScrollController();
   StreamSubscription<List<ChildPageEntry>>? _firstPageSub;
   StreamSubscription<Set<String>>? _favoriteIdsSub;
@@ -331,6 +336,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       child: ScaffoldMessenger(
         key: _messengerKey,
         child: Scaffold(
+          key: _scaffoldKey,
+          drawer: isRoot ? _homeDrawer(context) : null,
           backgroundColor: Colors.transparent,
           floatingActionButton: _selecting
               ? null
@@ -719,6 +726,175 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
   }
 
+  Widget _homeDrawer(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final telegramConnected =
+        ref.watch(telegramBackendProvider).valueOrNull == 'telegram';
+
+    Widget drawerItem({
+      required Key key,
+      required IconData icon,
+      required String label,
+      required VoidCallback onTap,
+      Color? iconColor,
+    }) {
+      return ListTile(
+        key: key,
+        leading: Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: CloudFilesColors.isDark
+                ? Colors.white.withOpacity(0.06)
+                : Colors.black.withOpacity(0.05),
+            shape: BoxShape.circle,
+          ),
+          alignment: Alignment.center,
+          child: Icon(
+            icon,
+            size: 18,
+            color: iconColor ?? CloudFilesColors.textSecondary,
+          ),
+        ),
+        title: Text(
+          label,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w500,
+            color: CloudFilesColors.textPrimary,
+          ),
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        onTap: () {
+          HapticFeedback.selectionClick();
+          Navigator.of(context).pop();
+          onTap();
+        },
+      );
+    }
+
+    return Drawer(
+      backgroundColor: CloudFilesColors.background,
+      surfaceTintColor: Colors.transparent,
+      child: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 16),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.asset(
+                      'assets/img/logo.png',
+                      width: 38,
+                      height: 38,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'CloudFiles',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          telegramConnected
+                              ? 'Telegram connected'
+                              : 'On-device vault',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: telegramConnected
+                                ? CloudFilesColors.success
+                                : CloudFilesColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Divider(height: 1, color: CloudFilesColors.hairline),
+            const SizedBox(height: 8),
+            drawerItem(
+              key: const ValueKey('drawer-settings'),
+              icon: Icons.settings_outlined,
+              iconColor: CloudFilesColors.accent,
+              label: l10n.tabSettings,
+              onTap: () => ref.read(selectedTabProvider.notifier).state = 2,
+            ),
+            drawerItem(
+              key: const ValueKey('drawer-storage'),
+              icon: Icons.storage_outlined,
+              label: l10n.storageTitle,
+              onTap: _openStorage,
+            ),
+            drawerItem(
+              key: const ValueKey('drawer-health'),
+              icon: Icons.verified_user_outlined,
+              label: 'Vault check',
+              onTap: () => Navigator.of(context).push(
+                CloudFilesPageRoute<void>(
+                  builder: (_) => const HealthScreen(),
+                ),
+              ),
+            ),
+            drawerItem(
+              key: const ValueKey('drawer-transfers'),
+              icon: Icons.swap_vert_rounded,
+              label: l10n.transfersTitle,
+              onTap: () =>
+                  ref.read(transfersOpenProvider.notifier).state = true,
+            ),
+            drawerItem(
+              key: const ValueKey('drawer-trash'),
+              icon: Icons.delete_outline_rounded,
+              label: l10n.settingsTrashTitle,
+              onTap: () => Navigator.of(context).push(
+                CloudFilesPageRoute<void>(
+                  builder: (_) => const TrashScreen(),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Divider(height: 1, color: CloudFilesColors.hairline),
+            const SizedBox(height: 8),
+            drawerItem(
+              key: const ValueKey('drawer-privacy'),
+              icon: Icons.lock_outline_rounded,
+              label: 'Privacy & encryption',
+              onTap: () => Navigator.of(context).push(
+                CloudFilesPageRoute<void>(
+                  builder: (_) => const PrivacyDashboardScreen(),
+                ),
+              ),
+            ),
+            drawerItem(
+              key: const ValueKey('drawer-privacy-policy'),
+              icon: Icons.shield_outlined,
+              label: 'Privacy policy',
+              onTap: () => Navigator.of(context).push(
+                CloudFilesPageRoute<void>(
+                  builder: (_) => const PrivacyPolicyScreen(),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _header(BuildContext context, List<FolderCrumb> path) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
@@ -758,13 +934,21 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               icon: const CloudFilesIcon(CloudFilesGlyph.close),
             )
           : path.isEmpty
-              ? null
+              ? IconButton(
+                  key: const ValueKey('home-menu-drawer'),
+                  tooltip: 'Menu',
+                  onPressed: () {
+                    HapticFeedback.selectionClick();
+                    _scaffoldKey.currentState?.openDrawer();
+                  },
+                  icon: const Icon(Icons.menu_rounded, size: 24),
+                )
               : IconButton(
                   tooltip: l10n.actionBack,
                   onPressed: () => _jumpTo(path, path.length - 1),
                   icon: const CloudFilesIcon(CloudFilesGlyph.back),
                 ),
-      titleSpacing: isRoot ? CloudFilesSpacing.page : 0,
+      titleSpacing: 0,
       title: isRoot
           ? Row(
               mainAxisSize: MainAxisSize.min,

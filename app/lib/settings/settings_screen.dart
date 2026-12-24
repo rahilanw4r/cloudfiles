@@ -86,10 +86,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         toolbarHeight: 56,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Divider(height: 1, color: CloudFilesColors.hairline),
-        ),
       ),
       body: SafeArea(
         top: false,
@@ -98,35 +94,123 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             final inset = constraints.maxWidth > 720
                 ? (constraints.maxWidth - 720) / 2
                 : 0.0;
+            final versionLabel = update.currentVersion == null
+                ? 'v0.7.0'
+                : 'v${displayCloudFilesVersion(update.currentVersion!)}';
             return ListView(
               controller: _scrollController,
-              padding: EdgeInsets.fromLTRB(inset, 8, inset, 32),
+              padding: EdgeInsets.fromLTRB(inset, 4, inset, 36),
               children: [
+                // Top CloudFiles summary card (matching reference style)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: CloudFilesSpacing.page,
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: CloudFilesColors.surface,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.asset(
+                            'assets/img/logo.png',
+                            width: 40,
+                            height: 40,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'CloudFiles',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.w700),
+                              ),
+                              const SizedBox(height: 1),
+                              Text(
+                                telegramConnected
+                                    ? 'Telegram backup connected'
+                                    : 'On-device encrypted vault',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      color: CloudFilesColors.textSecondary,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: CloudFilesColors.isDark
+                                ? Colors.white.withOpacity(0.07)
+                                : Colors.black.withOpacity(0.06),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            versionLabel,
+                            style: cloudfilesTabularStyle(
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: CloudFilesColors.textSecondary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
                 _section(
-                  'Account & storage',
+                  'Account & Storage',
                   children: [
                     _SettingsTile(
-                      glyph: CloudFilesGlyph.cloud,
+                      glyph: telegramConnected
+                          ? CloudFilesGlyph.cloudCheck
+                          : CloudFilesGlyph.cloud,
                       tint: telegramConnected
                           ? CloudFilesColors.success
                           : CloudFilesColors.textSecondary,
+                      tintBackground: telegramConnected,
                       title: telegramConnected
                           ? 'Telegram connected'
                           : 'On-device vault',
                       subtitle: telegramConnected
-                          ? 'Encrypted backup active in your private channel'
-                          : 'Not connected to Telegram yet',
+                          ? 'Private channel backup active'
+                          : 'Connect Telegram to back up',
                       trailing: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
+                          horizontal: 9,
+                          vertical: 4,
                         ),
                         decoration: BoxDecoration(
                           color: telegramConnected
                               ? CloudFilesColors.success.withOpacity(0.14)
-                              : CloudFilesColors.surface,
-                          borderRadius:
-                              BorderRadius.circular(CloudFilesRadii.small),
+                              : CloudFilesColors.isDark
+                                  ? Colors.white.withOpacity(0.07)
+                                  : Colors.black.withOpacity(0.06),
+                          borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
                           telegramConnected ? 'Connected' : 'Local',
@@ -151,7 +235,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       glyph: CloudFilesGlyph.storage,
                       tint: CloudFilesColors.textSecondary,
                       title: l10n.storageTitle,
-                      subtitle: 'Manage vault space and temporary cache',
+                      subtitle: 'Vault space and cache',
                       onTap: () => Navigator.of(context).push(
                         CloudFilesPageRoute<void>(
                           builder: (_) => const StorageScreen(),
@@ -172,18 +256,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ],
                 ),
+
                 _appearanceSection(mode, dynamicColorEnabled),
                 _languageSection(localePreference),
                 const _SecuritySection(),
+
                 _section(
-                  'Privacy & encryption',
+                  'Privacy',
                   children: [
                     _SettingsTile(
                       key: const ValueKey('settings-privacy-dashboard'),
                       glyph: CloudFilesGlyph.lock,
                       tint: CloudFilesColors.accent,
                       title: 'Privacy & encryption',
-                      subtitle: 'Live protection status and encryption flow',
+                      subtitle: 'Protection status and encryption flow',
                       onTap: () => Navigator.of(context).push(
                         CloudFilesPageRoute<void>(
                           builder: (context) => const PrivacyDashboardScreen(),
@@ -191,40 +277,42 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                     ),
                     _SettingsTile(
-                      glyph: CloudFilesGlyph.info,
+                      key: const ValueKey('settings-privacy-policy'),
+                      glyph: CloudFilesGlyph.shieldCheck,
                       tint: CloudFilesColors.textSecondary,
-                      title: 'Local index',
-                      subtitle: 'Encrypted on device with SQLCipher',
-                      trailingIcon: null,
+                      title: 'Privacy policy',
+                      subtitle: 'No accounts, ads, or tracking',
+                      onTap: () => Navigator.of(context).push(
+                        CloudFilesPageRoute<void>(
+                          builder: (context) => const PrivacyPolicyScreen(),
+                        ),
+                      ),
                     ),
                   ],
                 ),
+
                 const _BackupSection(),
+
                 _section(
-                  'Redundancy',
+                  'Data',
                   children: [
                     _BackupSwitchTile(
                       switchKey: const ValueKey('settings-resilient-toggle'),
                       glyph: CloudFilesGlyph.shield,
                       tint: CloudFilesColors.success,
                       title: l10n.settingsResilientTitle,
-                      subtitle: l10n.settingsResilientSubtitle,
+                      subtitle: 'Parity shards in a second channel',
                       semanticsLabel: l10n.settingsResilientSemantics,
                       value: resilientEnabled,
                       busy: _savingResilient,
                       onChanged: _setResilientEnabled,
                     ),
-                  ],
-                ),
-                _section(
-                  l10n.settingsDataSection,
-                  children: [
                     _BackupSwitchTile(
                       switchKey: const ValueKey('settings-ocr-toggle'),
                       glyph: CloudFilesGlyph.scan,
-                      tint: CloudFilesColors.accent,
+                      tint: CloudFilesColors.textSecondary,
                       title: l10n.settingsOcrTitle,
-                      subtitle: l10n.settingsOcrSubtitle,
+                      subtitle: 'Search text in photos and PDFs',
                       semanticsLabel: l10n.settingsOcrSemantics,
                       value: ocrEnabled,
                       busy: _savingOcr,
@@ -235,78 +323,50 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       glyph: CloudFilesGlyph.trash,
                       tint: CloudFilesColors.danger,
                       title: l10n.settingsTrashTitle,
-                      subtitle: l10n.settingsTrashSubtitle,
+                      subtitle: 'Restore or delete permanently',
                       onTap: _openTrash,
                     ),
                     _SettingsTile(
                       key: const ValueKey('settings-transfers'),
                       glyph: CloudFilesGlyph.swapVert,
-                      tint: CloudFilesColors.accent,
+                      tint: CloudFilesColors.textSecondary,
                       title: l10n.transfersTitle,
-                      subtitle: l10n.settingsTransfersSubtitle,
+                      subtitle: 'Active and completed uploads',
                       onTap: () =>
                           ref.read(transfersOpenProvider.notifier).state = true,
                     ),
                     _SettingsTile(
                       key: const ValueKey('settings-export'),
                       glyph: CloudFilesGlyph.download,
-                      tint: CloudFilesColors.success,
+                      tint: CloudFilesColors.textSecondary,
                       title: l10n.settingsExportTitle,
                       subtitle: _exporting
                           ? l10n.settingsExportSubtitleProgress
-                          : l10n.settingsExportSubtitle,
+                          : 'Save decrypted copies to a folder',
                       busy: _exporting,
                       onTap: _exporting ? null : _exportAll,
                     ),
                   ],
                 ),
+
                 _section(
-                  l10n.settingsAboutSection,
+                  'About',
                   children: [
                     _SettingsTile(
                       key: const ValueKey('settings-updates'),
                       glyph: CloudFilesGlyph.download,
-                      tint: CloudFilesColors.accent,
+                      tint: CloudFilesColors.textSecondary,
                       title: l10n.settingsUpdatesTitle,
                       subtitle: localizedUpdateTileSubtitle(l10n, update),
-                      trailing: update.currentVersion == null
-                          ? null
-                          : Text(
-                              'v${displayCloudFilesVersion(update.currentVersion!)}',
-                              style: cloudfilesTabularStyle(
-                                Theme.of(context).textTheme.labelMedium,
-                              ),
-                            ),
-                      trailingIcon: update.currentVersion == null
-                          ? CloudFilesGlyph.chevronRight
-                          : null,
+                      trailingIcon: CloudFilesGlyph.chevronRight,
                       onTap: _openUpdates,
-                    ),
-                    _SettingsTile(
-                      glyph: CloudFilesGlyph.info,
-                      tint: CloudFilesColors.textSecondary,
-                      title: l10n.settingsWhereFilesTitle,
-                      subtitle: l10n.settingsWhereFilesSubtitle,
-                      trailingIcon: null,
-                    ),
-                    _SettingsTile(
-                      key: const ValueKey('settings-privacy-policy'),
-                      glyph: CloudFilesGlyph.shieldCheck,
-                      tint: CloudFilesColors.success,
-                      title: 'Privacy Policy',
-                      subtitle: 'Device-side encryption and zero tracking',
-                      onTap: () => Navigator.of(context).push(
-                        CloudFilesPageRoute<void>(
-                          builder: (context) => const PrivacyPolicyScreen(),
-                        ),
-                      ),
                     ),
                     _SettingsTile(
                       key: const ValueKey('settings-files-permission'),
                       glyph: CloudFilesGlyph.folder,
-                      tint: CloudFilesColors.accent,
+                      tint: CloudFilesColors.textSecondary,
                       title: 'Files & media access',
-                      subtitle: 'Allow browsing device photos and files',
+                      subtitle: 'Permission to browse device files',
                       onTap: () async {
                         final granted = await StoragePermissions.isGranted();
                         if (!granted) {
@@ -323,28 +383,50 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       },
                     ),
                     _SettingsTile(
-                      glyph: CloudFilesGlyph.code,
-                      tint: CloudFilesColors.accent,
-                      title: l10n.settingsSourceCodeTitle,
-                      subtitle: cloudfilesSourceUrl,
-                      trailingIcon: CloudFilesGlyph.copy,
-                      onTap: _copySource,
+                      glyph: CloudFilesGlyph.info,
+                      tint: CloudFilesColors.textSecondary,
+                      title: l10n.settingsWhereFilesTitle,
+                      subtitle: l10n.settingsWhereFilesSubtitle,
+                      trailingIcon: null,
                     ),
                     _SettingsTile(
-                      glyph: CloudFilesGlyph.balance,
+                      glyph: CloudFilesGlyph.code,
                       tint: CloudFilesColors.textSecondary,
-                      title: l10n.settingsMitTitle,
-                      subtitle: l10n.settingsMitSubtitle,
-                      trailingIcon: null,
+                      title: l10n.settingsSourceCodeTitle,
+                      subtitle: 'github.com/rahilanw4r/cloudfiles',
+                      trailingIcon: CloudFilesGlyph.copy,
+                      onTap: _copySource,
                     ),
                     _SettingsTile(
                       glyph: CloudFilesGlyph.cloud,
                       tint: CloudFilesColors.textSecondary,
                       title: l10n.settingsTelegramApiTitle,
-                      subtitle: l10n.settingsTelegramApiSubtitle,
+                      subtitle: 'Not affiliated with Telegram',
                       trailingIcon: null,
                     ),
                   ],
+                ),
+
+                const SizedBox(height: 24),
+                Center(
+                  child: Column(
+                    children: [
+                      Text(
+                        'CloudFiles $versionLabel',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: CloudFilesColors.textSecondary,
+                            ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'MIT License',
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: CloudFilesColors.textSecondary
+                                  .withOpacity(0.75),
+                            ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             );
@@ -546,26 +628,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _BackupSwitchTile(
           switchKey: const ValueKey('settings-dynamic-color-toggle'),
           glyph: CloudFilesGlyph.palette,
-          tint: CloudFilesColors.accent,
+          tint: CloudFilesColors.textSecondary,
           title: l10n.settingsDynamicColorTitle,
-          titleTrailing: ExcludeSemantics(
-            child: Container(
-              width: 14,
-              height: 14,
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(
-                color: CloudFilesColors.accentSoft,
-                shape: BoxShape.circle,
-              ),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: CloudFilesColors.accent,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          ),
-          subtitle: l10n.settingsDynamicColorSubtitle,
+          subtitle: 'Match wallpaper colors on Android 12+',
           semanticsLabel: l10n.settingsDynamicColorSemantics,
           value: dynamicColorEnabled,
           busy: _savingDynamicColor,
@@ -700,11 +765,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _SectionLabel(title),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.page),
-          child: CloudFilesCard(
+          child: Material(
+            color: CloudFilesColors.surface,
+            borderRadius: BorderRadius.circular(18),
+            clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
                 for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0) const CloudFilesRowDivider(indent: 16),
+                  if (i > 0)
+                    Divider(
+                      height: 1,
+                      indent: 66,
+                      endIndent: 16,
+                      color: CloudFilesColors.hairline.withOpacity(0.55),
+                    ),
                   children[i],
                 ],
               ],
@@ -889,48 +963,68 @@ class _SecuritySectionState extends ConsumerState<_SecuritySection> {
         _SectionLabel(l10n.settingsSecuritySection),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.page),
-          child: CloudFilesCard(
+          child: Material(
+            color: CloudFilesColors.surface,
+            borderRadius: BorderRadius.circular(18),
+            clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
                 _SettingsTile(
                   key: const ValueKey('settings-recovery-phrase'),
                   glyph: CloudFilesGlyph.key,
                   tint: CloudFilesColors.accent,
+                  tintBackground: true,
                   title: l10n.recoveryPhraseTitle,
-                  subtitle: l10n.settingsRecoveryPhraseSubtitle,
+                  subtitle: '24 words to restore this vault',
                   onTap: () => Navigator.of(context).push(
                     CloudFilesPageRoute<void>(
                       builder: (context) => const RecoveryPhraseScreen(),
                     ),
                   ),
                 ),
-                const CloudFilesRowDivider(indent: 64),
+                Divider(
+                  height: 1,
+                  indent: 66,
+                  endIndent: 16,
+                  color: CloudFilesColors.hairline.withOpacity(0.55),
+                ),
                 _SettingsTile(
                   glyph: CloudFilesGlyph.lock,
-                  tint: CloudFilesColors.success,
+                  tint: CloudFilesColors.textSecondary,
                   title: l10n.settingsLocalIndexTitle,
-                  subtitle: l10n.settingsLocalIndexSubtitle,
+                  subtitle: 'Encrypted SQLCipher index on device',
+                  trailingIcon: null,
                 ),
-                const CloudFilesRowDivider(indent: 64),
+                Divider(
+                  height: 1,
+                  indent: 66,
+                  endIndent: 16,
+                  color: CloudFilesColors.hairline.withOpacity(0.55),
+                ),
                 _BackupSwitchTile(
                   switchKey: const ValueKey('settings-app-lock-toggle'),
                   glyph: CloudFilesGlyph.fingerprint,
-                  tint: CloudFilesColors.accent,
+                  tint: CloudFilesColors.textSecondary,
                   title: l10n.settingsAppLockTitle,
-                  subtitle: l10n.settingsAppLockSubtitle,
+                  subtitle: 'Require screen lock to open',
                   semanticsLabel: l10n.settingsAppLockTitle,
                   value: appLockEnabled,
                   enabled: !_busy,
                   busy: _appLockBusy,
                   onChanged: _setAppLock,
                 ),
-                const CloudFilesRowDivider(indent: 64),
+                Divider(
+                  height: 1,
+                  indent: 66,
+                  endIndent: 16,
+                  color: CloudFilesColors.hairline.withOpacity(0.55),
+                ),
                 _BackupSwitchTile(
                   switchKey: const ValueKey('settings-screenshot-toggle'),
                   glyph: CloudFilesGlyph.scan,
-                  tint: CloudFilesColors.accent,
+                  tint: CloudFilesColors.textSecondary,
                   title: l10n.settingsBlockScreenshotsTitle,
-                  subtitle: l10n.settingsBlockScreenshotsSubtitle,
+                  subtitle: 'Hide in screenshots and recents',
                   semanticsLabel: l10n.settingsBlockScreenshotsTitle,
                   value: screenshotEnabled,
                   enabled: appLockEnabled && !_busy,
@@ -1215,71 +1309,76 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SectionLabel(l10n.settingsBackupSection),
+        _SectionLabel('Backup & Sync'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.page),
-          child: CloudFilesCard(
+          child: Material(
+            color: CloudFilesColors.surface,
+            borderRadius: BorderRadius.circular(18),
+            clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
-                _SettingsTile(
-                  key: const ValueKey('settings-telegram-backup'),
-                  glyph: telegramConnected
-                      ? CloudFilesGlyph.cloudCheck
-                      : CloudFilesGlyph.cloud,
-                  tint: telegramConnected
-                      ? CloudFilesColors.success
-                      : CloudFilesColors.accent,
-                  title: telegramConnected
-                      ? l10n.settingsTelegramConnectedTitle
-                      : l10n.settingsTelegramBackupTitle,
-                  subtitle: telegramConnected
-                      ? l10n.settingsTelegramConnectedSubtitle
-                      : l10n.settingsTelegramBackupSubtitle,
-                  trailingIcon:
-                      telegramConnected ? null : CloudFilesGlyph.chevronRight,
-                  trailing: telegramConnected
-                      ? CloudFilesIcon(
-                          CloudFilesGlyph.checkCircle,
-                          size: 20,
-                          color: CloudFilesColors.success,
-                        )
-                      : null,
-                  busy: _migrating,
-                  onTap: !telegramAvailable || _migrating
-                      ? null
-                      : _connectTelegramBackup,
-                ),
-                const CloudFilesRowDivider(indent: 64),
+                if (!telegramConnected) ...[
+                  _SettingsTile(
+                    key: const ValueKey('settings-telegram-backup'),
+                    glyph: CloudFilesGlyph.cloud,
+                    tint: CloudFilesColors.accent,
+                    tintBackground: true,
+                    title: l10n.settingsTelegramBackupTitle,
+                    subtitle: 'Back up encrypted files to Telegram',
+                    trailingIcon: CloudFilesGlyph.chevronRight,
+                    busy: _migrating,
+                    onTap: !telegramAvailable || _migrating
+                        ? null
+                        : _connectTelegramBackup,
+                  ),
+                  Divider(
+                    height: 1,
+                    indent: 66,
+                    endIndent: 16,
+                    color: CloudFilesColors.hairline.withOpacity(0.55),
+                  ),
+                ],
                 _BackupSwitchTile(
                   switchKey: const ValueKey('backup-wifi-only'),
                   glyph: CloudFilesGlyph.wifi,
-                  tint: CloudFilesColors.accent,
+                  tint: CloudFilesColors.textSecondary,
                   title: l10n.settingsBackupWifiTitle,
-                  subtitle: l10n.settingsBackupWifiSubtitle,
+                  subtitle: 'Pause uploads on mobile data',
                   semanticsLabel: l10n.settingsBackupWifiSemantics,
                   value: rules.wifiOnly,
                   enabled: !_busy,
                   busy: _wifiBusy,
                   onChanged: _saveWifi,
                 ),
-                const CloudFilesRowDivider(indent: 64),
+                Divider(
+                  height: 1,
+                  indent: 66,
+                  endIndent: 16,
+                  color: CloudFilesColors.hairline.withOpacity(0.55),
+                ),
                 _BackupSwitchTile(
                   switchKey: const ValueKey('backup-charging-only'),
                   glyph: CloudFilesGlyph.battery,
-                  tint: CloudFilesColors.success,
+                  tint: CloudFilesColors.textSecondary,
                   title: l10n.settingsBackupChargingTitle,
-                  subtitle: l10n.settingsBackupChargingSubtitle,
+                  subtitle: 'Upload only while charging',
                   semanticsLabel: l10n.settingsBackupChargingSemantics,
                   value: rules.chargingOnly,
                   enabled: !_busy,
                   busy: _chargingBusy,
                   onChanged: _saveCharging,
                 ),
-                const CloudFilesRowDivider(indent: 64),
+                Divider(
+                  height: 1,
+                  indent: 66,
+                  endIndent: 16,
+                  color: CloudFilesColors.hairline.withOpacity(0.55),
+                ),
                 _SettingsTile(
                   key: const ValueKey('backup-camera-folder'),
                   glyph: CloudFilesGlyph.image,
-                  tint: CloudFilesColors.accent,
+                  tint: CloudFilesColors.textSecondary,
                   title: l10n.settingsBackupCameraTitle,
                   subtitle: cameraPath ?? l10n.settingsBackupCameraNotSet,
                   trailingIcon:
@@ -1332,16 +1431,16 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
+        CloudFilesSpacing.page + 4,
+        20,
         CloudFilesSpacing.page,
-        CloudFilesSpacing.two,
-        CloudFilesSpacing.page,
-        CloudFilesSpacing.one,
+        8,
       ),
       child: Text(
-        label.toUpperCase(),
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              letterSpacing: 0.7,
-              fontWeight: FontWeight.w700,
+        label,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w500,
               color: CloudFilesColors.textSecondary,
             ),
       ),
@@ -1490,11 +1589,44 @@ class _SegmentedPills<T> extends StatelessWidget {
   }
 }
 
+class _SettingsCircleIcon extends StatelessWidget {
+  const _SettingsCircleIcon({
+    required this.glyph,
+    required this.tint,
+    this.tinted = false,
+  });
+
+  final CloudFilesGlyph glyph;
+  final Color tint;
+  final bool tinted;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = tinted
+        ? tint.withOpacity(CloudFilesColors.isDark ? 0.18 : 0.12)
+        : CloudFilesColors.isDark
+            ? Colors.white.withOpacity(0.06)
+            : Colors.black.withOpacity(0.05);
+    final fg = tinted ? tint : CloudFilesColors.textSecondary;
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: bg,
+        shape: BoxShape.circle,
+      ),
+      alignment: Alignment.center,
+      child: CloudFilesIcon(glyph, size: 18, color: fg),
+    );
+  }
+}
+
 class _BackupSwitchTile extends StatelessWidget {
   const _BackupSwitchTile({
     required this.switchKey,
     required this.glyph,
     required this.tint,
+    this.tintBackground = false,
     required this.title,
     this.titleTrailing,
     required this.subtitle,
@@ -1508,6 +1640,7 @@ class _BackupSwitchTile extends StatelessWidget {
   final Key switchKey;
   final CloudFilesGlyph glyph;
   final Color tint;
+  final bool tintBackground;
   final String title;
   final Widget? titleTrailing;
   final String subtitle;
@@ -1524,38 +1657,57 @@ class _BackupSwitchTile extends StatelessWidget {
     return InkWell(
       onTap: interactive ? () => onChanged(!value) : null,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 56),
+        constraints: const BoxConstraints(minHeight: 60),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: CloudFilesSpacing.four,
-            vertical: CloudFilesSpacing.two + 2,
+            vertical: 10,
           ),
           child: Row(
             children: [
-              IconBadge(glyph: glyph, color: tint, size: 36),
-              const SizedBox(width: CloudFilesSpacing.three),
+              _SettingsCircleIcon(
+                glyph: glyph,
+                tint: tint,
+                tinted: tintBackground,
+              ),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (titleTrailing == null)
-                      Text(title, style: theme.textTheme.titleSmall)
+                      Text(
+                        title,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      )
                     else
                       Row(
                         children: [
                           Flexible(
                             child: Text(
                               title,
-                              style: theme.textTheme.titleSmall,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                           const SizedBox(width: CloudFilesSpacing.two),
                           titleTrailing!,
                         ],
                       ),
-                    const SizedBox(height: 2),
-                    Text(subtitle, style: theme.textTheme.bodySmall),
+                    const SizedBox(height: 1),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 12.5,
+                        color: CloudFilesColors.textSecondary,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -1565,7 +1717,7 @@ class _BackupSwitchTile extends StatelessWidget {
                 label: semanticsLabel,
                 toggled: value,
                 child: SizedBox(
-                  width: 44,
+                  width: 48,
                   height: 40,
                   child: Center(
                     child: busy
@@ -1575,7 +1727,7 @@ class _BackupSwitchTile extends StatelessWidget {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : Transform.scale(
-                            scale: 0.86,
+                            scale: 0.88,
                             child: Switch(
                               key: switchKey,
                               value: value,
@@ -1600,6 +1752,7 @@ class _SettingsTile extends StatelessWidget {
     super.key,
     required this.glyph,
     this.tint,
+    this.tintBackground = false,
     required this.title,
     required this.subtitle,
     this.trailingIcon = CloudFilesGlyph.chevronRight,
@@ -1610,6 +1763,7 @@ class _SettingsTile extends StatelessWidget {
 
   final CloudFilesGlyph glyph;
   final Color? tint;
+  final bool tintBackground;
   final String title;
   final String subtitle;
   final CloudFilesGlyph? trailingIcon;
@@ -1621,22 +1775,41 @@ class _SettingsTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final content = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
+      constraints: const BoxConstraints(minHeight: 60),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: CloudFilesSpacing.four,
-          vertical: CloudFilesSpacing.two + 2,
+          vertical: 10,
         ),
         child: Row(
           children: [
+            _SettingsCircleIcon(
+              glyph: glyph,
+              tint: tint ?? CloudFilesColors.textSecondary,
+              tinted: tintBackground,
+            ),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: theme.textTheme.titleSmall),
-                  const SizedBox(height: 2),
-                  Text(subtitle, style: theme.textTheme.bodySmall),
+                  Text(
+                    title,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: 12.5,
+                      color: CloudFilesColors.textSecondary,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -1655,7 +1828,7 @@ class _SettingsTile extends StatelessWidget {
                 trailing!,
               ],
               if (onTap != null && trailingIcon != null) ...[
-                const SizedBox(width: 2),
+                const SizedBox(width: 4),
                 CloudFilesIcon(
                   trailingIcon!,
                   size: 18,
