@@ -6,7 +6,7 @@ CloudFiles is an open-source, privacy-first Android file manager that gives you 
 
 Every file, filename, folder structure, thumbnail, and metadata log is encrypted on your phone with **XChaCha20-Poly1305** *before* it ever touches Telegram.
 
-> **Version:** `0.11.0+17` &nbsp;|&nbsp; **Platform:** Android 8.0+ (arm64-v8a / x86_64) &nbsp;|&nbsp; **License:** [MIT](LICENSE) &nbsp;|&nbsp; **Languages:** English, Español, हिन्दी
+> **Version:** `0.12.0+18` &nbsp;|&nbsp; **Platform:** Android 8.0+ (arm64-v8a / x86_64) &nbsp;|&nbsp; **License:** [MIT](LICENSE)
 
 ---
 

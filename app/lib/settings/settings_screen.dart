@@ -20,7 +20,6 @@ import '../security/safe_folder_lock_screen.dart';
 import '../security/storage_permissions.dart';
 import '../ui/cloudfiles_feedback.dart';
 import '../ui/cloudfiles_icons.dart';
-import '../ui/locale_store.dart';
 import '../ui/motion.dart';
 import '../ui/theme.dart';
 import '../ui/tokens.dart';
@@ -52,7 +51,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _scrollController = ScrollController();
   var _exporting = false;
   var _savingTheme = false;
-  var _savingLocale = false;
   var _savingOcr = false;
   var _savingResilient = false;
 
@@ -62,13 +60,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     super.dispose();
   }
 
+  Future<void> _openUrl(String url) async {
+    try {
+      final opened = await const MethodChannel('cloudfiles/share_inbox')
+          .invokeMethod<bool>('openUrl', {'url': url});
+      if (opened == true) return;
+    } on Object {
+      // Fallback to clipboard copy below.
+    }
+    await Clipboard.setData(ClipboardData(text: url));
+    if (mounted) {
+      CloudFilesToast.show(context, 'Link copied: $url');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     Theme.of(context);
     final l10n = context.l10n;
     final mode = ref.watch(themeModeProvider).valueOrNull ?? ThemeMode.system;
-    final localePreference =
-        ref.watch(localeProvider).valueOrNull ?? localeSystem;
     final ocrEnabled = ref.watch(ocrEnabledProvider).valueOrNull ?? false;
     final resilientEnabled =
         ref.watch(resilientModeEnabledProvider).valueOrNull ?? false;
@@ -111,9 +121,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             final inset = constraints.maxWidth > 720
                 ? (constraints.maxWidth - 720) / 2
                 : 0.0;
-            final versionLabel = update.currentVersion == null
-                ? 'v0.10.0'
-                : 'v${displayCloudFilesVersion(update.currentVersion!)}';
             return ListView(
               controller: _scrollController,
               padding: EdgeInsets.fromLTRB(inset, 8, inset, 40),
@@ -128,7 +135,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                 ),
 
-                _appearanceSection(mode, localePreference),
+                _appearanceSection(mode),
 
                 _BackupSection(
                   resilientEnabled: resilientEnabled,
@@ -156,13 +163,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     _SettingsRow(
                       key: const ValueKey('settings-trash'),
                       title: l10n.settingsTrashTitle,
-                      subtitle: l10n.settingsTrashSubtitle,
+                      subtitle: 'Restore or delete permanently',
                       onTap: _openTrash,
                     ),
                     _SettingsSwitchRow(
                       switchKey: const ValueKey('settings-ocr-toggle'),
                       title: l10n.settingsOcrTitle,
-                      subtitle: l10n.settingsOcrSubtitle,
+                      subtitle: 'Search text inside photos and PDFs',
                       semanticsLabel: l10n.settingsOcrSemantics,
                       value: ocrEnabled,
                       busy: _savingOcr,
@@ -171,7 +178,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     _SettingsRow(
                       key: const ValueKey('settings-files-permission'),
                       title: 'Files & media access',
-                      subtitle: 'Permission to browse device files',
+                      subtitle: 'Manage device storage permission',
                       onTap: () async {
                         final granted = await StoragePermissions.isGranted();
                         if (!granted) {
@@ -192,7 +199,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       title: l10n.settingsExportTitle,
                       subtitle: _exporting
                           ? l10n.settingsExportSubtitleProgress
-                          : l10n.settingsExportSubtitle,
+                          : 'Save decrypted copies to a folder',
                       busy: _exporting,
                       onTap: _exporting ? null : _exportAll,
                     ),
@@ -200,7 +207,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
 
                 _SettingsGroup(
-                  title: l10n.settingsAboutSection,
+                  title: 'About & Support',
                   children: [
                     _SettingsRow(
                       key: const ValueKey('settings-updates'),
@@ -209,16 +216,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       onTap: _openUpdates,
                     ),
                     _SettingsRow(
-                      title: l10n.settingsWhereFilesTitle,
-                      subtitle: l10n.settingsWhereFilesSubtitle,
-                      maxSubtitleLines: 2,
-                      trailingIcon: null,
+                      key: const ValueKey('settings-channel'),
+                      title: 'Announcements Channel',
+                      subtitle: 't.me/BootScreenlabs',
+                      onTap: () => _openUrl('https://t.me/BootScreenlabs'),
                     ),
                     _SettingsRow(
+                      key: const ValueKey('settings-developer'),
+                      title: 'Contact Developer',
+                      subtitle: 'Bugs & feature requests · t.me/RahilAnw4r',
+                      onTap: () => _openUrl('https://t.me/RahilAnw4r'),
+                    ),
+                    _SettingsRow(
+                      key: const ValueKey('settings-github'),
                       title: l10n.settingsSourceCodeTitle,
                       subtitle: 'github.com/rahilanw4r/cloudfiles',
-                      trailingIcon: CloudFilesGlyph.copy,
-                      onTap: _copySource,
+                      onTap: () => _openUrl(cloudfilesSourceUrl),
                     ),
                     _SettingsRow(
                       key: const ValueKey('settings-privacy-policy'),
@@ -229,12 +242,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           builder: (_) => const PrivacyPolicyScreen(),
                         ),
                       ),
-                    ),
-                    _SettingsRow(
-                      title: l10n.settingsMitTitle,
-                      subtitle: l10n.settingsMitSubtitle,
-                      maxSubtitleLines: 2,
-                      trailingIcon: null,
                     ),
                   ],
                 ),
@@ -247,18 +254,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   child: Column(
                     children: [
                       Text(
-                        'CloudFiles $versionLabel',
-                        style: cloudfilesTabularStyle(
-                          Theme.of(context).textTheme.bodySmall?.copyWith(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: CloudFilesColors.textSecondary,
-                              ),
-                        ),
+                        'CloudFiles by BootScreen Labs',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: CloudFilesColors.textSecondary,
+                            ),
                       ),
                       const SizedBox(height: CloudFilesSpacing.one),
                       Text(
-                        l10n.settingsTelegramApiSubtitle,
+                        'Not affiliated with or endorsed by Telegram.',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                               fontSize: 12,
@@ -277,10 +282,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _appearanceSection(
-    ThemeMode mode,
-    String localePreference,
-  ) {
+  Widget _appearanceSection(ThemeMode mode) {
     final l10n = context.l10n;
     return _SettingsGroup(
       title: l10n.settingsAppearanceSection,
@@ -295,15 +297,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Theme',
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: CloudFilesColors.textPrimary,
-                    ),
-              ),
-              const SizedBox(height: 10),
               _SegmentedControl<ThemeMode>(
                 value: mode,
                 busy: _savingTheme,
@@ -348,55 +341,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            CloudFilesSpacing.four,
-            14,
-            CloudFilesSpacing.four,
-            14,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.settingsLanguageSection,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: CloudFilesColors.textPrimary,
-                    ),
-              ),
-              const SizedBox(height: 10),
-              _SegmentedControl<String>(
-                value: localePreference,
-                busy: _savingLocale,
-                onSelected: _setLocale,
-                options: [
-                  _SegmentOption(
-                    value: localeSystem,
-                    label: l10n.languageSystem,
-                    key: const ValueKey('language-system'),
-                  ),
-                  _SegmentOption(
-                    value: 'en',
-                    label: l10n.languageEnglish,
-                    key: const ValueKey('language-en'),
-                  ),
-                  _SegmentOption(
-                    value: 'es',
-                    label: l10n.languageSpanish,
-                    key: const ValueKey('language-es'),
-                  ),
-                  _SegmentOption(
-                    value: 'hi',
-                    label: l10n.languageHindi,
-                    key: const ValueKey('language-hi'),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
       ],
     );
   }
@@ -415,23 +359,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       CloudFilesToast.show(context, l10n.themeSaveFailed);
     } finally {
       if (mounted) setState(() => _savingTheme = false);
-    }
-  }
-
-  Future<void> _setLocale(String preference) async {
-    if (_savingLocale) return;
-    if ((ref.read(localeProvider).valueOrNull ?? localeSystem) == preference) {
-      return;
-    }
-    final l10n = context.l10n;
-    setState(() => _savingLocale = true);
-    try {
-      await ref.read(localeStoreProvider).save(preference);
-    } on Object {
-      if (!mounted) return;
-      CloudFilesToast.show(context, l10n.languageSaveFailed);
-    } finally {
-      if (mounted) setState(() => _savingLocale = false);
     }
   }
 
@@ -482,12 +409,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     Navigator.of(context).push(
       CloudFilesPageRoute<void>(builder: (context) => const TrashScreen()),
     );
-  }
-
-  Future<void> _copySource() async {
-    await Clipboard.setData(const ClipboardData(text: cloudfilesSourceUrl));
-    if (!mounted) return;
-    CloudFilesToast.show(context, context.l10n.settingsSourceCopied);
   }
 
   Future<void> _exportAll() async {
@@ -794,15 +715,44 @@ class _SecuritySectionState extends ConsumerState<_SecuritySection> {
         _SettingsRow(
           key: const ValueKey('settings-safe-folder-lock'),
           title: 'Safe Folder lock',
-          subtitle: 'Set or change PIN, pattern, or fingerprint lock',
-          onTap: () => Navigator.of(context).push(
-            CloudFilesPageRoute<void>(
-              builder: (ctx) => SafeFolderLockScreen(
-                isSetup: true,
-                onUnlocked: () => Navigator.of(ctx).pop(),
+          subtitle: 'Set or change PIN, pattern, or fingerprint',
+          onTap: () async {
+            final current =
+                await ref.read(safeFolderLockStoreProvider).load();
+            if (!context.mounted) return;
+            await Navigator.of(context).push(
+              CloudFilesPageRoute<void>(
+                builder: (ctx) => SafeFolderLockScreen(
+                  isSetup: true,
+                  existingConfig: current,
+                  onUnlocked: () => Navigator.of(ctx).pop(),
+                ),
               ),
-            ),
-          ),
+            );
+            ref.invalidate(safeFolderLockConfigProvider);
+          },
+        ),
+        Consumer(
+          builder: (context, ref, _) {
+            final config =
+                ref.watch(safeFolderLockConfigProvider).valueOrNull;
+            if (config == null) return const SizedBox.shrink();
+            return _SettingsSwitchRow(
+              switchKey: const ValueKey('settings-safe-folder-biometric'),
+              title: 'Safe Folder fingerprint',
+              subtitle: config.useBiometrics
+                  ? 'Fingerprint unlock enabled'
+                  : 'Off — PIN or pattern only',
+              semanticsLabel: 'Safe Folder fingerprint unlock',
+              value: config.useBiometrics,
+              onChanged: (enabled) async {
+                await ref
+                    .read(safeFolderLockStoreProvider)
+                    .updateBiometrics(enabled);
+                ref.invalidate(safeFolderLockConfigProvider);
+              },
+            );
+          },
         ),
         _SettingsRow(
           key: const ValueKey('settings-safe-folder-reset'),
@@ -858,12 +808,6 @@ class _SecuritySectionState extends ConsumerState<_SecuritySection> {
               builder: (_) => const PrivacyDashboardScreen(),
             ),
           ),
-        ),
-        _SettingsRow(
-          title: l10n.settingsLocalIndexTitle,
-          subtitle: l10n.settingsLocalIndexSubtitle,
-          maxSubtitleLines: 2,
-          trailingIcon: null,
         ),
       ],
     );
@@ -1135,8 +1079,8 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
         ),
         _SettingsRow(
           key: const ValueKey('backup-google-photos'),
-          title: 'Back up Google Photos',
-          subtitle: 'Pick photos & videos from your device to encrypt & back up',
+          title: 'Photos & videos backup',
+          subtitle: 'Select device photos or Google Photos exports',
           onTap: () => pickAndAddFiles(context, ref),
         ),
         _SettingsRow(

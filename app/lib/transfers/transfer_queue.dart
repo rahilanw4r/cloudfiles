@@ -330,7 +330,7 @@ class TransferQueue {
     int? bundleThresholdBytes = 64 * 1024,
     int bundleMaxBytes = 16 * 1024 * 1024,
     Duration bundleIdleDelay = const Duration(seconds: 2),
-    int maxConcurrentJobs = 3,
+    int maxConcurrentJobs = 4,
     int partConcurrency = 2,
     UriStageCallback? uriStage,
     UriCancelCallback? uriCancel,

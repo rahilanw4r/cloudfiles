@@ -1127,15 +1127,7 @@ class _TimelineDateHeaderDelegate extends SliverPersistentHeaderDelegate {
         header: true,
         child: ColoredBox(
           color: CloudFilesColors.background,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: CloudFilesColors.hairline.withOpacity(0.7),
-                ),
-              ),
-            ),
-            child: Padding(
+          child: Padding(
               padding: const EdgeInsetsDirectional.only(
                 start: CloudFilesSpacing.page,
                 end: CloudFilesSpacing.one,
@@ -1176,7 +1168,6 @@ class _TimelineDateHeaderDelegate extends SliverPersistentHeaderDelegate {
             ),
           ),
         ),
-      ),
     );
   }
 

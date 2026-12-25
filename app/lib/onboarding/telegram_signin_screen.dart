@@ -192,6 +192,11 @@ class _TelegramSignInScreenState extends State<TelegramSignInScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _phoneController.addListener(() {
+      if (_busyAction && mounted) {
+        setState(() => _busyAction = false);
+      }
+    });
     final bundled = _bundled;
     if (bundled == null) return;
     _pendingApiId = bundled.apiId;
@@ -750,7 +755,10 @@ class _TelegramSignInScreenState extends State<TelegramSignInScreen>
               height: 56,
               child: OutlinedButton.icon(
                 key: const ValueKey('telegram-country-code'),
-                onPressed: _busyAction ? null : _pickCountry,
+                onPressed: () {
+                  if (_busyAction) setState(() => _busyAction = false);
+                  _pickCountry();
+                },
                 icon: const CloudFilesIcon(CloudFilesGlyph.chevronDown, size: 18),
                 label: Text(_dialCode),
               ),
@@ -766,6 +774,20 @@ class _TelegramSignInScreenState extends State<TelegramSignInScreen>
             ),
           ],
         ),
+        if (_busyAction)
+          Align(
+            alignment: Alignment.center,
+            child: TextButton(
+              key: const ValueKey('telegram-edit-phone'),
+              onPressed: () {
+                setState(() {
+                  _busyAction = false;
+                  _error = null;
+                });
+              },
+              child: const Text('Edit number / Cancel'),
+            ),
+          ),
       ],
       primaryKey: const ValueKey('telegram-phone-submit'),
       primaryLabel: l10n.telegramSendCode,

@@ -144,6 +144,25 @@ class SafeFolderLockStore {
         config.answerHash;
   }
 
+  Future<SafeFolderLockConfig?> updateBiometrics(bool enabled) async {
+    final current = await load();
+    if (current == null) return null;
+    final updated = SafeFolderLockConfig(
+      type: current.type,
+      secretSalt: current.secretSalt,
+      secretHash: current.secretHash,
+      useBiometrics: enabled,
+      securityQuestion: current.securityQuestion,
+      answerSalt: current.answerSalt,
+      answerHash: current.answerHash,
+    );
+    await _storage.write(
+      key: _storageKey,
+      value: jsonEncode(updated.toJson()),
+    );
+    return updated;
+  }
+
   Future<void> clear() async {
     await _storage.delete(key: _storageKey);
   }

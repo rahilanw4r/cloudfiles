@@ -35,7 +35,7 @@ class _SafeFolderLockScreenState extends ConsumerState<SafeFolderLockScreen> {
   _SetupStage _stage = _SetupStage.chooseType;
   SafeFolderLockType _selectedType = SafeFolderLockType.pin;
   String _firstSecret = '';
-  bool _useBiometrics = true;
+  bool _useBiometrics = false;
   String _question = safeFolderSecurityQuestions.first;
   final _answerController = TextEditingController();
 
@@ -49,6 +49,10 @@ class _SafeFolderLockScreenState extends ConsumerState<SafeFolderLockScreen> {
   void initState() {
     super.initState();
     final existing = widget.existingConfig;
+    if (existing != null) {
+      _useBiometrics = existing.useBiometrics;
+      _selectedType = existing.type;
+    }
     if (!widget.isSetup && existing != null && existing.useBiometrics) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _tryBiometric());
     }

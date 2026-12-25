@@ -27,7 +27,7 @@ export 'thumbnail_generator.dart' show maxThumbnailSourceBytes;
 
 /// One file version is grouped into parts of 16 blocks of 256 KiB.
 const int importBlockSize = 256 * 1024;
-const int importPartBlockCount = 16;
+const int importPartBlockCount = 64;
 
 /// The demo imports the whole file into memory, so it caps the size.
 const int maxImportBytes = 32 * 1024 * 1024;
