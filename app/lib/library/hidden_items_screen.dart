@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../db/database.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
+import '../security/safe_folder_lock.dart';
+import '../security/safe_folder_lock_screen.dart';
 import '../ui/components.dart';
 import '../ui/cloudfiles_feedback.dart';
 import '../ui/cloudfiles_icons.dart';
@@ -14,7 +16,8 @@ import '../ui/tokens.dart';
 import 'add_files_helper.dart';
 import 'favorites_store.dart';
 
-/// Lists nodes hidden from the library with a one-tap Unhide action.
+/// Lists nodes hidden from the library with PIN/pattern/fingerprint lock
+/// protection and a one-tap Unhide action.
 class HiddenItemsScreen extends ConsumerStatefulWidget {
   const HiddenItemsScreen({super.key});
 
@@ -29,6 +32,9 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
   List<NodeRow> _nodes = const [];
   var _hiddenLoaded = false;
   var _nodesLoaded = false;
+  var _lockChecked = false;
+  var _unlocked = false;
+  SafeFolderLockConfig? _lockConfig;
   final Set<String> _unhiding = <String>{};
 
   bool get _loaded => _hiddenLoaded && _nodesLoaded;
@@ -36,6 +42,7 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
   @override
   void initState() {
     super.initState();
+    _checkLock();
     final db = ref.read(databaseProvider);
     _hiddenSub = db.watchHiddenIds().listen((ids) {
       if (!mounted) return;
@@ -51,6 +58,29 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
         _nodesLoaded = true;
       });
     });
+  }
+
+  Future<void> _checkLock() async {
+    final config = await ref.read(safeFolderLockStoreProvider).load();
+    if (!mounted) return;
+    setState(() {
+      _lockConfig = config;
+      _lockChecked = true;
+    });
+  }
+
+  Future<void> _changeLock() async {
+    final ok = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (ctx) => SafeFolderLockScreen(
+          isSetup: true,
+          onUnlocked: () => Navigator.of(ctx).pop(true),
+        ),
+      ),
+    );
+    if (ok == true && mounted) {
+      await _checkLock();
+    }
   }
 
   @override
@@ -78,6 +108,26 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_lockChecked) {
+      return Scaffold(
+        backgroundColor: CloudFilesColors.background,
+        body: const Center(child: CloudFilesLoadingBlock()),
+      );
+    }
+    if (!_unlocked) {
+      return SafeFolderLockScreen(
+        isSetup: _lockConfig == null,
+        existingConfig: _lockConfig,
+        onUnlocked: () async {
+          final updated = await ref.read(safeFolderLockStoreProvider).load();
+          if (!mounted) return;
+          setState(() {
+            _lockConfig = updated;
+            _unlocked = true;
+          });
+        },
+      );
+    }
     final l10n = context.l10n;
     final loadThumbnail = ref.read(vaultServiceProvider).thumbnailEntryFor;
     final items = [
@@ -100,6 +150,17 @@ class _HiddenItemsScreenState extends ConsumerState<HiddenItemsScreen> {
           },
         ),
         title: const Text('Safe folder'),
+        actions: [
+          IconButton(
+            key: const ValueKey('safe-folder-change-lock'),
+            tooltip: 'Change lock',
+            icon: Icon(
+              Icons.lock_reset_rounded,
+              color: CloudFilesColors.textPrimary,
+            ),
+            onPressed: _changeLock,
+          ),
+        ],
       ),
       floatingActionButton: CloudFilesAddButton(
         onPressed: () => pickAndAddFiles(

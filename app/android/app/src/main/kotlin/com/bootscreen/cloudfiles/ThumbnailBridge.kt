@@ -136,6 +136,9 @@ class ThumbnailBridge(
             var frame = if (targetUs > 0L) {
                 retriever.getFrameAtTime(
                     targetUs,
+                    MediaMetadataRetriever.OPTION_CLOSEST,
+                ) ?: retriever.getFrameAtTime(
+                    targetUs,
                     MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
                 )
             } else {
@@ -143,6 +146,9 @@ class ThumbnailBridge(
             }
             if (frame == null) {
                 frame = retriever.getFrameAtTime(
+                    0L,
+                    MediaMetadataRetriever.OPTION_CLOSEST,
+                ) ?: retriever.getFrameAtTime(
                     0L,
                     MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
                 )
@@ -298,12 +304,12 @@ class ThumbnailBridge(
         private const val TIMEOUT_MS = 8000L
         private const val MAX_WORKERS = 2
         private const val MAX_QUEUE = 4
-        private const val MAX_DIMENSION = 256
-        private const val JPEG_QUALITY = 75
-        private const val MAX_JPEG_BYTES = 512 * 1024
-        private const val MAX_ARTWORK_BYTES = 4 * 1024 * 1024
+        private const val MAX_DIMENSION = 720
+        private const val JPEG_QUALITY = 92
+        private const val MAX_JPEG_BYTES = 2 * 1024 * 1024
+        private const val MAX_ARTWORK_BYTES = 8 * 1024 * 1024
         private const val MAX_ARTWORK_DIMENSION = 8192
-        private const val MAX_DECODE_DIMENSION = 512
+        private const val MAX_DECODE_DIMENSION = 1440
         private val ALLOWED_HOSTS = setOf("127.0.0.1", "localhost", "::1")
     }
 }

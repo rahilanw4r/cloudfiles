@@ -21,6 +21,7 @@ import '../ui/format.dart';
 import '../ui/liquid_surface.dart';
 import '../ui/cloudfiles_feedback.dart';
 import '../ui/cloudfiles_icons.dart';
+import '../ui/locale_store.dart';
 import '../ui/theme.dart';
 import '../ui/tokens.dart';
 import '../vault/thumbnail_cache.dart';
@@ -316,15 +317,16 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       if (path.isNotEmpty)
         SliverToBoxAdapter(child: _breadcrumbs(context, path)),
       if (isRoot && ready.hasValue) ..._homeExtras(context, summary: _summary),
-      if (_rows.isNotEmpty || _typeFilter != FileFilter.all)
+      if (!isRoot && (_rows.isNotEmpty || _typeFilter != FileFilter.all))
         SliverToBoxAdapter(child: _viewBar(context, isRoot: isRoot)),
-      ..._content(
-        context,
-        ready: ready,
-        rows: visibleRows,
-        isRoot: isRoot,
-      ),
-      _footerSliver(context),
+      if (!isRoot)
+        ..._content(
+          context,
+          ready: ready,
+          rows: visibleRows,
+          isRoot: isRoot,
+        ),
+      if (!isRoot) _footerSliver(context),
       const SliverToBoxAdapter(child: SizedBox(height: 24)),
     ];
     return PopScope(
@@ -338,7 +340,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         key: _messengerKey,
         child: Scaffold(
           key: _scaffoldKey,
-          endDrawer: isRoot ? _homeDrawer(context) : null,
+          drawer: isRoot ? _homeDrawer(context) : null,
           backgroundColor: CloudFilesColors.background,
           bottomNavigationBar: AnimatedSwitcher(
             duration: cloudfilesFade(context),
@@ -723,8 +725,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   Widget _homeDrawer(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final telegramConnected =
-        ref.watch(telegramBackendProvider).valueOrNull == 'telegram';
+    final currentMode =
+        ref.watch(themeModeProvider).valueOrNull ?? ThemeMode.system;
+    final currentLocale =
+        ref.watch(localeProvider).valueOrNull ?? localeSystem;
 
     Widget drawerItem({
       required Key key,
@@ -735,25 +739,16 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     }) {
       return ListTile(
         key: key,
-        leading: Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            color: CloudFilesColors.isDark
-                ? Colors.white.withOpacity(0.06)
-                : Colors.black.withOpacity(0.05),
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: Icon(
-            icon,
-            size: 18,
-            color: iconColor ?? CloudFilesColors.textSecondary,
-          ),
+        dense: true,
+        leading: Icon(
+          icon,
+          size: 21,
+          color: iconColor ?? CloudFilesColors.textSecondary,
         ),
         title: Text(
           label,
           style: theme.textTheme.bodyMedium?.copyWith(
+            fontSize: 15,
             fontWeight: FontWeight.w500,
             color: CloudFilesColors.textPrimary,
           ),
@@ -769,69 +764,125 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       );
     }
 
+    Widget chip<T>({
+      required bool selected,
+      required String label,
+      required VoidCallback onTap,
+    }) {
+      return Expanded(
+        child: Material(
+          color: selected
+              ? CloudFilesColors.accent
+              : CloudFilesColors.surfaceRaised,
+          borderRadius: BorderRadius.circular(8),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onTap();
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontSize: 12,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    color: selected
+                        ? CloudFilesColors.onAccent
+                        : CloudFilesColors.textPrimary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Drawer(
       backgroundColor: CloudFilesColors.background,
       surfaceTintColor: Colors.transparent,
       child: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 16),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
               child: Row(
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(10),
                     child: Image.asset(
                       'assets/img/logo.png',
-                      width: 38,
-                      height: 38,
+                      width: 34,
+                      height: 34,
                       fit: BoxFit.cover,
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'CloudFiles',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        Text(
-                          telegramConnected
-                              ? 'Telegram connected'
-                              : 'On-device vault',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: telegramConnected
-                                ? CloudFilesColors.success
-                                : CloudFilesColors.textSecondary,
-                          ),
-                        ),
-                      ],
+                  Text(
+                    'CloudFiles',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.3,
+                      color: CloudFilesColors.textPrimary,
                     ),
                   ),
                 ],
               ),
             ),
             Divider(height: 1, color: CloudFilesColors.hairline),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             drawerItem(
-              key: const ValueKey('drawer-settings'),
-              icon: Icons.settings_outlined,
-              iconColor: CloudFilesColors.accent,
-              label: l10n.tabSettings,
-              onTap: () => ref.read(selectedTabProvider.notifier).state = 2,
+              key: const ValueKey('drawer-recent'),
+              icon: Icons.schedule_rounded,
+              label: l10n.tabRecent,
+              onTap: () => ref.read(selectedTabProvider.notifier).state = 1,
             ),
+            drawerItem(
+              key: const ValueKey('drawer-favorites'),
+              icon: Icons.star_outline_rounded,
+              label: l10n.favoritesTitle,
+              onTap: _openFavorites,
+            ),
+            drawerItem(
+              key: const ValueKey('drawer-safe-folder'),
+              icon: Icons.lock_outline_rounded,
+              label: 'Safe Folder',
+              onTap: _openHiddenItems,
+            ),
+            drawerItem(
+              key: const ValueKey('drawer-tags'),
+              icon: Icons.label_outline_rounded,
+              label: l10n.ocrTagsLabel,
+              onTap: _openTags,
+            ),
+            drawerItem(
+              key: const ValueKey('drawer-new-folder'),
+              icon: Icons.create_new_folder_outlined,
+              label: l10n.libraryNewFolder,
+              onTap: _newFolder,
+            ),
+            const SizedBox(height: 6),
+            Divider(height: 1, color: CloudFilesColors.hairline),
+            const SizedBox(height: 6),
             drawerItem(
               key: const ValueKey('drawer-storage'),
               icon: Icons.storage_outlined,
               label: l10n.storageTitle,
               onTap: _openStorage,
+            ),
+            drawerItem(
+              key: const ValueKey('drawer-transfers'),
+              icon: Icons.swap_vert_rounded,
+              label: l10n.transfersTitle,
+              onTap: () =>
+                  ref.read(transfersOpenProvider.notifier).state = true,
             ),
             drawerItem(
               key: const ValueKey('drawer-health'),
@@ -844,11 +895,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               ),
             ),
             drawerItem(
-              key: const ValueKey('drawer-transfers'),
-              icon: Icons.swap_vert_rounded,
-              label: l10n.transfersTitle,
-              onTap: () =>
-                  ref.read(transfersOpenProvider.notifier).state = true,
+              key: const ValueKey('drawer-backup-photos'),
+              icon: Icons.add_to_photos_outlined,
+              label: 'Back up Google Photos',
+              onTap: () => pickAndAddFiles(context, ref),
             ),
             drawerItem(
               key: const ValueKey('drawer-trash'),
@@ -860,9 +910,96 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Divider(height: 1, color: CloudFilesColors.hairline),
-            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+              child: Text(
+                l10n.settingsAppearanceSection,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: CloudFilesColors.textSecondary,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  chip(
+                    selected: currentMode == ThemeMode.system,
+                    label: l10n.themeSystem,
+                    onTap: () =>
+                        ref.read(themeModeStoreProvider).save(ThemeMode.system),
+                  ),
+                  const SizedBox(width: 6),
+                  chip(
+                    selected: currentMode == ThemeMode.light,
+                    label: l10n.themeLight,
+                    onTap: () =>
+                        ref.read(themeModeStoreProvider).save(ThemeMode.light),
+                  ),
+                  const SizedBox(width: 6),
+                  chip(
+                    selected: currentMode == ThemeMode.dark,
+                    label: l10n.themeDark,
+                    onTap: () =>
+                        ref.read(themeModeStoreProvider).save(ThemeMode.dark),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+              child: Text(
+                l10n.settingsLanguageSection,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: CloudFilesColors.textSecondary,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  chip(
+                    selected: currentLocale == localeSystem,
+                    label: l10n.languageSystem,
+                    onTap: () =>
+                        ref.read(localeStoreProvider).save(localeSystem),
+                  ),
+                  const SizedBox(width: 4),
+                  chip(
+                    selected: currentLocale == 'en',
+                    label: 'EN',
+                    onTap: () => ref.read(localeStoreProvider).save('en'),
+                  ),
+                  const SizedBox(width: 4),
+                  chip(
+                    selected: currentLocale == 'es',
+                    label: 'ES',
+                    onTap: () => ref.read(localeStoreProvider).save('es'),
+                  ),
+                  const SizedBox(width: 4),
+                  chip(
+                    selected: currentLocale == 'hi',
+                    label: 'हिन्दी',
+                    onTap: () => ref.read(localeStoreProvider).save('hi'),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            Divider(height: 1, color: CloudFilesColors.hairline),
+            const SizedBox(height: 6),
+            drawerItem(
+              key: const ValueKey('drawer-settings'),
+              icon: Icons.settings_outlined,
+              iconColor: CloudFilesColors.accent,
+              label: l10n.tabSettings,
+              onTap: () => ref.read(selectedTabProvider.notifier).state = 2,
+            ),
             drawerItem(
               key: const ValueKey('drawer-privacy'),
               icon: Icons.lock_outline_rounded,
@@ -901,22 +1038,89 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final allSelected = visible.isNotEmpty &&
         visible.every((row) => _selected.contains(row.id));
     final isRoot = path.isEmpty && !_selecting;
+    if (isRoot) {
+      return SliverAppBar(
+        pinned: true,
+        floating: true,
+        toolbarHeight: 68,
+        automaticallyImplyLeading: false,
+        titleSpacing: CloudFilesSpacing.page,
+        backgroundColor: CloudFilesColors.background,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        title: Material(
+          color: CloudFilesColors.surfaceRaised,
+          borderRadius: BorderRadius.circular(CloudFilesRadii.full),
+          clipBehavior: Clip.antiAlias,
+          child: Container(
+            height: 48,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(CloudFilesRadii.full),
+              border: Border.all(color: CloudFilesColors.hairline),
+            ),
+            child: Row(
+              children: [
+                IconButton(
+                  key: const ValueKey('home-menu-drawer'),
+                  tooltip: 'Menu',
+                  onPressed: () {
+                    HapticFeedback.selectionClick();
+                    _scaffoldKey.currentState?.openDrawer();
+                  },
+                  icon: Icon(
+                    Icons.menu_rounded,
+                    size: 22,
+                    color: CloudFilesColors.textPrimary,
+                  ),
+                ),
+                Expanded(
+                  child: InkWell(
+                    key: const ValueKey('home-search-pill'),
+                    onTap: _openSearch,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        l10n.searchHint,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontSize: 15,
+                          color: CloudFilesColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  key: const ValueKey('home-search-icon'),
+                  tooltip: l10n.librarySearchTooltip,
+                  onPressed: _openSearch,
+                  icon: Icon(
+                    Icons.search_rounded,
+                    size: 22,
+                    color: CloudFilesColors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     return SliverAppBar(
       pinned: true,
-      toolbarHeight: isRoot ? 54 : 56,
+      toolbarHeight: 56,
       backgroundColor: CloudFilesColors.background,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
       flexibleSpace: DecoratedBox(
         decoration: BoxDecoration(
           color: CloudFilesColors.background,
-          border: isRoot
-              ? null
-              : Border(
-                  bottom: BorderSide(
-                    color: CloudFilesColors.hairline.withOpacity(0.6),
-                  ),
-                ),
+          border: Border(
+            bottom: BorderSide(
+              color: CloudFilesColors.hairline.withOpacity(0.6),
+            ),
+          ),
         ),
         child: const SizedBox.expand(),
       ),
@@ -927,51 +1131,24 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               onPressed: _endSelection,
               icon: const CloudFilesIcon(CloudFilesGlyph.close),
             )
-          : path.isNotEmpty
-              ? IconButton(
-                  tooltip: l10n.actionBack,
-                  onPressed: () => _jumpTo(path, path.length - 1),
-                  icon: const CloudFilesIcon(CloudFilesGlyph.back),
-                )
-              : null,
-      automaticallyImplyLeading: false,
-      titleSpacing: isRoot ? CloudFilesSpacing.page : 0,
-      title: isRoot
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.lock_outline_rounded,
-                  size: 20,
-                  color: CloudFilesColors.textSecondary,
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    'CloudFiles',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.3,
-                      color: CloudFilesColors.textPrimary,
-                    ),
-                  ),
-                ),
-              ],
-            )
-          : Semantics(
-              identifier: 'library-title',
-              header: true,
-              child: Text(
-                title,
-                key: const ValueKey('library-title'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.headlineSmall,
-              ),
+          : IconButton(
+              tooltip: l10n.actionBack,
+              onPressed: () => _jumpTo(path, path.length - 1),
+              icon: const CloudFilesIcon(CloudFilesGlyph.back),
             ),
+      automaticallyImplyLeading: false,
+      titleSpacing: 0,
+      title: Semantics(
+        identifier: 'library-title',
+        header: true,
+        child: Text(
+          title,
+          key: const ValueKey('library-title'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.headlineSmall,
+        ),
+      ),
       actions: [
         if (_selecting) ...[
           TextButton(
@@ -1006,22 +1183,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               ),
             ),
           ),
-          if (isRoot)
-            IconButton(
-              key: const ValueKey('home-menu-drawer'),
-              tooltip: 'Menu',
-              constraints:
-                  const BoxConstraints.tightFor(width: 44, height: 44),
-              onPressed: () {
-                HapticFeedback.selectionClick();
-                _scaffoldKey.currentState?.openEndDrawer();
-              },
-              icon: Icon(
-                Icons.menu_rounded,
-                size: 24,
-                color: CloudFilesColors.textPrimary,
-              ),
-            ),
           const SizedBox(width: CloudFilesSpacing.two),
         ],
       ],
@@ -1395,111 +1556,179 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     ];
 
     return [
-      // Clean neutral storage summary row
-      SliverToBoxAdapter(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            CloudFilesSpacing.page,
-            CloudFilesSpacing.two,
-            CloudFilesSpacing.page,
-            CloudFilesSpacing.one,
-          ),
-          child: Material(
-            color: CloudFilesColors.surface,
-            borderRadius: BorderRadius.circular(14),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: _openStorage,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 14,
-                ),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: CloudFilesColors.hairline),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          formatBytes(totalBytes),
-                          style: cloudfilesTabularStyle(
-                            theme.textTheme.titleLarge?.copyWith(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: -0.3,
-                              color: CloudFilesColors.textPrimary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            '${effective.files} ${effective.files == 1 ? 'file stored' : 'files stored'}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: cloudfilesTabularStyle(
-                              theme.textTheme.bodySmall?.copyWith(
-                                color: CloudFilesColors.textSecondary,
-                              ),
-                            ),
-                          ),
-                        ),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          size: 20,
-                          color: CloudFilesColors.textSecondary,
-                        ),
-                      ],
+      // Recent horizontal slider (Google Files style)
+      if (recentRows.isNotEmpty) ...[
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              CloudFilesSpacing.page,
+              CloudFilesSpacing.one,
+              CloudFilesSpacing.two,
+              CloudFilesSpacing.one,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.tabRecent,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: CloudFilesColors.textPrimary,
                     ),
-                    const SizedBox(height: 10),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(999),
-                      child: SizedBox(
-                        height: 4,
-                        child: totalBytes <= 0
-                            ? ColoredBox(color: CloudFilesColors.hairline)
-                            : Row(
-                                children: [
-                                  for (final (bytes, color) in barParts)
-                                    if (bytes > 0)
-                                      Expanded(
-                                        flex: math.max(
-                                          1,
-                                          ((bytes / safeTotal) * 1000).round(),
-                                        ),
-                                        child: ColoredBox(color: color),
-                                      ),
-                                ],
-                              ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                TextButton(
+                  key: const ValueKey('home-recent-see-all'),
+                  onPressed: () {
+                    HapticFeedback.selectionClick();
+                    ref.read(selectedTabProvider.notifier).state = 1;
+                  },
+                  child: Text(
+                    'See all',
+                    style: TextStyle(
+                      color: CloudFilesColors.accent,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
-      ),
+        SliverToBoxAdapter(
+          child: SizedBox(
+            height: 194,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(
+                horizontal: CloudFilesSpacing.page,
+              ),
+              itemCount: recentRows.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (context, i) {
+                final row = recentRows[i];
+                final isVideo =
+                    videoExtensions.contains(p.extension(row.name).toLowerCase());
+                return SizedBox(
+                  key: ValueKey('home-recent-${row.id}'),
+                  width: 146,
+                  child: Material(
+                    color: CloudFilesColors.surface,
+                    borderRadius: BorderRadius.circular(18),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        Navigator.of(context).push(
+                          CloudFilesPageRoute<void>(
+                            builder: (_) => ViewerScreen(
+                              nodeId: row.id,
+                              name: row.name,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Positioned.fill(
+                            child: FileTile(
+                              nodeId: row.id,
+                              name: row.name,
+                              size: 194,
+                              loadThumbnail: _loadThumbnail,
+                            ),
+                          ),
+                          if (isVideo)
+                            Center(
+                              child: Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withOpacity(0.55),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.play_arrow_rounded,
+                                  color: Colors.white,
+                                  size: 24,
+                                ),
+                              ),
+                            ),
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: Container(
+                              padding: const EdgeInsets.fromLTRB(10, 26, 10, 10),
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.transparent,
+                                    Colors.black.withOpacity(0.72),
+                                  ],
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    row.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 1),
+                                  Text(
+                                    relativeDate(
+                                      row.updatedPhysical,
+                                      l10n: l10n,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      fontSize: 11,
+                                      color: Colors.white.withOpacity(0.82),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ],
 
       // Browse categories (2-column grid)
       SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
             CloudFilesSpacing.page,
-            CloudFilesSpacing.three,
+            CloudFilesSpacing.four,
             CloudFilesSpacing.page,
             CloudFilesSpacing.two,
           ),
           child: Text(
             l10n.homeCategoriesTitle,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: CloudFilesColors.textSecondary,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.3,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: CloudFilesColors.textPrimary,
             ),
           ),
         ),
@@ -1603,10 +1832,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           ),
           child: Text(
             l10n.homeCollectionsTitle,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: CloudFilesColors.textSecondary,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.3,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: CloudFilesColors.textPrimary,
             ),
           ),
         ),
@@ -1636,121 +1865,108 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         ),
       ),
 
-      // Recent files preview
-      if (recentRows.isNotEmpty) ...[
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              CloudFilesSpacing.page,
-              CloudFilesSpacing.four,
-              CloudFilesSpacing.two,
-              CloudFilesSpacing.one,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.tabRecent,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: CloudFilesColors.textSecondary,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.4,
-                    ),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () {
-                    HapticFeedback.selectionClick();
-                    ref.read(selectedTabProvider.notifier).state = 1;
-                  },
-                  child: Text(
-                    'See all',
-                    style: TextStyle(
-                      color: CloudFilesColors.accent,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
+      // Compact Storage summary card
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            CloudFilesSpacing.page,
+            CloudFilesSpacing.four,
+            CloudFilesSpacing.page,
+            CloudFilesSpacing.two,
+          ),
+          child: Text(
+            l10n.storageTitle,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: CloudFilesColors.textPrimary,
             ),
           ),
         ),
-        SliverToBoxAdapter(
-          child: Column(
-            children: [
-              for (var i = 0; i < recentRows.length; i++) ...[
-                if (i > 0)
-                  Divider(
-                    height: 1,
-                    indent: 68,
-                    color: CloudFilesColors.hairline,
-                  ),
-                InkWell(
-                  key: ValueKey('home-recent-${recentRows[i].id}'),
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    Navigator.of(context).push(
-                      CloudFilesPageRoute<void>(
-                        builder: (_) => ViewerScreen(
-                          nodeId: recentRows[i].id,
-                          name: recentRows[i].name,
-                        ),
-                      ),
-                    );
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: CloudFilesSpacing.page,
-                      vertical: 10,
-                    ),
-                    child: Row(
+      ),
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.page),
+          child: Material(
+            color: CloudFilesColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: _openStorage,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 14,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: CloudFilesColors.hairline),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        FileTile(
-                          nodeId: recentRows[i].id,
-                          name: recentRows[i].name,
-                          size: 40,
-                          loadThumbnail: _loadThumbnail,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                recentRows[i].name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w500,
-                                  color: CloudFilesColors.textPrimary,
-                                ),
-                              ),
-                              const SizedBox(height: 1),
-                              Text(
-                                relativeDate(
-                                  recentRows[i].updatedPhysical,
-                                  l10n: l10n,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  fontSize: 12,
-                                  color: CloudFilesColors.textSecondary,
-                                ),
-                              ),
-                            ],
+                        Text(
+                          formatBytes(totalBytes),
+                          style: cloudfilesTabularStyle(
+                            theme.textTheme.titleLarge?.copyWith(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.3,
+                              color: CloudFilesColors.textPrimary,
+                            ),
                           ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '${effective.files} ${effective.files == 1 ? 'file stored' : 'files stored'}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: cloudfilesTabularStyle(
+                              theme.textTheme.bodySmall?.copyWith(
+                                color: CloudFilesColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 20,
+                          color: CloudFilesColors.textSecondary,
                         ),
                       ],
                     ),
-                  ),
+                    const SizedBox(height: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: SizedBox(
+                        height: 4,
+                        child: totalBytes <= 0
+                            ? ColoredBox(color: CloudFilesColors.hairline)
+                            : Row(
+                                children: [
+                                  for (final (bytes, color) in barParts)
+                                    if (bytes > 0)
+                                      Expanded(
+                                        flex: math.max(
+                                          1,
+                                          ((bytes / safeTotal) * 1000).round(),
+                                        ),
+                                        child: ColoredBox(color: color),
+                                      ),
+                                ],
+                              ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-              Divider(height: 1, color: CloudFilesColors.hairline),
-            ],
+              ),
+            ),
           ),
         ),
-      ],
+      ),
     ];
   }
 

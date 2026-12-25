@@ -130,7 +130,7 @@ final Map<String, ThemeData> _themeCache = {};
 /// rebuilding it on every app frame is wasted work and changes Theme identity
 /// needlessly.
 ThemeData cloudfilesTheme({bool dark = false, Color? dynamicSeed}) {
-  setCloudFilesDynamicSeed(dynamicSeed);
+  setCloudFilesDynamicSeed(null);
   setCloudFilesDarkMode(dark);
   final key = '$dark:${dynamicSeed?.value}';
   final cached = _themeCache[key];

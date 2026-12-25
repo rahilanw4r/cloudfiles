@@ -834,10 +834,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
               columns: columns,
               width: (width - 8).clamp(0.0, double.infinity),
               spacing: 4,
-              aspectRatioAt: (index) {
-                final entry = group.entries[index];
-                return aspects[entry.row.id] ?? 1.0;
-              },
+              aspectRatioAt: (_) => 1.0,
             ),
             itemBuilder: (context, index) => tileFor(group.entries[index]),
           ),

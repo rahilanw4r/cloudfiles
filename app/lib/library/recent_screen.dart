@@ -1574,10 +1574,7 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
               columns: columns,
               width: (width - 8).clamp(0.0, double.infinity),
               spacing: 4,
-              aspectRatioAt: (index) {
-                final row = group.rows[index];
-                return aspects[row.id] ?? 1.0;
-              },
+              aspectRatioAt: (_) => 1.0,
             ),
             itemBuilder: (context, index) => tileFor(group.rows[index]),
           ),

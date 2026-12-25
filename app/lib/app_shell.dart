@@ -310,134 +310,27 @@ class _AppShellState extends ConsumerState<AppShell> {
     ];
     final bottomActionRow = (!transfersOpen && index != 2)
         ? Padding(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Semantics(
-                  button: true,
-                  label: l10n.librarySearchTooltip,
-                  child: Material(
-                    key: const ValueKey('nav-search'),
-                    color: CloudFilesColors.surfaceRaised,
-                    borderRadius: BorderRadius.circular(14),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () async {
-                        HapticFeedback.selectionClick();
-                        final folder = await Navigator.of(context).push<NodeRow>(
-                          MaterialPageRoute<NodeRow>(
-                            builder: (_) => const SearchScreen(),
-                          ),
-                        );
-                        if (folder == null || !context.mounted) return;
-                        await revealFolder(ref, folder.id);
-                        ref.read(selectedTabProvider.notifier).state = 0;
-                      },
-                      child: Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: CloudFilesColors.hairline),
-                        ),
-                        alignment: Alignment.center,
-                        child: Icon(
-                          Icons.search_rounded,
-                          size: 22,
-                          color: CloudFilesColors.textPrimary,
-                        ),
-                      ),
-                    ),
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+            child: SafeArea(
+              top: false,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  CloudFilesAddButton(
+                    key: const ValueKey('import-fab'),
+                    onPressed: () {
+                      final currentPath = ref.read(libraryPathProvider);
+                      final parentId =
+                          currentPath.isEmpty ? null : currentPath.last.id;
+                      pickAndAddFiles(context, ref, parentId: parentId);
+                    },
                   ),
-                ),
-                const SizedBox(width: 10),
-                CloudFilesAddButton(
-                  key: const ValueKey('import-fab'),
-                  onPressed: () {
-                    final currentPath = ref.read(libraryPathProvider);
-                    final parentId =
-                        currentPath.isEmpty ? null : currentPath.last.id;
-                    pickAndAddFiles(context, ref, parentId: parentId);
-                  },
-                ),
-              ],
+                ],
+              ),
             ),
           )
         : const SizedBox.shrink();
 
-    final bottomBar = Container(
-      decoration: BoxDecoration(
-        color: CloudFilesColors.surface,
-        border: Border(
-          top: BorderSide(color: CloudFilesColors.hairline, width: 1),
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 64,
-          child: Row(
-            children: [
-              for (var i = 0; i < navSegments.length; i++)
-                Expanded(
-                  child: Semantics(
-                    button: true,
-                    selected: i == index,
-                    label: navSegments[i].label,
-                    child: InkWell(
-                      key: ValueKey('tab-${navSegments[i].key}'),
-                      onTap: () => _select(i),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            width: 56,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(15),
-                              color: i == index
-                                  ? CloudFilesColors.accentSoft
-                                  : Colors.transparent,
-                            ),
-                            alignment: Alignment.center,
-                            child: Icon(
-                              i == index ? activeIcons[i] : icons[i],
-                              size: 21,
-                              color: i == index
-                                  ? CloudFilesColors.accent
-                                  : CloudFilesColors.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            navSegments[i].label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelSmall
-                                ?.copyWith(
-                                  fontSize: 11.5,
-                                  letterSpacing: 0,
-                                  fontWeight: i == index
-                                      ? FontWeight.w600
-                                      : FontWeight.w500,
-                                  color: i == index
-                                      ? CloudFilesColors.textPrimary
-                                      : CloudFilesColors.textSecondary,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
     final mainBody = wide
         ? SafeArea(
             top: false,
@@ -483,20 +376,23 @@ class _AppShellState extends ConsumerState<AppShell> {
                 children: [
                   if (!transfersOpen) const _TransferPill(),
                   bottomActionRow,
-                  bottomBar,
                 ],
               ),
       ),
     );
     return PopScope(
-      canPop: !transfersOpen && (index != 0 || path.isEmpty),
+      canPop: !transfersOpen && index == 0 && path.isEmpty,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (transfersOpen) {
           ref.read(transfersOpenProvider.notifier).state = false;
           return;
         }
-        if (index != 0 || path.isEmpty) return;
+        if (index != 0) {
+          ref.read(selectedTabProvider.notifier).state = 0;
+          return;
+        }
+        if (path.isEmpty) return;
         ref.read(libraryPathProvider.notifier).state =
             path.sublist(0, path.length - 1);
       },

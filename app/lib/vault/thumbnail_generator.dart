@@ -20,7 +20,7 @@ import 'thumbnail_cache.dart';
 const int maxThumbnailSourceBytes = 16 * 1024 * 1024;
 
 /// Side length of generated covers and target thumbnail box.
-const int thumbnailTargetSize = 256;
+const int thumbnailTargetSize = 720;
 
 const int _maxCachedFailures = 512;
 
@@ -142,7 +142,7 @@ class PdfrxThumbnailRenderer implements PdfThumbnailRenderer {
       );
       return ThumbnailEntry(
         color: averageColorOf(rgba, width, height),
-        jpegBytes: img.encodeJpg(image, quality: 75),
+        jpegBytes: img.encodeJpg(image, quality: 92),
       );
     } on Object {
       return null;
@@ -206,7 +206,7 @@ Future<ThumbnailEntry?> decodeImageThumbnail(Uint8List bytes) async {
     );
     return ThumbnailEntry(
       color: averageColorOf(raw, image.width, image.height),
-      jpegBytes: img.encodeJpg(decoded, quality: 75),
+      jpegBytes: img.encodeJpg(decoded, quality: 92),
     );
   } finally {
     image?.dispose();
@@ -927,7 +927,7 @@ String _printable(String input, {required String replacement}) {
 ThumbnailEntry _entryFromImage(img.Image image) {
   return ThumbnailEntry(
     color: _averageColorOfImage(image),
-    jpegBytes: img.encodeJpg(image, quality: 75),
+    jpegBytes: img.encodeJpg(image, quality: 92),
   );
 }
 

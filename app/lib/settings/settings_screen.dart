@@ -8,11 +8,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../health/health_screen.dart';
 import '../l10n/l10n.dart';
+import '../library/add_files_helper.dart';
+import '../library/favorites_store.dart';
 import '../library/storage_screen.dart';
 import '../library/trash_screen.dart';
 import '../main.dart';
 import '../onboarding/telegram_signin_screen.dart';
 import '../security/app_lock_store.dart';
+import '../security/safe_folder_lock.dart';
+import '../security/safe_folder_lock_screen.dart';
 import '../security/storage_permissions.dart';
 import '../ui/cloudfiles_feedback.dart';
 import '../ui/cloudfiles_icons.dart';
@@ -48,7 +52,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _scrollController = ScrollController();
   var _exporting = false;
   var _savingTheme = false;
-  var _savingDynamicColor = false;
   var _savingLocale = false;
   var _savingOcr = false;
   var _savingResilient = false;
@@ -64,21 +67,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     Theme.of(context);
     final l10n = context.l10n;
     final mode = ref.watch(themeModeProvider).valueOrNull ?? ThemeMode.system;
-    final dynamicColor =
-        ref.watch(dynamicColorEnabledProvider).valueOrNull ?? false;
     final localePreference =
         ref.watch(localeProvider).valueOrNull ?? localeSystem;
     final ocrEnabled = ref.watch(ocrEnabledProvider).valueOrNull ?? false;
     final resilientEnabled =
         ref.watch(resilientModeEnabledProvider).valueOrNull ?? false;
     final update = ref.watch(updateControllerProvider);
-    final telegramConnected =
-        ref.watch(telegramBackendProvider).valueOrNull == vaultBackendTelegram;
 
     return Scaffold(
       backgroundColor: CloudFilesColors.background,
       appBar: AppBar(
-        automaticallyImplyLeading: false,
+        leading: IconButton(
+          tooltip: l10n.actionBack,
+          icon: const CloudFilesIcon(CloudFilesGlyph.back),
+          onPressed: () {
+            HapticFeedback.selectionClick();
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              ref.read(selectedTabProvider.notifier).state = 0;
+            }
+          },
+        ),
         title: Text(
           l10n.tabSettings,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -102,21 +112,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ? (constraints.maxWidth - 720) / 2
                 : 0.0;
             final versionLabel = update.currentVersion == null
-                ? 'v0.9.0'
+                ? 'v0.10.0'
                 : 'v${displayCloudFilesVersion(update.currentVersion!)}';
             return ListView(
               controller: _scrollController,
               padding: EdgeInsets.fromLTRB(inset, 8, inset, 40),
               children: [
-                _VaultHeaderCard(
-                  versionLabel: versionLabel,
-                  telegramConnected: telegramConnected,
+                _StorageHeaderCard(
+                  title: l10n.storageTitle,
+                  subtitle: 'Manage vault space and cache',
                   onTap: () => Navigator.of(context).push(
                     CloudFilesPageRoute<void>(
                       builder: (_) => const StorageScreen(),
                     ),
                   ),
                 ),
+
+                _appearanceSection(mode, localePreference),
 
                 _BackupSection(
                   resilientEnabled: resilientEnabled,
@@ -186,8 +198,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ],
                 ),
-
-                _appearanceSection(mode, dynamicColor, localePreference),
 
                 _SettingsGroup(
                   title: l10n.settingsAboutSection,
@@ -269,7 +279,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Widget _appearanceSection(
     ThemeMode mode,
-    bool dynamicColor,
     String localePreference,
   ) {
     final l10n = context.l10n;
@@ -339,15 +348,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ],
           ),
         ),
-        _SettingsSwitchRow(
-          switchKey: const ValueKey('settings-dynamic-color-toggle'),
-          title: l10n.settingsDynamicColorTitle,
-          subtitle: l10n.settingsDynamicColorSubtitle,
-          semanticsLabel: l10n.settingsDynamicColorSemantics,
-          value: dynamicColor,
-          busy: _savingDynamicColor,
-          onChanged: _setDynamicColor,
-        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
             CloudFilesSpacing.four,
@@ -415,20 +415,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       CloudFilesToast.show(context, l10n.themeSaveFailed);
     } finally {
       if (mounted) setState(() => _savingTheme = false);
-    }
-  }
-
-  Future<void> _setDynamicColor(bool enabled) async {
-    if (_savingDynamicColor) return;
-    final l10n = context.l10n;
-    setState(() => _savingDynamicColor = true);
-    try {
-      await ref.read(dynamicColorStoreProvider).save(enabled);
-    } on Object {
-      if (!mounted) return;
-      CloudFilesToast.show(context, l10n.themeSaveFailed);
-    } finally {
-      if (mounted) setState(() => _savingDynamicColor = false);
     }
   }
 
@@ -549,23 +535,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 }
 
-class _VaultHeaderCard extends StatelessWidget {
-  const _VaultHeaderCard({
-    required this.versionLabel,
-    required this.telegramConnected,
+class _StorageHeaderCard extends StatelessWidget {
+  const _StorageHeaderCard({
+    required this.title,
+    required this.subtitle,
     required this.onTap,
   });
 
-  final String versionLabel;
-  final bool telegramConnected;
+  final String title;
+  final String subtitle;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final statusColor = telegramConnected
-        ? CloudFilesColors.success
-        : CloudFilesColors.textSecondary;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         CloudFilesSpacing.page,
@@ -581,6 +564,7 @@ class _VaultHeaderCard extends StatelessWidget {
           side: BorderSide(color: CloudFilesColors.hairline),
         ),
         child: InkWell(
+          key: const ValueKey('settings-storage-header'),
           onTap: () {
             HapticFeedback.selectionClick();
             onTap();
@@ -588,18 +572,14 @@ class _VaultHeaderCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: CloudFilesSpacing.four,
-              vertical: 14,
+              vertical: 16,
             ),
             child: Row(
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: Image.asset(
-                    'assets/img/logo.png',
-                    width: 40,
-                    height: 40,
-                    fit: BoxFit.cover,
-                  ),
+                Icon(
+                  Icons.storage_outlined,
+                  size: 24,
+                  color: CloudFilesColors.accent,
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -607,7 +587,7 @@ class _VaultHeaderCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'CloudFiles',
+                        title,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -615,45 +595,23 @@ class _VaultHeaderCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              color: statusColor,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              telegramConnected
-                                  ? 'Telegram backup connected'
-                                  : 'On-device encrypted vault',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                fontSize: 13,
-                                color: CloudFilesColors.textSecondary,
-                              ),
-                            ),
-                          ),
-                        ],
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontSize: 13,
+                          color: CloudFilesColors.textSecondary,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(width: CloudFilesSpacing.two),
-                Text(
-                  versionLabel,
-                  style: cloudfilesTabularStyle(
-                    theme.textTheme.labelMedium?.copyWith(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w500,
-                      color: CloudFilesColors.textSecondary,
-                    ),
-                  ),
+                CloudFilesIcon(
+                  CloudFilesGlyph.chevronRight,
+                  size: 18,
+                  color: CloudFilesColors.textSecondary,
                 ),
               ],
             ),
@@ -832,6 +790,64 @@ class _SecuritySectionState extends ConsumerState<_SecuritySection> {
               builder: (_) => const RecoveryPhraseScreen(),
             ),
           ),
+        ),
+        _SettingsRow(
+          key: const ValueKey('settings-safe-folder-lock'),
+          title: 'Safe Folder lock',
+          subtitle: 'Set or change PIN, pattern, or fingerprint lock',
+          onTap: () => Navigator.of(context).push(
+            CloudFilesPageRoute<void>(
+              builder: (ctx) => SafeFolderLockScreen(
+                isSetup: true,
+                onUnlocked: () => Navigator.of(ctx).pop(),
+              ),
+            ),
+          ),
+        ),
+        _SettingsRow(
+          key: const ValueKey('settings-safe-folder-reset'),
+          title: 'Reset Safe Folder',
+          subtitle: 'Remove lock and permanently delete all hidden files',
+          onTap: () async {
+            final confirmed = await CloudFilesConfirmDialog.show(
+              context,
+              key: const ValueKey('safe-folder-reset-dialog'),
+              confirmKey: const ValueKey('safe-folder-reset-confirm'),
+              title: 'Reset Safe Folder?',
+              body:
+                  'This removes your Safe Folder lock and permanently deletes every file inside Safe Folder. This cannot be undone.',
+              confirmLabel: 'Reset & delete',
+              destructive: true,
+            );
+            if (!confirmed || !context.mounted) return;
+            try {
+              final db = ref.read(databaseProvider);
+              final hiddenIds = await db.watchHiddenIds().first;
+              final hiddenStore = HiddenStore(db);
+              final vault = ref.read(vaultServiceProvider);
+              for (final id in hiddenIds) {
+                try {
+                  await vault.purge(id);
+                } on Object {
+                  // Continue clearing remaining items and the lock.
+                }
+                try {
+                  await hiddenStore.show(id);
+                } on Object {
+                  // Ignore if already removed.
+                }
+              }
+              await ref.read(safeFolderLockStoreProvider).clear();
+              ref.invalidate(safeFolderLockConfigProvider);
+              if (context.mounted) {
+                CloudFilesToast.show(context, 'Safe Folder has been reset.');
+              }
+            } on Object {
+              if (context.mounted) {
+                CloudFilesToast.show(context, 'Could not reset Safe Folder.');
+              }
+            }
+          },
         ),
         _SettingsRow(
           key: const ValueKey('settings-privacy-dashboard'),
@@ -1116,6 +1132,12 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
           onTap: telegramConnected || !telegramAvailable || _migrating
               ? null
               : _connectTelegramBackup,
+        ),
+        _SettingsRow(
+          key: const ValueKey('backup-google-photos'),
+          title: 'Back up Google Photos',
+          subtitle: 'Pick photos & videos from your device to encrypt & back up',
+          onTap: () => pickAndAddFiles(context, ref),
         ),
         _SettingsRow(
           key: const ValueKey('backup-camera-folder'),
