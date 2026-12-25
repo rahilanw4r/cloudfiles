@@ -7,8 +7,8 @@ CloudFiles ships like a normal production app: changes land through pull request
 1. **Branch.** Work on a branch. `main` is protected: pull requests only, and the `test` and `cli` status checks must pass.
 2. **Pull request.** Fill in the PR template, run the checks below, attach screenshots for UI changes. CODEOWNERS requests review automatically.
 3. **Merge.** Squash or merge once CI is green. Dependabot opens weekly dependency PRs the same way.
-4. **Bump and tag.** Bump `version:` in `app/pubspec.yaml`, write `docs/RELEASE_NOTES_<version>.md`, update the size/version lines in `README.md`, `docs/index.html`, and `STATUS.md`, then push tag `v<version>`.
-5. **Automated release.** `.github/workflows/release.yml` builds the signed APK on the tag, verifies the signer certificate, ABIs (`libtdjson.so` arm64 only), and version against the tag, prints the SHA-256, and publishes the GitHub release with asset `CloudFiles.apk` and the release notes. The stable link `https://github.com/rahilanw4r/cloudfiles/releases/latest/download/CloudFiles.apk` keeps working, and the in-app updater reads the asset digest or the `SHA-256 of CloudFiles.apk` line in the notes.
+4. **Bump and tag.** Bump `version:` in `app/pubspec.yaml`, update version/status lines in `README.md` and `docs/PROJECT.md`, then push tag `v<version>`.
+5. **Automated release.** `.github/workflows/release.yml` builds the signed APK on the tag, verifies `GeneratedPluginRegistrant`, `libtdjson.so`, and `libsodium.so` inside the APK, computes SHA-256, and publishes the GitHub release with `CloudFiles-<tag>.apk` and `CloudFiles-<tag>.apk.sha256`.
 6. **Write for two readers.** Keep `## What changed` in plain user language. Put build sizes, hashes, test counts, emulator results, and internal identifiers under `## Verification`. The in-app update sheet filters out verification sections and technical lines automatically, but clean notes still read better on GitHub and in update prompts.
 
 ## Signing key
@@ -18,7 +18,7 @@ The release key lives outside the repository.
 - Keystore. `~/.cloudfiles-signing/cloudfiles-release.jks`
 - Alias. `cloudfiles`
 - Password. `~/.cloudfiles-signing/password.txt`, owner read only.
-- Android reads it locally from `app/android/key.properties` (gitignored). In CI the workflow reconstructs both from repository secrets: `CLOUDFILES_KEYSTORE_BASE64` (base64 of the keystore), `CLOUDFILES_STORE_PASSWORD`, and `CLOUDFILES_KEY_PASSWORD`.
+- Android reads it locally from `app/android/key.properties` (gitignored). In CI the workflow reconstructs both from repository secrets: `ANDROID_KEYSTORE_BASE64` (base64 of the keystore), `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. If any of those secrets are missing, the release job fails loudly instead of generating a temporary key.
 
 Back up both files somewhere safe and offline. If the key is lost, future builds cannot update installed copies. Users would have to uninstall and reinstall, losing local data.
 

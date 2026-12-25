@@ -14,12 +14,10 @@ import '../main.dart';
 import '../onboarding/telegram_signin_screen.dart';
 import '../security/app_lock_store.dart';
 import '../security/storage_permissions.dart';
-import '../ui/components.dart';
-import '../ui/liquid_surface.dart';
-import '../ui/locale_store.dart';
-import '../ui/motion.dart';
 import '../ui/cloudfiles_feedback.dart';
 import '../ui/cloudfiles_icons.dart';
+import '../ui/locale_store.dart';
+import '../ui/motion.dart';
 import '../ui/theme.dart';
 import '../ui/tokens.dart';
 import '../updates/update_controller.dart';
@@ -50,6 +48,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _scrollController = ScrollController();
   var _exporting = false;
   var _savingTheme = false;
+  var _savingDynamicColor = false;
   var _savingLocale = false;
   var _savingOcr = false;
   var _savingResilient = false;
@@ -65,6 +64,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     Theme.of(context);
     final l10n = context.l10n;
     final mode = ref.watch(themeModeProvider).valueOrNull ?? ThemeMode.system;
+    final dynamicColor =
+        ref.watch(dynamicColorEnabledProvider).valueOrNull ?? false;
     final localePreference =
         ref.watch(localeProvider).valueOrNull ?? localeSystem;
     final ocrEnabled = ref.watch(ocrEnabledProvider).valueOrNull ?? false;
@@ -78,7 +79,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       backgroundColor: CloudFilesColors.background,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: Text(l10n.tabSettings),
+        title: Text(
+          l10n.tabSettings,
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontSize: 24,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.4,
+                color: CloudFilesColors.textPrimary,
+              ),
+        ),
         backgroundColor: CloudFilesColors.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -97,270 +106,58 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 : 'v${displayCloudFilesVersion(update.currentVersion!)}';
             return ListView(
               controller: _scrollController,
-              padding: EdgeInsets.fromLTRB(inset, 4, inset, 28),
+              padding: EdgeInsets.fromLTRB(inset, 8, inset, 40),
               children: [
-                // Top CloudFiles Liquid Glass summary card
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: CloudFilesSpacing.page,
-                  ),
-                  child: LiquidGlass(
-                    borderRadius: 22,
-                    blurSigma: 20,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 14,
-                    ),
-                    child: Row(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.asset(
-                            'assets/img/logo.png',
-                            width: 40,
-                            height: 40,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'CloudFiles',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.w700),
-                              ),
-                              const SizedBox(height: 1),
-                              Text(
-                                telegramConnected
-                                    ? 'Telegram backup connected'
-                                    : 'On-device encrypted vault',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(
-                                      color: CloudFilesColors.textSecondary,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: CloudFilesColors.isDark
-                                ? Colors.white.withOpacity(0.07)
-                                : Colors.black.withOpacity(0.06),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            versionLabel,
-                            style: cloudfilesTabularStyle(
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: CloudFilesColors.textSecondary,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                            ),
-                          ),
-                        ),
-                      ],
+                _VaultHeaderCard(
+                  versionLabel: versionLabel,
+                  telegramConnected: telegramConnected,
+                  onTap: () => Navigator.of(context).push(
+                    CloudFilesPageRoute<void>(
+                      builder: (_) => const StorageScreen(),
                     ),
                   ),
                 ),
 
-                _section(
-                  'Account & Storage',
-                  children: [
-                    _SettingsTile(
-                      glyph: telegramConnected
-                          ? CloudFilesGlyph.cloudCheck
-                          : CloudFilesGlyph.cloud,
-                      tint: telegramConnected
-                          ? CloudFilesColors.success
-                          : CloudFilesColors.textSecondary,
-                      tintBackground: telegramConnected,
-                      title: telegramConnected
-                          ? 'Telegram connected'
-                          : 'On-device vault',
-                      subtitle: telegramConnected
-                          ? 'Private channel backup active'
-                          : 'Connect Telegram to back up',
-                      trailing: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: telegramConnected
-                              ? CloudFilesColors.success.withOpacity(0.14)
-                              : CloudFilesColors.isDark
-                                  ? Colors.white.withOpacity(0.07)
-                                  : Colors.black.withOpacity(0.06),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          telegramConnected ? 'Connected' : 'Local',
-                          style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: telegramConnected
-                                        ? CloudFilesColors.success
-                                        : CloudFilesColors.textSecondary,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                        ),
-                      ),
-                      trailingIcon: null,
-                      onTap: () => Navigator.of(context).push(
-                        CloudFilesPageRoute<void>(
-                          builder: (_) => const StorageScreen(),
-                        ),
-                      ),
+                _BackupSection(
+                  resilientEnabled: resilientEnabled,
+                  savingResilient: _savingResilient,
+                  onResilientChanged: _setResilientEnabled,
+                  onOpenHealth: () => Navigator.of(context).push(
+                    CloudFilesPageRoute<void>(
+                      builder: (_) => const HealthScreen(),
                     ),
-                    _SettingsTile(
-                      key: const ValueKey('settings-storage'),
-                      glyph: CloudFilesGlyph.storage,
-                      tint: CloudFilesColors.textSecondary,
-                      title: l10n.storageTitle,
-                      subtitle: 'Vault space and cache',
-                      onTap: () => Navigator.of(context).push(
-                        CloudFilesPageRoute<void>(
-                          builder: (_) => const StorageScreen(),
-                        ),
-                      ),
+                  ),
+                  onOpenTransfers: () =>
+                      ref.read(transfersOpenProvider.notifier).state = true,
+                  onOpenStorage: () => Navigator.of(context).push(
+                    CloudFilesPageRoute<void>(
+                      builder: (_) => const StorageScreen(),
                     ),
-                    _SettingsTile(
-                      key: const ValueKey('settings-health'),
-                      glyph: CloudFilesGlyph.shieldCheck,
-                      tint: CloudFilesColors.success,
-                      title: 'Vault check',
-                      subtitle: 'Scan encrypted storage parts',
-                      onTap: () => Navigator.of(context).push(
-                        CloudFilesPageRoute<void>(
-                          builder: (context) => const HealthScreen(),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
 
-                _appearanceSection(mode),
-                _languageSection(localePreference),
                 const _SecuritySection(),
 
-                _section(
-                  'Privacy',
+                _SettingsGroup(
+                  title: l10n.settingsDataSection,
                   children: [
-                    _SettingsTile(
-                      key: const ValueKey('settings-privacy-dashboard'),
-                      glyph: CloudFilesGlyph.lock,
-                      tint: CloudFilesColors.accent,
-                      title: 'Privacy & encryption',
-                      subtitle: 'Protection status and encryption flow',
-                      onTap: () => Navigator.of(context).push(
-                        CloudFilesPageRoute<void>(
-                          builder: (context) => const PrivacyDashboardScreen(),
-                        ),
-                      ),
+                    _SettingsRow(
+                      key: const ValueKey('settings-trash'),
+                      title: l10n.settingsTrashTitle,
+                      subtitle: l10n.settingsTrashSubtitle,
+                      onTap: _openTrash,
                     ),
-                    _SettingsTile(
-                      key: const ValueKey('settings-privacy-policy'),
-                      glyph: CloudFilesGlyph.shieldCheck,
-                      tint: CloudFilesColors.textSecondary,
-                      title: 'Privacy policy',
-                      subtitle: 'No accounts, ads, or tracking',
-                      onTap: () => Navigator.of(context).push(
-                        CloudFilesPageRoute<void>(
-                          builder: (context) => const PrivacyPolicyScreen(),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const _BackupSection(),
-
-                _section(
-                  'Data',
-                  children: [
-                    _BackupSwitchTile(
-                      switchKey: const ValueKey('settings-resilient-toggle'),
-                      glyph: CloudFilesGlyph.shield,
-                      tint: CloudFilesColors.success,
-                      title: l10n.settingsResilientTitle,
-                      subtitle: 'Parity shards in a second channel',
-                      semanticsLabel: l10n.settingsResilientSemantics,
-                      value: resilientEnabled,
-                      busy: _savingResilient,
-                      onChanged: _setResilientEnabled,
-                    ),
-                    _BackupSwitchTile(
+                    _SettingsSwitchRow(
                       switchKey: const ValueKey('settings-ocr-toggle'),
-                      glyph: CloudFilesGlyph.scan,
-                      tint: CloudFilesColors.textSecondary,
                       title: l10n.settingsOcrTitle,
-                      subtitle: 'Search text in photos and PDFs',
+                      subtitle: l10n.settingsOcrSubtitle,
                       semanticsLabel: l10n.settingsOcrSemantics,
                       value: ocrEnabled,
                       busy: _savingOcr,
                       onChanged: _setOcrEnabled,
                     ),
-                    _SettingsTile(
-                      key: const ValueKey('settings-trash'),
-                      glyph: CloudFilesGlyph.trash,
-                      tint: CloudFilesColors.danger,
-                      title: l10n.settingsTrashTitle,
-                      subtitle: 'Restore or delete permanently',
-                      onTap: _openTrash,
-                    ),
-                    _SettingsTile(
-                      key: const ValueKey('settings-transfers'),
-                      glyph: CloudFilesGlyph.swapVert,
-                      tint: CloudFilesColors.textSecondary,
-                      title: l10n.transfersTitle,
-                      subtitle: 'Active and completed uploads',
-                      onTap: () =>
-                          ref.read(transfersOpenProvider.notifier).state = true,
-                    ),
-                    _SettingsTile(
-                      key: const ValueKey('settings-export'),
-                      glyph: CloudFilesGlyph.download,
-                      tint: CloudFilesColors.textSecondary,
-                      title: l10n.settingsExportTitle,
-                      subtitle: _exporting
-                          ? l10n.settingsExportSubtitleProgress
-                          : 'Save decrypted copies to a folder',
-                      busy: _exporting,
-                      onTap: _exporting ? null : _exportAll,
-                    ),
-                  ],
-                ),
-
-                _section(
-                  'About',
-                  children: [
-                    _SettingsTile(
-                      key: const ValueKey('settings-updates'),
-                      glyph: CloudFilesGlyph.download,
-                      tint: CloudFilesColors.textSecondary,
-                      title: l10n.settingsUpdatesTitle,
-                      subtitle: localizedUpdateTileSubtitle(l10n, update),
-                      trailingIcon: CloudFilesGlyph.chevronRight,
-                      onTap: _openUpdates,
-                    ),
-                    _SettingsTile(
+                    _SettingsRow(
                       key: const ValueKey('settings-files-permission'),
-                      glyph: CloudFilesGlyph.folder,
-                      tint: CloudFilesColors.textSecondary,
                       title: 'Files & media access',
                       subtitle: 'Permission to browse device files',
                       onTap: () async {
@@ -378,49 +175,87 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         }
                       },
                     ),
-                    _SettingsTile(
-                      glyph: CloudFilesGlyph.info,
-                      tint: CloudFilesColors.textSecondary,
+                    _SettingsRow(
+                      key: const ValueKey('settings-export'),
+                      title: l10n.settingsExportTitle,
+                      subtitle: _exporting
+                          ? l10n.settingsExportSubtitleProgress
+                          : l10n.settingsExportSubtitle,
+                      busy: _exporting,
+                      onTap: _exporting ? null : _exportAll,
+                    ),
+                  ],
+                ),
+
+                _appearanceSection(mode, dynamicColor, localePreference),
+
+                _SettingsGroup(
+                  title: l10n.settingsAboutSection,
+                  children: [
+                    _SettingsRow(
+                      key: const ValueKey('settings-updates'),
+                      title: l10n.settingsUpdatesTitle,
+                      subtitle: localizedUpdateTileSubtitle(l10n, update),
+                      onTap: _openUpdates,
+                    ),
+                    _SettingsRow(
                       title: l10n.settingsWhereFilesTitle,
                       subtitle: l10n.settingsWhereFilesSubtitle,
+                      maxSubtitleLines: 2,
                       trailingIcon: null,
                     ),
-                    _SettingsTile(
-                      glyph: CloudFilesGlyph.code,
-                      tint: CloudFilesColors.textSecondary,
+                    _SettingsRow(
                       title: l10n.settingsSourceCodeTitle,
                       subtitle: 'github.com/rahilanw4r/cloudfiles',
                       trailingIcon: CloudFilesGlyph.copy,
                       onTap: _copySource,
                     ),
-                    _SettingsTile(
-                      glyph: CloudFilesGlyph.cloud,
-                      tint: CloudFilesColors.textSecondary,
-                      title: l10n.settingsTelegramApiTitle,
-                      subtitle: 'Not affiliated with Telegram',
+                    _SettingsRow(
+                      key: const ValueKey('settings-privacy-policy'),
+                      title: 'Privacy policy',
+                      subtitle: 'No accounts, ads, or tracking',
+                      onTap: () => Navigator.of(context).push(
+                        CloudFilesPageRoute<void>(
+                          builder: (_) => const PrivacyPolicyScreen(),
+                        ),
+                      ),
+                    ),
+                    _SettingsRow(
+                      title: l10n.settingsMitTitle,
+                      subtitle: l10n.settingsMitSubtitle,
+                      maxSubtitleLines: 2,
                       trailingIcon: null,
                     ),
                   ],
                 ),
 
-                const SizedBox(height: 24),
-                Center(
+                const SizedBox(height: CloudFilesSpacing.six),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: CloudFilesSpacing.six,
+                  ),
                   child: Column(
                     children: [
                       Text(
                         'CloudFiles $versionLabel',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        style: cloudfilesTabularStyle(
+                          Theme.of(context).textTheme.bodySmall?.copyWith(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: CloudFilesColors.textSecondary,
+                              ),
+                        ),
+                      ),
+                      const SizedBox(height: CloudFilesSpacing.one),
+                      Text(
+                        l10n.settingsTelegramApiSubtitle,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              fontSize: 12,
+                              height: 1.4,
                               color: CloudFilesColors.textSecondary,
                             ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'MIT License',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: CloudFilesColors.textSecondary
-                                  .withOpacity(0.75),
-                            ),
-                      ),
                     ],
                   ),
                 ),
@@ -432,172 +267,52 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _vaultStatusHero(BuildContext context) {
-    final theme = Theme.of(context);
+  Widget _appearanceSection(
+    ThemeMode mode,
+    bool dynamicColor,
+    String localePreference,
+  ) {
     final l10n = context.l10n;
-    final telegramConnected =
-        ref.watch(telegramBackendProvider).valueOrNull == vaultBackendTelegram;
-    final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
-    final tintWash = Color.alphaBlend(
-      CloudFilesColors.accent.withOpacity(CloudFilesColors.isDark ? 0.12 : 0.055),
-      CloudFilesColors.surfaceRaised,
-    );
-    final rimOpacity = CloudFilesColors.isDark ? 0.55 : 0.65;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        CloudFilesSpacing.page,
-        0,
-        CloudFilesSpacing.page,
-        2,
-      ),
-      child: Material(
-        color: tintWash,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(CloudFilesRadii.large),
-          side: BorderSide(color: CloudFilesColors.hairline.withOpacity(rimOpacity)),
-        ),
-        child: InkWell(
-          key: const ValueKey('settings-vault-hero'),
-          onTap: () {
-            HapticFeedback.selectionClick();
-            Navigator.of(context).push(
-              CloudFilesPageRoute<void>(builder: (_) => const StorageScreen()),
-            );
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
-              children: [
-                ExcludeSemantics(
-                  child: Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: CloudFilesColors.accent,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Center(
-                      child: CloudFilesIcon(
-                        CloudFilesGlyph.shieldCheck,
-                        size: 20,
-                        filled: true,
-                        color: CloudFilesColors.onAccent,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: CloudFilesSpacing.three),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        telegramConnected
-                            ? l10n.restoreTelegramConnected
-                            : l10n.libraryEncryptedOnPhone,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                          color: CloudFilesColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 1),
-                      Text(
-                        l10n.storageStoredInVault,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontSize: 12.5,
-                          color: CloudFilesColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: CloudFilesSpacing.two),
-                Container(
-                  padding: largeText
-                      ? const EdgeInsets.all(8)
-                      : const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                  decoration: ShapeDecoration(
-                    color: CloudFilesColors.accentSoft,
-                    shape: const StadiumBorder(),
-                  ),
-                  child: largeText
-                      ? CloudFilesIcon(
-                          CloudFilesGlyph.chevronRight,
-                          size: 14,
-                          color: CloudFilesColors.accent,
-                          semanticLabel: l10n.storageTitle,
-                        )
-                      : Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              l10n.storageTitle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
-                                color: CloudFilesColors.accent,
-                              ),
-                            ),
-                            const SizedBox(width: 2),
-                            CloudFilesIcon(
-                              CloudFilesGlyph.chevronRight,
-                              size: 14,
-                              color: CloudFilesColors.accent,
-                            ),
-                          ],
-                        ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _appearanceSection(ThemeMode mode) {
-    final l10n = context.l10n;
-    return _section(
-      l10n.settingsAppearanceSection,
+    return _SettingsGroup(
+      title: l10n.settingsAppearanceSection,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: CloudFilesSpacing.four,
-            vertical: CloudFilesSpacing.three,
+          padding: const EdgeInsets.fromLTRB(
+            CloudFilesSpacing.four,
+            14,
+            CloudFilesSpacing.four,
+            14,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _SegmentedPills<ThemeMode>(
+              Text(
+                'Theme',
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: CloudFilesColors.textPrimary,
+                    ),
+              ),
+              const SizedBox(height: 10),
+              _SegmentedControl<ThemeMode>(
                 value: mode,
                 busy: _savingTheme,
                 onSelected: _setThemeMode,
                 options: [
-                  _PillOption(
+                  _SegmentOption(
                     value: ThemeMode.system,
                     label: l10n.themeSystem,
                     glyph: CloudFilesGlyph.contrast,
                     key: const ValueKey('theme-system'),
                   ),
-                  _PillOption(
+                  _SegmentOption(
                     value: ThemeMode.light,
                     label: l10n.themeLight,
                     glyph: CloudFilesGlyph.brightness,
                     key: const ValueKey('theme-light'),
                   ),
-                  _PillOption(
+                  _SegmentOption(
                     value: ThemeMode.dark,
                     label: l10n.themeDark,
                     glyph: CloudFilesGlyph.moon,
@@ -615,50 +330,69 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ? l10n.themeDarkOn
                           : l10n.themeLightOn,
                   key: ValueKey(mode),
-                  style: Theme.of(context).textTheme.bodySmall,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontSize: 12.5,
+                        color: CloudFilesColors.textSecondary,
+                      ),
                 ),
               ),
             ],
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _languageSection(String preference) {
-    final l10n = context.l10n;
-    return _section(
-      l10n.settingsLanguageSection,
-      children: [
+        _SettingsSwitchRow(
+          switchKey: const ValueKey('settings-dynamic-color-toggle'),
+          title: l10n.settingsDynamicColorTitle,
+          subtitle: l10n.settingsDynamicColorSubtitle,
+          semanticsLabel: l10n.settingsDynamicColorSemantics,
+          value: dynamicColor,
+          busy: _savingDynamicColor,
+          onChanged: _setDynamicColor,
+        ),
         Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: CloudFilesSpacing.four,
-            vertical: CloudFilesSpacing.three,
+          padding: const EdgeInsets.fromLTRB(
+            CloudFilesSpacing.four,
+            14,
+            CloudFilesSpacing.four,
+            14,
           ),
-          child: _SegmentedPills<String>(
-            value: preference,
-            busy: _savingLocale,
-            onSelected: _setLocale,
-            options: [
-              _PillOption(
-                value: localeSystem,
-                label: l10n.languageSystem,
-                key: const ValueKey('language-system'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.settingsLanguageSection,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: CloudFilesColors.textPrimary,
+                    ),
               ),
-              _PillOption(
-                value: 'en',
-                label: l10n.languageEnglish,
-                key: const ValueKey('language-en'),
-              ),
-              _PillOption(
-                value: 'es',
-                label: l10n.languageSpanish,
-                key: const ValueKey('language-es'),
-              ),
-              _PillOption(
-                value: 'hi',
-                label: l10n.languageHindi,
-                key: const ValueKey('language-hi'),
+              const SizedBox(height: 10),
+              _SegmentedControl<String>(
+                value: localePreference,
+                busy: _savingLocale,
+                onSelected: _setLocale,
+                options: [
+                  _SegmentOption(
+                    value: localeSystem,
+                    label: l10n.languageSystem,
+                    key: const ValueKey('language-system'),
+                  ),
+                  _SegmentOption(
+                    value: 'en',
+                    label: l10n.languageEnglish,
+                    key: const ValueKey('language-en'),
+                  ),
+                  _SegmentOption(
+                    value: 'es',
+                    label: l10n.languageSpanish,
+                    key: const ValueKey('language-es'),
+                  ),
+                  _SegmentOption(
+                    value: 'hi',
+                    label: l10n.languageHindi,
+                    key: const ValueKey('language-hi'),
+                  ),
+                ],
               ),
             ],
           ),
@@ -681,6 +415,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       CloudFilesToast.show(context, l10n.themeSaveFailed);
     } finally {
       if (mounted) setState(() => _savingTheme = false);
+    }
+  }
+
+  Future<void> _setDynamicColor(bool enabled) async {
+    if (_savingDynamicColor) return;
+    final l10n = context.l10n;
+    setState(() => _savingDynamicColor = true);
+    try {
+      await ref.read(dynamicColorStoreProvider).save(enabled);
+    } on Object {
+      if (!mounted) return;
+      CloudFilesToast.show(context, l10n.themeSaveFailed);
+    } finally {
+      if (mounted) setState(() => _savingDynamicColor = false);
     }
   }
 
@@ -727,36 +475,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } finally {
       if (mounted) setState(() => _savingResilient = false);
     }
-  }
-
-  Widget _section(String title, {required List<Widget> children}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _SectionLabel(title),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.page),
-          child: LiquidGlass(
-            borderRadius: 22,
-            blurSigma: 18,
-            child: Column(
-              children: [
-                for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0)
-                    Divider(
-                      height: 1,
-                      indent: 66,
-                      endIndent: 16,
-                      color: CloudFilesColors.hairline.withOpacity(0.55),
-                    ),
-                  children[i],
-                ],
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
   }
 
   Future<void> _openUpdates() async {
@@ -828,6 +546,121 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
+  }
+}
+
+class _VaultHeaderCard extends StatelessWidget {
+  const _VaultHeaderCard({
+    required this.versionLabel,
+    required this.telegramConnected,
+    required this.onTap,
+  });
+
+  final String versionLabel;
+  final bool telegramConnected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final statusColor = telegramConnected
+        ? CloudFilesColors.success
+        : CloudFilesColors.textSecondary;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        CloudFilesSpacing.page,
+        0,
+        CloudFilesSpacing.page,
+        4,
+      ),
+      child: Material(
+        color: CloudFilesColors.surface,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: CloudFilesColors.hairline),
+        ),
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: CloudFilesSpacing.four,
+              vertical: 14,
+            ),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.asset(
+                    'assets/img/logo.png',
+                    width: 40,
+                    height: 40,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'CloudFiles',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: CloudFilesColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: statusColor,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              telegramConnected
+                                  ? 'Telegram backup connected'
+                                  : 'On-device encrypted vault',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontSize: 13,
+                                color: CloudFilesColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: CloudFilesSpacing.two),
+                Text(
+                  versionLabel,
+                  style: cloudfilesTabularStyle(
+                    theme.textTheme.labelMedium?.copyWith(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                      color: CloudFilesColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -927,118 +760,94 @@ class _SecuritySectionState extends ConsumerState<_SecuritySection> {
         const AppLockSettings();
     final appLockEnabled = settings.enabled;
     final screenshotEnabled = appLockEnabled && settings.screenshotProtection;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return _SettingsGroup(
+      title: l10n.settingsSecuritySection,
       children: [
-        _SectionLabel(l10n.settingsSecuritySection),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.page),
-          child: LiquidGlass(
-            borderRadius: 22,
-            blurSigma: 18,
+        _SettingsSwitchRow(
+          switchKey: const ValueKey('settings-app-lock-toggle'),
+          title: l10n.settingsAppLockTitle,
+          subtitle: l10n.settingsAppLockSubtitle,
+          semanticsLabel: l10n.settingsAppLockTitle,
+          value: appLockEnabled,
+          enabled: !_busy,
+          busy: _appLockBusy,
+          onChanged: _setAppLock,
+        ),
+        if (appLockEnabled)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              CloudFilesSpacing.four,
+              12,
+              CloudFilesSpacing.four,
+              14,
+            ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _SettingsTile(
-                  key: const ValueKey('settings-recovery-phrase'),
-                  glyph: CloudFilesGlyph.key,
-                  tint: CloudFilesColors.accent,
-                  tintBackground: true,
-                  title: l10n.recoveryPhraseTitle,
-                  subtitle: '24 words to restore this vault',
-                  onTap: () => Navigator.of(context).push(
-                    CloudFilesPageRoute<void>(
-                      builder: (context) => const RecoveryPhraseScreen(),
-                    ),
-                  ),
+                Text(
+                  l10n.settingsLockAfter,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: CloudFilesColors.textSecondary,
+                      ),
                 ),
-                Divider(
-                  height: 1,
-                  indent: 66,
-                  endIndent: 16,
-                  color: CloudFilesColors.hairline.withOpacity(0.55),
+                const SizedBox(height: CloudFilesSpacing.two),
+                _SegmentedControl<int>(
+                  value: settings.timeoutSeconds,
+                  busy: _busy,
+                  onSelected: _setTimeout,
+                  options: [
+                    for (final (seconds, label) in [
+                      (0, l10n.settingsLockImmediately),
+                      (60, l10n.settingsLockOneMinute),
+                      (300, l10n.settingsLockFiveMinutes),
+                    ])
+                      _SegmentOption(
+                        value: seconds,
+                        label: label,
+                        key: ValueKey('app-lock-timeout-$seconds'),
+                      ),
+                  ],
                 ),
-                _SettingsTile(
-                  glyph: CloudFilesGlyph.lock,
-                  tint: CloudFilesColors.textSecondary,
-                  title: l10n.settingsLocalIndexTitle,
-                  subtitle: 'Encrypted SQLCipher index on device',
-                  trailingIcon: null,
-                ),
-                Divider(
-                  height: 1,
-                  indent: 66,
-                  endIndent: 16,
-                  color: CloudFilesColors.hairline.withOpacity(0.55),
-                ),
-                _BackupSwitchTile(
-                  switchKey: const ValueKey('settings-app-lock-toggle'),
-                  glyph: CloudFilesGlyph.fingerprint,
-                  tint: CloudFilesColors.textSecondary,
-                  title: l10n.settingsAppLockTitle,
-                  subtitle: 'Require screen lock to open',
-                  semanticsLabel: l10n.settingsAppLockTitle,
-                  value: appLockEnabled,
-                  enabled: !_busy,
-                  busy: _appLockBusy,
-                  onChanged: _setAppLock,
-                ),
-                Divider(
-                  height: 1,
-                  indent: 66,
-                  endIndent: 16,
-                  color: CloudFilesColors.hairline.withOpacity(0.55),
-                ),
-                _BackupSwitchTile(
-                  switchKey: const ValueKey('settings-screenshot-toggle'),
-                  glyph: CloudFilesGlyph.scan,
-                  tint: CloudFilesColors.textSecondary,
-                  title: l10n.settingsBlockScreenshotsTitle,
-                  subtitle: 'Hide in screenshots and recents',
-                  semanticsLabel: l10n.settingsBlockScreenshotsTitle,
-                  value: screenshotEnabled,
-                  enabled: appLockEnabled && !_busy,
-                  busy: _screenshotBusy,
-                  onChanged: _setScreenshot,
-                ),
-                if (appLockEnabled) ...[
-                  const CloudFilesRowDivider(indent: 64),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: CloudFilesSpacing.four,
-                      vertical: CloudFilesSpacing.three,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.settingsLockAfter,
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        const SizedBox(height: CloudFilesSpacing.two),
-                        _SegmentedPills<int>(
-                          value: settings.timeoutSeconds,
-                          busy: _busy,
-                          onSelected: _setTimeout,
-                          options: [
-                            for (final (seconds, label) in [
-                              (0, l10n.settingsLockImmediately),
-                              (60, l10n.settingsLockOneMinute),
-                              (300, l10n.settingsLockFiveMinutes),
-                            ])
-                              _PillOption(
-                                value: seconds,
-                                label: label,
-                                key: ValueKey('app-lock-timeout-$seconds'),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
+        _SettingsSwitchRow(
+          switchKey: const ValueKey('settings-screenshot-toggle'),
+          title: l10n.settingsBlockScreenshotsTitle,
+          subtitle: l10n.settingsBlockScreenshotsSubtitle,
+          semanticsLabel: l10n.settingsBlockScreenshotsTitle,
+          value: screenshotEnabled,
+          enabled: appLockEnabled && !_busy,
+          busy: _screenshotBusy,
+          onChanged: _setScreenshot,
+        ),
+        _SettingsRow(
+          key: const ValueKey('settings-recovery-phrase'),
+          title: l10n.recoveryPhraseTitle,
+          subtitle: l10n.settingsRecoveryPhraseSubtitle,
+          onTap: () => Navigator.of(context).push(
+            CloudFilesPageRoute<void>(
+              builder: (_) => const RecoveryPhraseScreen(),
+            ),
+          ),
+        ),
+        _SettingsRow(
+          key: const ValueKey('settings-privacy-dashboard'),
+          title: 'Privacy & encryption',
+          subtitle: 'Protection status and encryption flow',
+          onTap: () => Navigator.of(context).push(
+            CloudFilesPageRoute<void>(
+              builder: (_) => const PrivacyDashboardScreen(),
+            ),
+          ),
+        ),
+        _SettingsRow(
+          title: l10n.settingsLocalIndexTitle,
+          subtitle: l10n.settingsLocalIndexSubtitle,
+          maxSubtitleLines: 2,
+          trailingIcon: null,
         ),
       ],
     );
@@ -1046,7 +855,21 @@ class _SecuritySectionState extends ConsumerState<_SecuritySection> {
 }
 
 class _BackupSection extends ConsumerStatefulWidget {
-  const _BackupSection();
+  const _BackupSection({
+    required this.resilientEnabled,
+    required this.savingResilient,
+    required this.onResilientChanged,
+    required this.onOpenHealth,
+    required this.onOpenTransfers,
+    required this.onOpenStorage,
+  });
+
+  final bool resilientEnabled;
+  final bool savingResilient;
+  final ValueChanged<bool> onResilientChanged;
+  final VoidCallback onOpenHealth;
+  final VoidCallback onOpenTransfers;
+  final VoidCallback onOpenStorage;
 
   @override
   ConsumerState<_BackupSection> createState() => _BackupSectionState();
@@ -1275,112 +1098,169 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
     final telegramAvailable = !telegramBackend.isLoading &&
         !telegramBackend.hasError &&
         !telegramConnected;
+
+    return _SettingsGroup(
+      title: l10n.settingsBackupSection,
+      children: [
+        _SettingsRow(
+          key: const ValueKey('settings-telegram-backup'),
+          title: telegramConnected
+              ? l10n.settingsTelegramConnectedTitle
+              : l10n.settingsTelegramBackupTitle,
+          subtitle: telegramConnected
+              ? l10n.settingsTelegramConnectedSubtitle
+              : l10n.settingsTelegramBackupSubtitle,
+          maxSubtitleLines: 2,
+          trailingIcon: telegramConnected ? null : CloudFilesGlyph.chevronRight,
+          busy: _migrating,
+          onTap: telegramConnected || !telegramAvailable || _migrating
+              ? null
+              : _connectTelegramBackup,
+        ),
+        _SettingsRow(
+          key: const ValueKey('backup-camera-folder'),
+          title: l10n.settingsBackupCameraTitle,
+          subtitle: cameraPath ?? l10n.settingsBackupCameraNotSet,
+          trailingIcon:
+              cameraPath == null ? CloudFilesGlyph.chevronRight : null,
+          trailing: cameraPath == null
+              ? null
+              : SizedBox(
+                  height: 36,
+                  child: TextButton(
+                    key: const ValueKey('backup-camera-remove'),
+                    onPressed: _busy
+                        ? null
+                        : () => _removeCameraFolder(cameraPath),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      foregroundColor: CloudFilesColors.danger,
+                      textStyle: Theme.of(context)
+                          .textTheme
+                          .labelMedium
+                          ?.copyWith(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                    child: Text(l10n.settingsBackupCameraRemove),
+                  ),
+                ),
+          busy: _cameraBusy,
+          onTap: _busy ? null : _pickCameraFolder,
+        ),
+        _SettingsSwitchRow(
+          switchKey: const ValueKey('backup-wifi-only'),
+          title: l10n.settingsBackupWifiTitle,
+          subtitle: l10n.settingsBackupWifiSubtitle,
+          semanticsLabel: l10n.settingsBackupWifiSemantics,
+          value: rules.wifiOnly,
+          enabled: !_busy,
+          busy: _wifiBusy,
+          onChanged: _saveWifi,
+        ),
+        _SettingsSwitchRow(
+          switchKey: const ValueKey('backup-charging-only'),
+          title: l10n.settingsBackupChargingTitle,
+          subtitle: l10n.settingsBackupChargingSubtitle,
+          semanticsLabel: l10n.settingsBackupChargingSemantics,
+          value: rules.chargingOnly,
+          enabled: !_busy,
+          busy: _chargingBusy,
+          onChanged: _saveCharging,
+        ),
+        _SettingsSwitchRow(
+          switchKey: const ValueKey('settings-resilient-toggle'),
+          title: l10n.settingsResilientTitle,
+          subtitle: 'Mirror parity shards to a second private channel',
+          semanticsLabel: l10n.settingsResilientSemantics,
+          value: widget.resilientEnabled,
+          busy: widget.savingResilient,
+          onChanged: widget.onResilientChanged,
+        ),
+        _SettingsRow(
+          key: const ValueKey('settings-health'),
+          title: l10n.settingsHealthTitle,
+          subtitle: l10n.settingsHealthSubtitle,
+          onTap: widget.onOpenHealth,
+        ),
+        _SettingsRow(
+          key: const ValueKey('settings-transfers'),
+          title: l10n.transfersTitle,
+          subtitle: l10n.settingsTransfersSubtitle,
+          onTap: widget.onOpenTransfers,
+        ),
+        _SettingsRow(
+          key: const ValueKey('settings-storage'),
+          title: l10n.storageTitle,
+          subtitle: 'Vault space and cache',
+          onTap: widget.onOpenStorage,
+        ),
+      ],
+    );
+  }
+}
+
+class _SettingsGroup extends StatelessWidget {
+  const _SettingsGroup({
+    required this.title,
+    required this.children,
+  });
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SectionLabel('Backup & Sync'),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.page),
-          child: LiquidGlass(
-            borderRadius: 22,
-            blurSigma: 18,
+          padding: const EdgeInsets.fromLTRB(
+            CloudFilesSpacing.page + 4,
+            CloudFilesSpacing.six,
+            CloudFilesSpacing.page,
+            CloudFilesSpacing.two,
+          ),
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.1,
+                  color: CloudFilesColors.textSecondary,
+                ),
+          ),
+        ),
+        Padding(
+          padding:
+              const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.page),
+          child: Material(
+            color: CloudFilesColors.surface,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(color: CloudFilesColors.hairline),
+            ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (!telegramConnected) ...[
-                  _SettingsTile(
-                    key: const ValueKey('settings-telegram-backup'),
-                    glyph: CloudFilesGlyph.cloud,
-                    tint: CloudFilesColors.accent,
-                    tintBackground: true,
-                    title: l10n.settingsTelegramBackupTitle,
-                    subtitle: 'Back up encrypted files to Telegram',
-                    trailingIcon: CloudFilesGlyph.chevronRight,
-                    busy: _migrating,
-                    onTap: !telegramAvailable || _migrating
-                        ? null
-                        : _connectTelegramBackup,
-                  ),
-                  Divider(
-                    height: 1,
-                    indent: 66,
-                    endIndent: 16,
-                    color: CloudFilesColors.hairline.withOpacity(0.55),
-                  ),
+                for (var i = 0; i < children.length; i++) ...[
+                  if (i > 0)
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      indent: CloudFilesSpacing.four,
+                      endIndent: CloudFilesSpacing.four,
+                      color: CloudFilesColors.hairline,
+                    ),
+                  children[i],
                 ],
-                _BackupSwitchTile(
-                  switchKey: const ValueKey('backup-wifi-only'),
-                  glyph: CloudFilesGlyph.wifi,
-                  tint: CloudFilesColors.textSecondary,
-                  title: l10n.settingsBackupWifiTitle,
-                  subtitle: 'Pause uploads on mobile data',
-                  semanticsLabel: l10n.settingsBackupWifiSemantics,
-                  value: rules.wifiOnly,
-                  enabled: !_busy,
-                  busy: _wifiBusy,
-                  onChanged: _saveWifi,
-                ),
-                Divider(
-                  height: 1,
-                  indent: 66,
-                  endIndent: 16,
-                  color: CloudFilesColors.hairline.withOpacity(0.55),
-                ),
-                _BackupSwitchTile(
-                  switchKey: const ValueKey('backup-charging-only'),
-                  glyph: CloudFilesGlyph.battery,
-                  tint: CloudFilesColors.textSecondary,
-                  title: l10n.settingsBackupChargingTitle,
-                  subtitle: 'Upload only while charging',
-                  semanticsLabel: l10n.settingsBackupChargingSemantics,
-                  value: rules.chargingOnly,
-                  enabled: !_busy,
-                  busy: _chargingBusy,
-                  onChanged: _saveCharging,
-                ),
-                Divider(
-                  height: 1,
-                  indent: 66,
-                  endIndent: 16,
-                  color: CloudFilesColors.hairline.withOpacity(0.55),
-                ),
-                _SettingsTile(
-                  key: const ValueKey('backup-camera-folder'),
-                  glyph: CloudFilesGlyph.image,
-                  tint: CloudFilesColors.textSecondary,
-                  title: l10n.settingsBackupCameraTitle,
-                  subtitle: cameraPath ?? l10n.settingsBackupCameraNotSet,
-                  trailingIcon:
-                      cameraPath == null ? CloudFilesGlyph.chevronRight : null,
-                  trailing: cameraPath == null
-                      ? null
-                      : SizedBox(
-                          height: 36,
-                          child: TextButton(
-                            key: const ValueKey('backup-camera-remove'),
-                            onPressed: _busy
-                                ? null
-                                : () => _removeCameraFolder(cameraPath),
-                            style: TextButton.styleFrom(
-                              minimumSize: const Size(0, 36),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 6,
-                              ),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              textStyle: Theme.of(context)
-                                  .textTheme
-                                  .labelMedium
-                                  ?.copyWith(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                            ),
-                            child: Text(l10n.settingsBackupCameraRemove),
-                          ),
-                        ),
-                  busy: _cameraBusy,
-                  onTap: _busy ? null : _pickCameraFolder,
-                ),
               ],
             ),
           ),
@@ -1390,348 +1270,21 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
   }
 }
 
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        CloudFilesSpacing.page + 4,
-        20,
-        CloudFilesSpacing.page,
-        8,
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w500,
-              color: CloudFilesColors.textSecondary,
-            ),
-      ),
-    );
-  }
-}
-
-class _PillOption<T> {
-  const _PillOption({
-    required this.value,
-    required this.label,
-    required this.key,
-    this.glyph,
-  });
-
-  final T value;
-  final String label;
-  final Key key;
-  final CloudFilesGlyph? glyph;
-}
-
-class _SegmentedPills<T> extends StatelessWidget {
-  const _SegmentedPills({
-    required this.options,
-    required this.value,
-    required this.onSelected,
-    this.busy = false,
-  });
-
-  final List<_PillOption<T>> options;
-  final T value;
-  final ValueChanged<T> onSelected;
-  final bool busy;
-
-  @override
-  Widget build(BuildContext context) {
-    Theme.of(context);
-    final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
-    return Row(
-      children: [
-        Expanded(
-          child: Material(
-            color: CloudFilesColors.surface,
-            borderRadius: BorderRadius.circular(CloudFilesRadii.full),
-            clipBehavior: Clip.antiAlias,
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: largeText
-                  ? Wrap(
-                      spacing: CloudFilesSpacing.one,
-                      runSpacing: CloudFilesSpacing.one,
-                      children: [
-                        for (final option in options) _pill(context, option),
-                      ],
-                    )
-                  : Row(
-                      children: [
-                        for (final option in options)
-                          Expanded(
-                            child: _pill(context, option, compactRow: true),
-                          ),
-                      ],
-                    ),
-            ),
-          ),
-        ),
-        if (busy) ...[
-          const SizedBox(width: CloudFilesSpacing.two),
-          const SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _pill(
-    BuildContext context,
-    _PillOption<T> option, {
-    bool compactRow = false,
-  }) {
-    final selected = option.value == value;
-    final enabled = !busy;
-    final glyph = option.glyph;
-    final labelRow = Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        if (glyph != null) ...[
-          CloudFilesIcon(
-            glyph,
-            size: 16,
-            color: selected ? CloudFilesColors.onAccent : CloudFilesColors.textSecondary,
-          ),
-          const SizedBox(width: 5),
-        ],
-        Flexible(
-          child: Text(
-            option.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  fontSize: 13,
-                  height: 1.2,
-                  fontWeight: FontWeight.w600,
-                  color:
-                      selected ? CloudFilesColors.onAccent : CloudFilesColors.textPrimary,
-                ),
-          ),
-        ),
-      ],
-    );
-    return Semantics(
-      button: true,
-      selected: selected,
-      enabled: enabled,
-      inMutuallyExclusiveGroup: true,
-      child: InkWell(
-        key: option.key,
-        borderRadius: BorderRadius.circular(CloudFilesRadii.full),
-        onTap: enabled
-            ? () {
-                HapticFeedback.selectionClick();
-                onSelected(option.value);
-              }
-            : null,
-        child: AnimatedContainer(
-          duration: CloudFilesMotion.duration(context, CloudFilesMotion.medium),
-          curve: CloudFilesMotion.emphasized,
-          padding: EdgeInsets.symmetric(
-            horizontal: compactRow ? 6 : 14,
-            vertical: 9,
-          ),
-          decoration: BoxDecoration(
-            color: selected ? CloudFilesColors.accent : Colors.transparent,
-            borderRadius: BorderRadius.circular(CloudFilesRadii.full),
-          ),
-          child: compactRow
-              ? FittedBox(fit: BoxFit.scaleDown, child: labelRow)
-              : labelRow,
-        ),
-      ),
-    );
-  }
-}
-
-class _SettingsCircleIcon extends StatelessWidget {
-  const _SettingsCircleIcon({
-    required this.glyph,
-    required this.tint,
-    this.tinted = false,
-  });
-
-  final CloudFilesGlyph glyph;
-  final Color tint;
-  final bool tinted;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 34,
-      height: 34,
-      decoration: BoxDecoration(
-        color: CloudFilesColors.surfaceRaised,
-        shape: BoxShape.circle,
-      ),
-      alignment: Alignment.center,
-      child: CloudFilesIcon(
-        glyph,
-        size: 18,
-        color: CloudFilesColors.textSecondary,
-      ),
-    );
-  }
-}
-
-class _BackupSwitchTile extends StatelessWidget {
-  const _BackupSwitchTile({
-    required this.switchKey,
-    required this.glyph,
-    required this.tint,
-    this.tintBackground = false,
-    required this.title,
-    this.titleTrailing,
-    required this.subtitle,
-    required this.semanticsLabel,
-    required this.value,
-    required this.onChanged,
-    this.enabled = true,
-    this.busy = false,
-  });
-
-  final Key switchKey;
-  final CloudFilesGlyph glyph;
-  final Color tint;
-  final bool tintBackground;
-  final String title;
-  final Widget? titleTrailing;
-  final String subtitle;
-  final String semanticsLabel;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-  final bool enabled;
-  final bool busy;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final interactive = enabled && !busy;
-    return InkWell(
-      onTap: interactive ? () => onChanged(!value) : null,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 60),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: CloudFilesSpacing.four,
-            vertical: 10,
-          ),
-          child: Row(
-            children: [
-              _SettingsCircleIcon(
-                glyph: glyph,
-                tint: tint,
-                tinted: tintBackground,
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (titleTrailing == null)
-                      Text(
-                        title,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      )
-                    else
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              title,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: CloudFilesSpacing.two),
-                          titleTrailing!,
-                        ],
-                      ),
-                    const SizedBox(height: 1),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontSize: 12.5,
-                        color: CloudFilesColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: CloudFilesSpacing.two),
-              Semantics(
-                container: true,
-                label: semanticsLabel,
-                toggled: value,
-                child: SizedBox(
-                  width: 48,
-                  height: 40,
-                  child: Center(
-                    child: busy
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Transform.scale(
-                            scale: 0.88,
-                            child: Switch(
-                              key: switchKey,
-                              value: value,
-                              onChanged: interactive ? onChanged : null,
-                              materialTapTargetSize:
-                                  MaterialTapTargetSize.shrinkWrap,
-                            ),
-                          ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SettingsTile extends StatelessWidget {
-  const _SettingsTile({
+class _SettingsRow extends StatelessWidget {
+  const _SettingsRow({
     super.key,
-    required this.glyph,
-    this.tint,
-    this.tintBackground = false,
     required this.title,
     required this.subtitle,
+    this.maxSubtitleLines = 1,
     this.trailingIcon = CloudFilesGlyph.chevronRight,
     this.trailing,
     this.busy = false,
     this.onTap,
   });
 
-  final CloudFilesGlyph glyph;
-  final Color? tint;
-  final bool tintBackground;
   final String title;
   final String subtitle;
+  final int maxSubtitleLines;
   final CloudFilesGlyph? trailingIcon;
   final Widget? trailing;
   final bool busy;
@@ -1741,20 +1294,14 @@ class _SettingsTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final content = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 60),
+      constraints: const BoxConstraints(minHeight: 62),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: CloudFilesSpacing.four,
-          vertical: 10,
+          vertical: 12,
         ),
         child: Row(
           children: [
-            _SettingsCircleIcon(
-              glyph: glyph,
-              tint: tint ?? CloudFilesColors.textSecondary,
-              tinted: tintBackground,
-            ),
-            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1763,16 +1310,19 @@ class _SettingsTile extends StatelessWidget {
                   Text(
                     title,
                     style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: CloudFilesColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 1),
+                  const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    maxLines: 1,
+                    maxLines: maxSubtitleLines,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 12.5,
+                      fontSize: 13,
+                      height: 1.3,
                       color: CloudFilesColors.textSecondary,
                     ),
                   ),
@@ -1794,7 +1344,7 @@ class _SettingsTile extends StatelessWidget {
                 trailing!,
               ],
               if (onTap != null && trailingIcon != null) ...[
-                const SizedBox(width: 4),
+                const SizedBox(width: CloudFilesSpacing.two),
                 CloudFilesIcon(
                   trailingIcon!,
                   size: 18,
@@ -1813,6 +1363,258 @@ class _SettingsTile extends StatelessWidget {
         onTap!();
       },
       child: content,
+    );
+  }
+}
+
+class _SettingsSwitchRow extends StatelessWidget {
+  const _SettingsSwitchRow({
+    required this.switchKey,
+    required this.title,
+    required this.subtitle,
+    required this.semanticsLabel,
+    required this.value,
+    required this.onChanged,
+    this.enabled = true,
+    this.busy = false,
+  });
+
+  final Key switchKey;
+  final String title;
+  final String subtitle;
+  final String semanticsLabel;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  final bool enabled;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final interactive = enabled && !busy;
+    return InkWell(
+      onTap: interactive ? () => onChanged(!value) : null,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 62),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: CloudFilesSpacing.four,
+            vertical: 12,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: interactive
+                            ? CloudFilesColors.textPrimary
+                            : CloudFilesColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 13,
+                        height: 1.3,
+                        color: CloudFilesColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: CloudFilesSpacing.three),
+              Semantics(
+                container: true,
+                label: semanticsLabel,
+                toggled: value,
+                child: SizedBox(
+                  width: 52,
+                  height: 36,
+                  child: Center(
+                    child: busy
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Switch(
+                            key: switchKey,
+                            value: value,
+                            onChanged: interactive ? onChanged : null,
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                          ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SegmentOption<T> {
+  const _SegmentOption({
+    required this.value,
+    required this.label,
+    required this.key,
+    this.glyph,
+  });
+
+  final T value;
+  final String label;
+  final Key key;
+  final CloudFilesGlyph? glyph;
+}
+
+class _SegmentedControl<T> extends StatelessWidget {
+  const _SegmentedControl({
+    required this.options,
+    required this.value,
+    required this.onSelected,
+    this.busy = false,
+  });
+
+  final List<_SegmentOption<T>> options;
+  final T value;
+  final ValueChanged<T> onSelected;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    Theme.of(context);
+    final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
+    return Row(
+      children: [
+        Expanded(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: CloudFilesColors.surfaceRaised,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: CloudFilesColors.hairline),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(3),
+              child: largeText
+                  ? Wrap(
+                      spacing: CloudFilesSpacing.one,
+                      runSpacing: CloudFilesSpacing.one,
+                      children: [
+                        for (final option in options) _segment(context, option),
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        for (final option in options)
+                          Expanded(
+                            child: _segment(
+                              context,
+                              option,
+                              compactRow: true,
+                            ),
+                          ),
+                      ],
+                    ),
+            ),
+          ),
+        ),
+        if (busy) ...[
+          const SizedBox(width: CloudFilesSpacing.two),
+          const SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _segment(
+    BuildContext context,
+    _SegmentOption<T> option, {
+    bool compactRow = false,
+  }) {
+    final selected = option.value == value;
+    final enabled = !busy;
+    final glyph = option.glyph;
+    final labelRow = Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (glyph != null) ...[
+          CloudFilesIcon(
+            glyph,
+            size: 15,
+            color: selected
+                ? CloudFilesColors.onAccent
+                : CloudFilesColors.textSecondary,
+          ),
+          const SizedBox(width: 5),
+        ],
+        Flexible(
+          child: Text(
+            option.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  fontSize: 13,
+                  height: 1.2,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  color: selected
+                      ? CloudFilesColors.onAccent
+                      : CloudFilesColors.textPrimary,
+                ),
+          ),
+        ),
+      ],
+    );
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: enabled,
+      inMutuallyExclusiveGroup: true,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: option.key,
+          borderRadius: BorderRadius.circular(8),
+          onTap: enabled
+              ? () {
+                  HapticFeedback.selectionClick();
+                  onSelected(option.value);
+                }
+              : null,
+          child: AnimatedContainer(
+            duration:
+                CloudFilesMotion.duration(context, CloudFilesMotion.medium),
+            curve: CloudFilesMotion.emphasized,
+            padding: EdgeInsets.symmetric(
+              horizontal: compactRow ? 6 : 12,
+              vertical: 8,
+            ),
+            decoration: BoxDecoration(
+              color: selected ? CloudFilesColors.accent : Colors.transparent,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: compactRow
+                ? FittedBox(fit: BoxFit.scaleDown, child: labelRow)
+                : labelRow,
+          ),
+        ),
+      ),
     );
   }
 }

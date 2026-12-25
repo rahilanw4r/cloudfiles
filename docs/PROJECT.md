@@ -51,9 +51,8 @@ The product should feel calm, small and carefully made. Privacy claims are factu
    `library_screen.dart`, gradients and `liquid_glass.dart`, per-category colors in
    `ui/format.dart`.
 7. ~~**Dynamic color default disagrees:**~~ **Resolved:** Both `DynamicColorStore` and `settings_screen.dart` now default to `false`.
-8. **Release workflow** signs with a temporary random key if secrets are unset. Such an
-   APK cannot update an existing install. It should fail.
-9. **No test CI.** Only `.github/workflows/release.yml` exists.
+8. ~~**Release workflow** signs with a temporary random key if secrets are unset.~~ **Resolved:** `.github/workflows/release.yml` now fails loudly if any of the four Android signing secrets are missing.
+9. ~~**No test CI.**~~ **Resolved:** Added `.github/workflows/ci.yml` running `flutter analyze`, `flutter test --concurrency=1`, `flutter build apk --debug`, and recovery CLI `dart analyze` + `dart test` on PRs and pushes to `main`.
 10. **x86_64:** `libtdjson.so` is committed for arm64 release only, so Telegram on an
     x86_64 release build is unlikely to work.
 

@@ -1,7 +1,7 @@
 # CloudFiles app
 
-Flutter Android client for CloudFiles. Read the repository
-[`CONTRIBUTING.md`](../CONTRIBUTING.md) and
+Flutter Android client for CloudFiles. Read
+[`AGENTS.md`](../AGENTS.md) and
 [`docs/AGENT_GUIDE.md`](../docs/AGENT_GUIDE.md) before changing code.
 
 ## Local checks
@@ -38,7 +38,7 @@ in `Download/`. See `e2e/README.md`.
 - `lib/library/`, `lib/viewer/`, `lib/onboarding/`, `lib/settings/`: screens.
 - `lib/ui/`: tokens, theme, shared widgets, masonry grid, feedback widgets.
 - `lib/l10n/`: English, Spanish, and Hindi ARB sources plus generated code.
-- `android/app/src/main/kotlin/com/cloudfiles/cloudfiles/`: native bridges.
+- `android/app/src/main/kotlin/com/bootscreen/cloudfiles/`: native bridges.
 
 Release signing requires `android/key.properties` and the release keystore.
 Debug builds work without it. Never commit keys or `key.properties`.
