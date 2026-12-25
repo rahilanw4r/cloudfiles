@@ -1,3 +1,7 @@
+<p>
+  <img src="app/android/app/src/main/res/drawable-xxxhdpi/splash_logo.png" width="88" height="88" alt="CloudFiles app icon" />
+</p>
+
 # CloudFiles
 
 **Your files, encrypted on your device and stored in your own private Telegram channel.**
@@ -6,7 +10,7 @@ CloudFiles is an open-source, privacy-first Android file manager that gives you 
 
 Every file, filename, folder structure, thumbnail, and metadata log is encrypted on your phone with **XChaCha20-Poly1305** *before* it ever touches Telegram.
 
-> **Version:** `0.14.0+20` &nbsp;|&nbsp; **Platform:** Android 8.0+ (arm64-v8a / x86_64) &nbsp;|&nbsp; **License:** [MIT](LICENSE)
+> **Version:** `0.15.0+21` &nbsp;|&nbsp; **Platform:** Android 8.0+ (arm64-v8a / x86_64) &nbsp;|&nbsp; **License:** [MIT](LICENSE)
 
 ---
 

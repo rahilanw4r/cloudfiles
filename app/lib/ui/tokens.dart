@@ -60,9 +60,9 @@ const _lightPalette = _CloudFilesPalette(
   textSecondary: Color(0xFF5B6270),
   accent: Color(0xFF355C8A),
   onAccent: Color(0xFFFFFFFF),
-  accentSoft: Color(0xFFE8EEF5),
+  accentSoft: Color(0xFFE6EEF8),
   accentAlt: Color(0xFF355C8A),
-  accentEdge: Color(0xFF4F76A3),
+  accentEdge: Color(0xFF6B94C7),
   danger: Color(0xFFC53030),
   success: Color(0xFF1F7A4D),
   warning: Color(0xFF9A5B0F),
@@ -220,6 +220,9 @@ _CloudFilesPalette _derivePalette(Color seed, {required bool dark}) {
 abstract final class CloudFilesColors {
   static bool get isDark => _cloudfilesDark;
   static _CloudFilesPalette get _p => _activePalette();
+
+  /// CloudFiles identity color (sky blue, matches the app icon background).
+  static const Color brand = Color(0xFF8BB0DC);
 
   static Color? get dynamicSeed => _cloudfilesDynamicSeed;
   static void setDynamicSeed(Color? seed) => setCloudFilesDynamicSeed(seed);
