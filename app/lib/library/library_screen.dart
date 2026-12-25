@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../core_models/file_kinds.dart';
 import '../core_models/models.dart';
 import '../db/database.dart';
 import '../health/health_screen.dart';
