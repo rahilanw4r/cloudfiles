@@ -5,8 +5,8 @@
 
 CloudFiles is built on a simple principle: **your files belong only to you.**
 
-## 1. End-to-End Device Encryption
-Every file, filename, folder structure, thumbnail, and metadata log is encrypted on your device using **XChaCha20-Poly1305** before being stored or uploaded. Keys are derived locally from your 24-word BIP-39 recovery phrase via **HKDF-SHA256** and never leave your device.
+## 1. End-to-End Device Encryption & Recovery
+Every file, filename, folder structure, thumbnail, and metadata log is encrypted on your device using **XChaCha20-Poly1305** before being stored or uploaded. Keys are derived locally from a 32-byte master key (also viewable as a 24-word BIP-39 recovery phrase in **Settings → Security → Recovery phrase**) via **HKDF-SHA256**. By default, **Auto-recover with Telegram** saves a recovery copy of that key in your own Telegram **Saved Messages** chat so signing back in with your Phone + OTP restores your vault automatically; note that when this setting is ON, anyone with full access to your Telegram account (or Telegram itself) could access that recovery key. You can turn it off in **Settings → Security** to use strictly device-key-only recovery (24-word phrase required).
 
 ## 2. No CloudFiles Servers, Ads, or Tracking
 CloudFiles operates **no** storage servers, user accounts, subscriptions, analytics, telemetry, advertising SDKs, or crash-reporting trackers. We cannot view, scan, share, sell, or reset your data or recovery phrase.

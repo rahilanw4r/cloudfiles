@@ -101,6 +101,7 @@ const String telegramParityChatIdStorageKey =
 const String telegramBackendStorageKey = 'cloudfiles_backend_v1';
 const String telegramTdlibDbKeyStorageKey = 'cloudfiles_tdlib_db_key_v1';
 const String telegramPendingRestoreStorageKey = 'cloudfiles_pending_restore_v1';
+const String telegramAutoRecoverStorageKey = 'cloudfiles_auto_recover_v1';
 
 const String vaultBackendLocal = 'local';
 const String vaultBackendTelegram = 'telegram';
@@ -233,6 +234,15 @@ class TelegramCredentialStore {
 
   Future<void> clearPendingRestore() =>
       deleteValue(telegramPendingRestoreStorageKey);
+
+  /// Whether CloudFiles stores a recovery copy of the vault key in Telegram
+  /// Saved Messages so Phone + OTP can restore the vault automatically.
+  /// Defaults to true unless explicitly turned off.
+  Future<bool> readAutoRecover() async =>
+      await readValue(telegramAutoRecoverStorageKey) != '0';
+
+  Future<void> saveAutoRecover(bool enabled) =>
+      writeValue(telegramAutoRecoverStorageKey, enabled ? '1' : '0');
 
   /// Random 32 byte key for the TDLib database, generated once per install
   /// and stored as lowercase hex. It must stay stable across sign-in and

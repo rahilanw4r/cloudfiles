@@ -40,6 +40,11 @@ final telegramBackendProvider = FutureProvider<String>((ref) async {
   return await store.readBackend() ?? vaultBackendLocal;
 });
 
+final telegramAutoRecoverProvider = FutureProvider<bool>((ref) async {
+  final store = ref.watch(telegramCredentialStoreProvider);
+  return store.readAutoRecover();
+});
+
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -711,6 +716,47 @@ class _SecuritySectionState extends ConsumerState<_SecuritySection> {
               builder: (_) => const RecoveryPhraseScreen(),
             ),
           ),
+        ),
+        Consumer(
+          builder: (context, ref, _) {
+            final enabled =
+                ref.watch(telegramAutoRecoverProvider).valueOrNull ?? true;
+            return _SettingsSwitchRow(
+              switchKey: const ValueKey('settings-auto-recover-toggle'),
+              title: 'Auto-recover with Telegram',
+              subtitle: enabled
+                  ? 'Recovery key saved in Saved Messages (Phone + OTP restores)'
+                  : 'Off — 24-word recovery phrase required on new phones',
+              semanticsLabel: 'Auto-recover with Telegram',
+              value: enabled,
+              onChanged: (next) async {
+                if (!next) {
+                  final confirmed = await CloudFilesConfirmDialog.show(
+                    context,
+                    key: const ValueKey('auto-recover-off-dialog'),
+                    confirmKey: const ValueKey('auto-recover-off-confirm'),
+                    title: 'Turn off auto-recover?',
+                    body:
+                        'You will need your 24-word recovery phrase from Settings to restore this vault on another device. Make sure you have saved it.',
+                    confirmLabel: 'Turn off',
+                  );
+                  if (!confirmed || !context.mounted) return;
+                }
+                await ref
+                    .read(telegramCredentialStoreProvider)
+                    .saveAutoRecover(next);
+                ref.invalidate(telegramAutoRecoverProvider);
+                if (context.mounted) {
+                  CloudFilesToast.show(
+                    context,
+                    next
+                        ? 'Auto-recover enabled.'
+                        : 'Auto-recover turned off. Keep your 24-word phrase safe.',
+                  );
+                }
+              },
+            );
+          },
         ),
         _SettingsRow(
           key: const ValueKey('settings-safe-folder-lock'),

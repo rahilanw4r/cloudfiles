@@ -153,7 +153,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _goTo(OnboardingStep.savePhrase, forward: true);
   }
 
-  Future<TelegramSignInResult?> _pushTelegramSignIn() {
+  Future<TelegramSignInResult?> _pushTelegramSignIn({
+    bool autoRecoverKey = false,
+  }) {
     return Navigator.of(context).push<TelegramSignInResult>(
       CloudFilesPageRoute<TelegramSignInResult>(
         builder: (_) => TelegramSignInScreen(
@@ -163,6 +165,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           transportFactory: widget.telegramTransportFactory,
           supportDirectory: widget.supportDirectory,
           persistOnReady: false,
+          autoRecoverKey: autoRecoverKey,
         ),
       ),
     );
@@ -170,15 +173,41 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Future<void> _openTelegramSignIn() async {
     if (_saving) return;
-    final result = await _pushTelegramSignIn();
+    final result = await _pushTelegramSignIn(autoRecoverKey: true);
     if (!mounted || result == null) return;
     _pendingTelegram = result;
+    final recoveredKey = result.recoveredMasterKey;
+    if (recoveredKey != null) {
+      final intent = result.restoredFromTelegram
+          ? VaultOpenIntent.restoreFromPhrase
+          : VaultOpenIntent.createNew;
+      setState(() {
+        _saving = true;
+        _error = null;
+      });
+      try {
+        await widget.secretStore.writeMasterKey(recoveredKey);
+        await _saveBackendForVault(intent);
+        if (!mounted) return;
+        widget.onVaultCreated(VaultSession.fromMasterKey(recoveredKey), intent);
+        if (mounted) setState(() => _saving = false);
+        return;
+      } on Object {
+        if (!mounted) return;
+        setState(() {
+          _saving = false;
+          _error = context.l10n.onboardingCreateFailed;
+        });
+      } finally {
+        recoveredKey.fillRange(0, recoveredKey.length, 0);
+      }
+    }
     _goTo(OnboardingStep.telegramConfirm, forward: true);
   }
 
   Future<void> _connectTelegramForRestore() async {
     if (_saving) return;
-    final result = await _pushTelegramSignIn();
+    final result = await _pushTelegramSignIn(autoRecoverKey: false);
     if (!mounted || result == null) return;
     setState(() => _pendingTelegram = result);
   }

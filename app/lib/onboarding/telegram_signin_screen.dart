@@ -12,8 +12,10 @@ import '../tdlib_spike/tdlib_ffi.dart';
 import '../ui/cloudfiles_icons.dart';
 import '../ui/theme.dart';
 import '../telegram_gateway/bundled_telegram_credentials.dart';
+import '../telegram_gateway/saved_messages_key_backup.dart';
 import '../telegram_gateway/tdlib_auth.dart';
 import '../telegram_gateway/tdlib_transport.dart';
+import '../vault/recovery_phrase.dart';
 import '../vault/secret_store.dart';
 import 'onboarding_theme.dart';
 
@@ -71,15 +73,21 @@ class TelegramSignInResult {
     required this.apiId,
     required this.apiHash,
     this.chatId,
+    this.recoveredMasterKey,
+    this.restoredFromTelegram = false,
   });
 
   final int apiId;
   final String apiHash;
   final String? chatId;
+  final Uint8List? recoveredMasterKey;
+  final bool restoredFromTelegram;
 
   @override
   String toString() => 'TelegramSignInResult(apiId: $apiId, '
-      'apiHash: <redacted>, chatId: $chatId)';
+      'apiHash: <redacted>, chatId: $chatId, '
+      'hasKey: ${recoveredMasterKey != null}, '
+      'restored: $restoredFromTelegram)';
 }
 
 const String telegramAppsPageUrl = 'https://my.telegram.org/apps';
@@ -131,6 +139,7 @@ class TelegramSignInScreen extends StatefulWidget {
     this.openUrl,
     this.bundledCredentials,
     this.persistOnReady = true,
+    this.autoRecoverKey = false,
   });
 
   final TelegramCredentialStore credentialStore;
@@ -146,6 +155,11 @@ class TelegramSignInScreen extends StatefulWidget {
   /// Settings migration turns this off so credentials switch only after the
   /// Telegram channel and metadata are ready.
   final bool persistOnReady;
+
+  /// When true (onboarding sign-in), automatically reads an existing vault key
+  /// from Telegram Saved Messages or generates and backs up a new one so users
+  /// can sign in with Phone + OTP without manually saving 24 words.
+  final bool autoRecoverKey;
 
   @override
   State<TelegramSignInScreen> createState() => _TelegramSignInScreenState();
@@ -503,8 +517,34 @@ class _TelegramSignInScreenState extends State<TelegramSignInScreen>
         return;
       }
     }
+    Uint8List? recoveredKey;
+    var restored = false;
+    final router = _router;
+    if (widget.autoRecoverKey && router != null) {
+      try {
+        final existing = await readMasterKeyFromSavedMessages(router);
+        if (existing != null) {
+          recoveredKey = existing;
+          restored = true;
+        } else {
+          final generated = generateMasterKey();
+          final saved = await saveMasterKeyToSavedMessages(router, generated);
+          if (saved) {
+            await widget.credentialStore.saveAutoRecover(true);
+          }
+          recoveredKey = generated;
+        }
+      } on Object {
+        // Fall back to standard onboarding flow if Saved Messages fails.
+      }
+    }
     if (!mounted) return;
-    final result = TelegramSignInResult(apiId: apiId, apiHash: apiHash);
+    final result = TelegramSignInResult(
+      apiId: apiId,
+      apiHash: apiHash,
+      recoveredMasterKey: recoveredKey,
+      restoredFromTelegram: restored,
+    );
     await _disposeAuth();
     if (!mounted) return;
     Navigator.of(context).pop(result);
