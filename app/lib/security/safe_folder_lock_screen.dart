@@ -42,6 +42,7 @@ class _SafeFolderLockScreenState extends ConsumerState<SafeFolderLockScreen> {
   // Unlock / forgot state
   String _pin = '';
   bool _forgotMode = false;
+  bool _biometricBusy = false;
   bool _saving = false;
   String? _error;
 
@@ -54,7 +55,9 @@ class _SafeFolderLockScreenState extends ConsumerState<SafeFolderLockScreen> {
       _selectedType = existing.type;
     }
     if (!widget.isSetup && existing != null && existing.useBiometrics) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _tryBiometric());
+      Future<void>.delayed(const Duration(milliseconds: 300), () {
+        if (mounted) _tryBiometric(auto: true);
+      });
     }
   }
 
@@ -64,22 +67,40 @@ class _SafeFolderLockScreenState extends ConsumerState<SafeFolderLockScreen> {
     super.dispose();
   }
 
-  Future<void> _tryBiometric() async {
-    if (!mounted) return;
+  Future<void> _tryBiometric({bool auto = false}) async {
+    if (!mounted || _biometricBusy) return;
+    _biometricBusy = true;
     try {
       final service = ref.read(appLockServiceProvider);
       final secure = await service.isDeviceSecure();
-      if (!secure || !mounted) return;
+      if (!mounted) return;
+      if (!secure) {
+        if (!auto) {
+          setState(
+            () => _error = 'Set up a phone screen lock or fingerprint first.',
+          );
+        }
+        return;
+      }
       final ok = await service.authenticate(
         title: 'Unlock Safe Folder',
         subtitle: 'Verify your fingerprint or screen lock',
         description: 'Access your protected hidden files',
       );
-      if (ok && mounted) {
+      if (!mounted) return;
+      if (ok) {
         widget.onUnlocked();
+      } else if (!auto) {
+        setState(
+          () => _error = 'Fingerprint did not match or was cancelled.',
+        );
       }
     } on Object {
-      // User can fall back to PIN or pattern.
+      if (mounted && !auto) {
+        setState(() => _error = 'Could not start fingerprint prompt.');
+      }
+    } finally {
+      _biometricBusy = false;
     }
   }
 

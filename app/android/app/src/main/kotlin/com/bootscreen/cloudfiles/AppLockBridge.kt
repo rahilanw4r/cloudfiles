@@ -129,13 +129,8 @@ class AppLockBridge(
             if (subtitle != null) builder.setSubtitle(subtitle)
             if (description != null) builder.setDescription(description)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                val authenticators = if (canAuthenticateStrong(activity)) {
-                    BiometricManager.Authenticators.BIOMETRIC_STRONG or
-                        BiometricManager.Authenticators.DEVICE_CREDENTIAL
-                } else {
-                    BiometricManager.Authenticators.BIOMETRIC_WEAK or
-                        BiometricManager.Authenticators.DEVICE_CREDENTIAL
-                }
+                val authenticators = BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                    BiometricManager.Authenticators.DEVICE_CREDENTIAL
                 builder.setAllowedAuthenticators(authenticators)
             } else {
                 @Suppress("DEPRECATION")
@@ -151,6 +146,7 @@ class AppLockBridge(
                     override fun onAuthenticationSucceeded(
                         authenticationResult: BiometricPrompt.AuthenticationResult?,
                     ) {
+                        cancellationSignal = null
                         completePending(true)
                     }
 
@@ -158,6 +154,7 @@ class AppLockBridge(
                         errorCode: Int,
                         errString: CharSequence?,
                     ) {
+                        cancellationSignal = null
                         completePending(false)
                     }
                 },

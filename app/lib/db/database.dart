@@ -2149,6 +2149,38 @@ class CloudFilesDatabase extends _$CloudFilesDatabase {
       return result;
     }
 
+    final hiddenSet = await hiddenIds();
+    final hiddenMemo = <String, bool>{};
+    bool isHidden(NodeRow row) {
+      final cached = hiddenMemo[row.id];
+      if (cached != null) return cached;
+      final chain = <String>[];
+      final seen = <String>{};
+      var current = row;
+      var result = false;
+      while (true) {
+        final known = hiddenMemo[current.id];
+        if (known != null) {
+          result = known;
+          break;
+        }
+        chain.add(current.id);
+        if (hiddenSet.contains(current.id)) {
+          result = true;
+          break;
+        }
+        final parentId = current.parentId;
+        if (parentId == null) break;
+        final parent = byId[parentId];
+        if (parent == null || !seen.add(current.id)) break;
+        current = parent;
+      }
+      for (final id in chain) {
+        hiddenMemo[id] = result;
+      }
+      return result;
+    }
+
     int cipherBytesFor(FileVersionRow? version) => version == null
         ? 0
         : version.size + version.totalBlocks * cipherBlockOverhead;
@@ -2186,8 +2218,11 @@ class CloudFilesDatabase extends _$CloudFilesDatabase {
       }
       liveBytes += size;
       liveCiphertextBytes += cipherBytes;
+      final hidden = isHidden(row);
       final entry = StorageFileEntry(row: row, size: size);
-      liveEntries.add(entry);
+      if (!hidden) {
+        liveEntries.add(entry);
+      }
       final category = categoryForExtension(row.ext);
       categoryBytes[category.name] = categoryBytes[category.name]! + size;
 
@@ -2211,9 +2246,11 @@ class CloudFilesDatabase extends _$CloudFilesDatabase {
         folderBytes[top.id] = (folderBytes[top.id] ?? 0) + size;
       }
 
-      final hash = version?.dedupHash;
-      if (hash != null && hash.isNotEmpty) {
-        duplicateBuckets.putIfAbsent(hash, () => []).add(entry);
+      if (!hidden) {
+        final hash = version?.dedupHash;
+        if (hash != null && hash.isNotEmpty) {
+          duplicateBuckets.putIfAbsent(hash, () => []).add(entry);
+        }
       }
     }
 

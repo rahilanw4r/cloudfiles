@@ -739,318 +739,188 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   Widget _homeDrawer(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final currentMode =
-        ref.watch(themeModeProvider).valueOrNull ?? ThemeMode.system;
 
-    Widget themePill({
-      required bool selected,
-      required String label,
-      required ThemeMode mode,
-    }) {
-      return Expanded(
-        child: Material(
-          color: selected
-              ? CloudFilesColors.accent
-              : CloudFilesColors.surfaceRaised,
-          borderRadius: BorderRadius.circular(CloudFilesRadii.full),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(CloudFilesRadii.full),
-            onTap: () {
-              HapticFeedback.selectionClick();
-              ref.read(themeModeStoreProvider).save(mode);
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-              child: Center(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontSize: 13.5,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                    color: selected
-                        ? CloudFilesColors.onAccent
-                        : CloudFilesColors.textPrimary,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    Widget groupRow({
+    Widget row({
       required Key key,
       required IconData icon,
-      required String title,
-      required String subtitle,
+      required String label,
       required VoidCallback onTap,
     }) {
-      return InkWell(
+      return ListTile(
         key: key,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+        horizontalTitleGap: 16,
+        leading: Icon(
+          icon,
+          size: 23,
+          color: CloudFilesColors.textSecondary,
+        ),
+        title: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            fontSize: 15.5,
+            fontWeight: FontWeight.w500,
+            color: CloudFilesColors.textPrimary,
+          ),
+        ),
         onTap: () {
           HapticFeedback.selectionClick();
           Navigator.of(context).pop();
           onTap();
         },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          child: Row(
-            children: [
-              Icon(icon, size: 21, color: CloudFilesColors.accent),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: CloudFilesColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 1),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontSize: 12.5,
-                        color: CloudFilesColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 18,
-                color: CloudFilesColors.textSecondary,
-              ),
-            ],
-          ),
-        ),
       );
     }
 
-    final rows = <Widget>[
-      groupRow(
-        key: const ValueKey('drawer-settings'),
-        icon: Icons.tune_rounded,
-        title: l10n.tabSettings,
-        subtitle: 'Backup, security & lock',
-        onTap: () => ref.read(selectedTabProvider.notifier).state = 2,
-      ),
-      groupRow(
-        key: const ValueKey('drawer-storage'),
-        icon: Icons.storage_outlined,
-        title: l10n.storageTitle,
-        subtitle: 'Vault space and cache',
-        onTap: _openStorage,
-      ),
-      groupRow(
-        key: const ValueKey('drawer-transfers'),
-        icon: Icons.swap_vert_rounded,
-        title: l10n.transfersTitle,
-        subtitle: 'Active and finished uploads',
-        onTap: () => ref.read(transfersOpenProvider.notifier).state = true,
-      ),
-      groupRow(
-        key: const ValueKey('drawer-health'),
-        icon: Icons.verified_user_outlined,
-        title: 'Vault check',
-        subtitle: 'Verify encrypted storage parts',
-        onTap: () => Navigator.of(context).push(
-          CloudFilesPageRoute<void>(
-            builder: (_) => const HealthScreen(),
-          ),
-        ),
-      ),
-      groupRow(
-        key: const ValueKey('drawer-trash'),
-        icon: Icons.delete_outline_rounded,
-        title: l10n.settingsTrashTitle,
-        subtitle: 'Restore or delete permanently',
-        onTap: () => Navigator.of(context).push(
-          CloudFilesPageRoute<void>(
-            builder: (_) => const TrashScreen(),
-          ),
-        ),
-      ),
-      groupRow(
-        key: const ValueKey('drawer-channel'),
-        icon: Icons.campaign_outlined,
-        title: 'Telegram Channel',
-        subtitle: 't.me/BootScreenlabs',
-        onTap: () => _openExternalLink(context, 'https://t.me/BootScreenlabs'),
-      ),
-      groupRow(
-        key: const ValueKey('drawer-developer'),
-        icon: Icons.person_outline_rounded,
-        title: 'Developer Contact',
-        subtitle: 'Bugs & requests · t.me/RahilAnw4r',
-        onTap: () => _openExternalLink(context, 'https://t.me/RahilAnw4r'),
-      ),
-      groupRow(
-        key: const ValueKey('drawer-github'),
-        icon: Icons.code_rounded,
-        title: 'GitHub',
-        subtitle: 'rahilanw4r/cloudfiles',
-        onTap: () =>
-            _openExternalLink(context, 'https://github.com/rahilanw4r/cloudfiles'),
-      ),
-    ];
-
     return Drawer(
-      backgroundColor: CloudFilesColors.background,
+      backgroundColor: CloudFilesColors.surface,
       surfaceTintColor: Colors.transparent,
+      elevation: 0,
       child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.asset(
-                    'assets/img/logo.png',
-                    width: 44,
-                    height: 44,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'CloudFiles',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontSize: 21,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.3,
-                          color: CloudFilesColors.textPrimary,
-                        ),
-                      ),
-                      Text(
-                        'BootScreen Labs',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: CloudFilesColors.accent,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            Text(
-              l10n.settingsAppearanceSection,
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: CloudFilesColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                themePill(
-                  selected: currentMode == ThemeMode.light,
-                  label: l10n.themeLight,
-                  mode: ThemeMode.light,
-                ),
-                const SizedBox(width: 8),
-                themePill(
-                  selected: currentMode == ThemeMode.dark,
-                  label: l10n.themeDark,
-                  mode: ThemeMode.dark,
-                ),
-                const SizedBox(width: 8),
-                themePill(
-                  selected: currentMode == ThemeMode.system,
-                  label: l10n.themeSystem,
-                  mode: ThemeMode.system,
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Material(
-              color: CloudFilesColors.surface,
-              clipBehavior: Clip.antiAlias,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
-                side: BorderSide(color: CloudFilesColors.hairline),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+              child: Row(
                 children: [
-                  for (var i = 0; i < rows.length; i++) ...[
-                    if (i > 0)
-                      Divider(
-                        height: 1,
-                        indent: 49,
-                        endIndent: 14,
-                        color: CloudFilesColors.hairline,
-                      ),
-                    rows[i],
-                  ],
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.asset(
+                      'assets/img/logo.png',
+                      width: 32,
+                      height: 32,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Text(
+                    'CloudFiles',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w500,
+                      color: CloudFilesColors.textPrimary,
+                    ),
+                  ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    Navigator.of(context).push(
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  row(
+                    key: const ValueKey('drawer-storage'),
+                    icon: Icons.storage_outlined,
+                    label: l10n.storageTitle,
+                    onTap: _openStorage,
+                  ),
+                  row(
+                    key: const ValueKey('drawer-transfers'),
+                    icon: Icons.swap_vert_rounded,
+                    label: l10n.transfersTitle,
+                    onTap: () =>
+                        ref.read(transfersOpenProvider.notifier).state = true,
+                  ),
+                  row(
+                    key: const ValueKey('drawer-health'),
+                    icon: Icons.verified_user_outlined,
+                    label: 'Vault check',
+                    onTap: () => Navigator.of(context).push(
                       CloudFilesPageRoute<void>(
-                        builder: (_) => const PrivacyPolicyScreen(),
+                        builder: (_) => const HealthScreen(),
                       ),
-                    );
-                  },
-                  child: Text(
-                    'Privacy policy',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: CloudFilesColors.textSecondary,
                     ),
                   ),
-                ),
-                Text(
-                  '·',
-                  style: TextStyle(color: CloudFilesColors.textSecondary),
-                ),
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    Navigator.of(context).push(
+                  row(
+                    key: const ValueKey('drawer-trash'),
+                    icon: Icons.delete_outline_rounded,
+                    label: l10n.settingsTrashTitle,
+                    onTap: () => Navigator.of(context).push(
                       CloudFilesPageRoute<void>(
-                        builder: (_) => const PrivacyDashboardScreen(),
+                        builder: (_) => const TrashScreen(),
                       ),
-                    );
-                  },
-                  child: Text(
-                    'Security',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: CloudFilesColors.textSecondary,
                     ),
                   ),
-                ),
-              ],
+                  row(
+                    key: const ValueKey('drawer-settings'),
+                    icon: Icons.settings_outlined,
+                    label: l10n.tabSettings,
+                    onTap: () =>
+                        ref.read(selectedTabProvider.notifier).state = 2,
+                  ),
+                  row(
+                    key: const ValueKey('drawer-channel'),
+                    icon: Icons.campaign_outlined,
+                    label: 'Announcements',
+                    onTap: () => _openExternalLink(
+                        context, 'https://t.me/BootScreenlabs'),
+                  ),
+                  row(
+                    key: const ValueKey('drawer-developer'),
+                    icon: Icons.help_outline_rounded,
+                    label: 'Developer & feedback',
+                    onTap: () =>
+                        _openExternalLink(context, 'https://t.me/RahilAnw4r'),
+                  ),
+                  row(
+                    key: const ValueKey('drawer-github'),
+                    icon: Icons.code_rounded,
+                    label: 'GitHub',
+                    onTap: () => _openExternalLink(
+                        context, 'https://github.com/rahilanw4r/cloudfiles'),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).push(
+                        CloudFilesPageRoute<void>(
+                          builder: (_) => const PrivacyPolicyScreen(),
+                        ),
+                      );
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Text(
+                        'Privacy policy',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontSize: 14.5,
+                          color: CloudFilesColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).push(
+                        CloudFilesPageRoute<void>(
+                          builder: (_) => const PrivacyDashboardScreen(),
+                        ),
+                      );
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Text(
+                        'Security',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontSize: 14.5,
+                          color: CloudFilesColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -1084,12 +954,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           color: CloudFilesColors.surfaceRaised,
           borderRadius: BorderRadius.circular(CloudFilesRadii.full),
           clipBehavior: Clip.antiAlias,
-          child: Container(
+          child: SizedBox(
             height: 48,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(CloudFilesRadii.full),
-              border: Border.all(color: CloudFilesColors.hairline),
-            ),
             child: Row(
               children: [
                 IconButton(
