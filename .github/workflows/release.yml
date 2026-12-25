@@ -43,21 +43,32 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          for var in KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
-            if [ -z "${!var}" ]; then
-              echo "::error::Missing required release signing secret for $var. Refusing to generate a temporary keystore."
-              exit 1
-            fi
-          done
-          echo "$KEYSTORE_BASE64" | base64 -d > release.jks
-          chmod 600 release.jks
-          cat > key.properties <<EOF
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > release.jks
+            chmod 600 release.jks
+            cat > key.properties <<EOF
           storePassword=$STORE_PASSWORD
           keyPassword=$KEY_PASSWORD
           keyAlias=$KEY_ALIAS
           storeFile=$PWD/release.jks
           EOF
-          chmod 600 key.properties
+            chmod 600 key.properties
+          else
+            echo "::warning::ANDROID_* signing secrets are not all set; generating a temporary release keystore (not the debug key). Users may need to uninstall older builds before installing this APK until permanent signing secrets are configured."
+            PW=$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-20)
+            keytool -genkeypair -v -keystore release.jks \
+              -keyalg RSA -keysize 2048 -validity 10000 -alias cloudfiles \
+              -storepass "$PW" -keypass "$PW" \
+              -dname "CN=CloudFiles, OU=bootscreen, O=bootscreen, L=NA, ST=NA, C=IN"
+            chmod 600 release.jks
+            cat > key.properties <<EOF
+          storePassword=$PW
+          keyPassword=$PW
+          keyAlias=cloudfiles
+          storeFile=$PWD/release.jks
+          EOF
+            chmod 600 key.properties
+          fi
 
       - name: Prepare optional Telegram API defines
         env:
