@@ -12,6 +12,7 @@ import '../db/database.dart';
 import '../main.dart';
 import '../transfers/transfer_queue.dart';
 import '../ui/cloudfiles_feedback.dart';
+import '../ui/liquid_surface.dart';
 import '../ui/tokens.dart';
 import 'favorites_store.dart';
 
@@ -136,8 +137,8 @@ Future<int> pickAndAddFiles(
   return added;
 }
 
-/// Shared flat bottom-right Add button used across Library, Recent, categories,
-/// folders, Favorites, and Safe folder.
+/// Shared Liquid Glass floating capsule Add button used across Library,
+/// Recent, categories, folders, Favorites, and Safe folder.
 class CloudFilesAddButton extends StatelessWidget {
   const CloudFilesAddButton({
     super.key,
@@ -150,29 +151,55 @@ class CloudFilesAddButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FloatingActionButton.extended(
-      heroTag: null,
-      elevation: 0,
-      focusElevation: 0,
-      hoverElevation: 0,
-      highlightElevation: 0,
-      backgroundColor: CloudFilesColors.accent,
-      foregroundColor: CloudFilesColors.onAccent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(CloudFilesRadii.small),
-      ),
-      onPressed: busy ? null : onPressed,
-      icon: busy
-          ? SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: CloudFilesColors.onAccent,
+    final fg = CloudFilesColors.onAccent;
+    return LiquidPress(
+      scaleDown: 0.93,
+      onTap: busy ? null : onPressed,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: [
+            BoxShadow(
+              color: CloudFilesColors.accent.withOpacity(0.36),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+              spreadRadius: -4,
+            ),
+          ],
+        ),
+        child: LiquidGlass(
+          borderRadius: 28,
+          blurSigma: 18,
+          tintColor: CloudFilesColors.accent,
+          tintOpacity: 0.92,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (busy)
+                SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: fg,
+                  ),
+                )
+              else
+                Icon(Icons.add_rounded, size: 21, color: fg),
+              const SizedBox(width: 6),
+              Text(
+                'Add',
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: fg,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.1,
+                    ),
               ),
-            )
-          : const Icon(Icons.add, size: 20),
-      label: const Text('Add'),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

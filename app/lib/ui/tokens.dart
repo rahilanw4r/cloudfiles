@@ -48,54 +48,54 @@ class _CloudFilesPalette {
   final Color toastAction;
 }
 
-// Flat minimal light palette.
+// Airy pearl-alabaster light canvas for Liquid Glass refraction.
 const _lightPalette = _CloudFilesPalette(
-  background: Color(0xFFF4F4F1),
+  background: Color(0xFFF2F4F8),
   surface: Color(0xFFFFFFFF),
   surfaceRaised: Color(0xFFFFFFFF),
-  hairline: Color(0xFFDEDED8),
-  textPrimary: Color(0xFF161616),
-  textSecondary: Color(0xFF6B6B66),
+  hairline: Color(0xFFDDE2EB),
+  textPrimary: Color(0xFF101318),
+  textSecondary: Color(0xFF5D6673),
   accent: Color(0xFFD9480F),
   onAccent: Color(0xFFFFFFFF),
-  accentSoft: Color(0xFFF8E6DE),
-  accentAlt: Color(0xFFD9480F),
-  accentEdge: Color(0xFFD9480F),
-  danger: Color(0xFFB3261E),
-  success: Color(0xFF1E6B45),
-  warning: Color(0xFF8F4700),
+  accentSoft: Color(0xFFFCE8DF),
+  accentAlt: Color(0xFFFF6A2B),
+  accentEdge: Color(0xFFFF8C5A),
+  danger: Color(0xFFD93025),
+  success: Color(0xFF18804B),
+  warning: Color(0xFFB45309),
   heroStart: Color(0xFFFFFFFF),
-  heroMid: Color(0xFFFFFFFF),
-  heroEnd: Color(0xFFFFFFFF),
-  heroBorder: Color(0xFFDEDED8),
-  toastBackground: Color(0xFF161616),
-  toastForeground: Color(0xFFEDEDE8),
-  toastAction: Color(0xFFFF6A2B),
+  heroMid: Color(0xFFF8F9FC),
+  heroEnd: Color(0xFFF2F4F8),
+  heroBorder: Color(0xFFDDE2EB),
+  toastBackground: Color(0xFF151820),
+  toastForeground: Color(0xFFF5F6F8),
+  toastAction: Color(0xFFFF7A3D),
 );
 
-// Flat minimal dark palette.
+// Deep obsidian-midnight dark canvas tailored for Liquid Glass depth.
 const _darkPalette = _CloudFilesPalette(
-  background: Color(0xFF121212),
-  surface: Color(0xFF1A1A1A),
-  surfaceRaised: Color(0xFF1A1A1A),
-  hairline: Color(0xFF2E2E2B),
-  textPrimary: Color(0xFFEDEDE8),
-  textSecondary: Color(0xFF9A9A93),
+  background: Color(0xFF0B0D12),
+  surface: Color(0xFF161922),
+  surfaceRaised: Color(0xFF1C202B),
+  hairline: Color(0xFF282D3A),
+  textPrimary: Color(0xFFF2F4F8),
+  textSecondary: Color(0xFF9AA3B2),
   accent: Color(0xFFFF6A2B),
-  onAccent: Color(0xFF121212),
-  accentSoft: Color(0xFF2B1C14),
-  accentAlt: Color(0xFFFF6A2B),
-  accentEdge: Color(0xFFFF6A2B),
-  danger: Color(0xFFFF7B76),
-  success: Color(0xFF66C291),
-  warning: Color(0xFFF2B84B),
-  heroStart: Color(0xFF1A1A1A),
-  heroMid: Color(0xFF1A1A1A),
-  heroEnd: Color(0xFF1A1A1A),
-  heroBorder: Color(0xFF2E2E2B),
-  toastBackground: Color(0xFF242422),
-  toastForeground: Color(0xFFEDEDE8),
-  toastAction: Color(0xFFFF6A2B),
+  onAccent: Color(0xFF120C09),
+  accentSoft: Color(0xFF2C1B14),
+  accentAlt: Color(0xFFFF8854),
+  accentEdge: Color(0xFFFF9F76),
+  danger: Color(0xFFFF6B66),
+  success: Color(0xFF4AD295),
+  warning: Color(0xFFF5B841),
+  heroStart: Color(0xFF1E222E),
+  heroMid: Color(0xFF171B25),
+  heroEnd: Color(0xFF12151E),
+  heroBorder: Color(0xFF2A3040),
+  toastBackground: Color(0xFF202533),
+  toastForeground: Color(0xFFF2F4F8),
+  toastAction: Color(0xFFFF8854),
 );
 
 bool _cloudfilesDark = false;
@@ -181,7 +181,7 @@ _CloudFilesPalette _derivePalette(Color seed, {required bool dark}) {
       : ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark);
   final surfaces = [base.background, base.surface, base.surfaceRaised];
   final accentSoft = dark
-      ? _mix(base.surface, scheme.primary, 0.16)
+      ? _mix(base.surface, scheme.primary, 0.18)
       : _mix(base.background, scheme.primary, 0.12);
   final accent = _ensureContrast(scheme.primary, [...surfaces, accentSoft]);
   final onAccent = _ensureContrast(scheme.onPrimary, [accent]);
@@ -211,7 +211,7 @@ _CloudFilesPalette _derivePalette(Color seed, {required bool dark}) {
   );
 }
 
-/// Semantic colors. Light is the default; dark tokens use the same names.
+/// Semantic colors for CloudFiles Liquid Glass design system.
 abstract final class CloudFilesColors {
   static bool get isDark => _cloudfilesDark;
   static _CloudFilesPalette get _p => _activePalette();
@@ -241,51 +241,57 @@ abstract final class CloudFilesColors {
   static Color get toastForeground => _p.toastForeground;
   static Color get toastAction => _p.toastAction;
 
-  /// Flat solid accent (kept as LinearGradient for source compatibility).
   static LinearGradient get accentGradient => LinearGradient(
-        colors: [accent, accent],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [accent, accentAlt],
       );
 
-  /// Flat solid surface (kept as LinearGradient for source compatibility).
   static LinearGradient get heroGradient => LinearGradient(
-        colors: [surface, surface],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [heroStart, heroEnd],
       );
 
-  /// Flat solid surface (kept as LinearGradient for source compatibility).
   static LinearGradient get cardGradient => LinearGradient(
-        colors: [surface, surface],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [surface, surfaceRaised],
       );
 
-  static Color get glassTint => surface;
-  static Color get glassBorder => hairline;
-  static Color get glassHighlight => Colors.transparent;
+  static Color get glassTint =>
+      isDark ? const Color(0xFF1E222B).withOpacity(0.58) : Colors.white.withOpacity(0.72);
+  static Color get glassBorder =>
+      isDark ? Colors.white.withOpacity(0.14) : Colors.white.withOpacity(0.82);
+  static Color get glassHighlight =>
+      isDark ? Colors.white.withOpacity(0.22) : Colors.white.withOpacity(0.95);
 }
 
-/// Unified 8dp corner radius system. No pills or oversized rounds.
+/// Liquid Glass radius ramp: smooth continuous squircle-like curves.
 abstract final class CloudFilesRadii {
-  static const small = 8.0;
-  static const tile = 8.0;
-  static const gridTile = 8.0;
-  static const medium = 8.0;
-  static const large = 8.0;
-  static const dialog = 8.0;
-  static const xl = 8.0;
-  static const sheet = 8.0;
-  static const toast = 8.0;
-  static const nav = 0.0;
-  static const full = 8.0;
+  static const small = 12.0;
+  static const tile = 14.0;
+  static const gridTile = 16.0;
+  static const medium = 18.0;
+  static const large = 22.0;
+  static const dialog = 26.0;
+  static const xl = 28.0;
+  static const sheet = 28.0;
+  static const toast = 18.0;
+  static const nav = 32.0;
+  static const full = 999.0;
 }
 
 /// Fixed dark chrome used over edge-to-edge media in either app theme.
 abstract final class CloudFilesViewerColors {
-  static const Color chrome = Color(0xFF121212);
-  static const Color menu = Color(0xFF1A1A1A);
-  static const Color menuRaised = Color(0xFF242422);
-  static const Color text = Color(0xFFEDEDE8);
-  static const Color textMuted = Color(0xFF9A9A93);
+  static const Color chrome = Color(0xFF0B0D12);
+  static const Color menu = Color(0xFF161922);
+  static const Color menuRaised = Color(0xFF1E222E);
+  static const Color text = Color(0xFFF2F4F8);
+  static const Color textMuted = Color(0xFF9AA3B2);
   static const Color accent = Color(0xFFFF6A2B);
-  static const Color divider = Color(0xFF2E2E2B);
-  static const Color danger = Color(0xFFFF7B76);
+  static const Color divider = Color(0xFF282D3A);
+  static const Color danger = Color(0xFFFF6B66);
 }
 
 abstract final class CloudFilesSpacing {
@@ -302,8 +308,8 @@ abstract final class CloudFilesSpacing {
   static const section = 20.0;
 }
 
-/// 180ms is the shared fade and press timing.
+/// Smooth tactile fade timing.
 Duration cloudfilesFade(BuildContext context) =>
     MediaQuery.of(context).disableAnimations
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : const Duration(milliseconds: 220);

@@ -18,6 +18,7 @@ import '../sharing/cloudfiles_picker.dart';
 import '../transfers/transfers_button.dart';
 import '../ui/components.dart';
 import '../ui/format.dart';
+import '../ui/liquid_surface.dart';
 import '../ui/cloudfiles_feedback.dart';
 import '../ui/cloudfiles_icons.dart';
 import '../ui/theme.dart';
@@ -324,7 +325,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         isRoot: isRoot,
       ),
       _footerSliver(context),
-      const SliverToBoxAdapter(child: SizedBox(height: 96)),
+      const SliverToBoxAdapter(child: SizedBox(height: 120)),
     ];
     return PopScope(
       canPop: !_selecting,
@@ -1288,69 +1289,67 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
     Widget categoryTile({
       required Key key,
-      required CloudFilesGlyph glyph,
+      required IconData icon,
+      required Color color,
       required String label,
       required int count,
       required int bytes,
       required VoidCallback onTap,
     }) {
       return Expanded(
-        child: Material(
-          color: CloudFilesColors.surface,
-          borderRadius: BorderRadius.circular(CloudFilesRadii.small),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            key: key,
-            onTap: () {
-              HapticFeedback.selectionClick();
-              onTap();
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 14,
-              ),
-              child: Row(
-                children: [
-                  CloudFilesIcon(
-                    glyph,
-                    size: 20,
-                    color: CloudFilesColors.accent,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            color: CloudFilesColors.textPrimary,
-                            fontWeight: FontWeight.w600,
+        child: LiquidPress(
+          key: key,
+          scaleDown: 0.95,
+          onTap: onTap,
+          child: LiquidGlass(
+            borderRadius: 20,
+            blurSigma: 16,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 13,
+              vertical: 14,
+            ),
+            child: Row(
+              children: [
+                LiquidGlyphBadge(
+                  icon: icon,
+                  color: color,
+                  tinted: true,
+                  size: 38,
+                  iconSize: 19,
+                ),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: CloudFilesColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        bytes > 0
+                            ? '${formatBytes(bytes)} · $count'
+                            : '$count ${count == 1 ? 'item' : 'items'}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: cloudfilesTabularStyle(
+                          theme.textTheme.bodySmall?.copyWith(
+                            fontSize: 12,
+                            color: CloudFilesColors.textSecondary,
                           ),
                         ),
-                        const SizedBox(height: 1),
-                        Text(
-                          bytes > 0
-                              ? '${formatBytes(bytes)} · $count'
-                              : '$count ${count == 1 ? 'item' : 'items'}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: cloudfilesTabularStyle(
-                            theme.textTheme.bodySmall?.copyWith(
-                              fontSize: 12,
-                              color: CloudFilesColors.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -1359,52 +1358,50 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
     Widget collectionTile({
       required Key key,
-      required CloudFilesGlyph glyph,
+      required IconData icon,
+      required Color color,
       required String label,
       required VoidCallback onTap,
     }) {
       return Expanded(
-        child: Material(
-          color: CloudFilesColors.surface,
-          borderRadius: BorderRadius.circular(CloudFilesRadii.small),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            key: key,
-            onTap: () {
-              HapticFeedback.selectionClick();
-              onTap();
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 13,
-              ),
-              child: Row(
-                children: [
-                  CloudFilesIcon(
-                    glyph,
-                    size: 19,
-                    color: CloudFilesColors.textSecondary,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: CloudFilesColors.textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
+        child: LiquidPress(
+          key: key,
+          scaleDown: 0.95,
+          onTap: onTap,
+          child: LiquidGlass(
+            borderRadius: 20,
+            blurSigma: 16,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 13,
+              vertical: 13,
+            ),
+            child: Row(
+              children: [
+                LiquidGlyphBadge(
+                  icon: icon,
+                  color: color,
+                  tinted: true,
+                  size: 34,
+                  iconSize: 17,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: CloudFilesColors.textPrimary,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  CloudFilesIcon(
-                    CloudFilesGlyph.chevronRight,
-                    size: 16,
-                    color: CloudFilesColors.textSecondary,
-                  ),
-                ],
-              ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: CloudFilesColors.textSecondary,
+                ),
+              ],
             ),
           ),
         ),
@@ -1413,15 +1410,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
     final safeTotal = totalBytes > 0 ? totalBytes.toDouble() : 1.0;
     final barParts = <(int, Color)>[
-      (effective.imagesBytes, CloudFilesColors.accent),
-      (effective.videosBytes, CloudFilesColors.accent.withOpacity(0.72)),
-      (effective.audioBytes, CloudFilesColors.accent.withOpacity(0.50)),
-      (effective.documentsBytes, CloudFilesColors.textSecondary.withOpacity(0.65)),
-      (effective.appsBytes + nonAppOtherBytes, CloudFilesColors.textSecondary.withOpacity(0.35)),
+      (effective.imagesBytes, const Color(0xFFFF6A2B)),
+      (effective.videosBytes, const Color(0xFF8B5CF6)),
+      (effective.audioBytes, const Color(0xFF0EA5E9)),
+      (effective.documentsBytes, const Color(0xFF10B981)),
+      (effective.appsBytes + nonAppOtherBytes, CloudFilesColors.textSecondary.withOpacity(0.45)),
     ];
 
     return [
-      // Compact storage overview strip
+      // Hero Storage Glass Card
       SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -1430,72 +1427,76 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             CloudFilesSpacing.page,
             CloudFilesSpacing.two,
           ),
-          child: Material(
-            color: CloudFilesColors.surface,
-            borderRadius: BorderRadius.circular(CloudFilesRadii.small),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: _openStorage,
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          formatBytes(totalBytes),
-                          style: cloudfilesTabularStyle(
-                            theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: CloudFilesColors.textPrimary,
-                            ),
+          child: LiquidPress(
+            scaleDown: 0.97,
+            onTap: _openStorage,
+            child: LiquidGlass(
+              borderRadius: 24,
+              blurSigma: 20,
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        formatBytes(totalBytes),
+                        style: cloudfilesTabularStyle(
+                          theme.textTheme.headlineMedium?.copyWith(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.6,
+                            color: CloudFilesColors.textPrimary,
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            '${effective.files} ${effective.files == 1 ? 'file' : 'files'}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: cloudfilesTabularStyle(
-                              theme.textTheme.bodySmall?.copyWith(
-                                color: CloudFilesColors.textSecondary,
-                              ),
-                            ),
-                          ),
-                        ),
-                        CloudFilesIcon(
-                          CloudFilesGlyph.chevronRight,
-                          size: 18,
-                          color: CloudFilesColors.textSecondary,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: SizedBox(
-                        height: 5,
-                        child: totalBytes <= 0
-                            ? ColoredBox(color: CloudFilesColors.hairline)
-                            : Row(
-                                children: [
-                                  for (final (bytes, color) in barParts)
-                                    if (bytes > 0)
-                                      Expanded(
-                                        flex: math.max(
-                                          1,
-                                          ((bytes / safeTotal) * 1000).round(),
-                                        ),
-                                        child: ColoredBox(color: color),
-                                      ),
-                                ],
-                              ),
                       ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          '${effective.files} ${effective.files == 1 ? 'file stored' : 'files stored'}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: cloudfilesTabularStyle(
+                            theme.textTheme.bodySmall?.copyWith(
+                              color: CloudFilesColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: CloudFilesColors.textSecondary,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: SizedBox(
+                      height: 6,
+                      child: totalBytes <= 0
+                          ? ColoredBox(
+                              color: CloudFilesColors.isDark
+                                  ? Colors.white.withOpacity(0.08)
+                                  : Colors.black.withOpacity(0.06),
+                            )
+                          : Row(
+                              children: [
+                                for (final (bytes, color) in barParts)
+                                  if (bytes > 0)
+                                    Expanded(
+                                      flex: math.max(
+                                        1,
+                                        ((bytes / safeTotal) * 1000).round(),
+                                      ),
+                                      child: ColoredBox(color: color),
+                                    ),
+                              ],
+                            ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -1530,7 +1531,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 children: [
                   categoryTile(
                     key: const ValueKey('category-images'),
-                    glyph: pinnedCategoryGlyph(FileFilter.images),
+                    icon: Icons.photo_library_rounded,
+                    color: const Color(0xFFFF6A2B),
                     label: localizedFilterLabel(FileFilter.images, l10n),
                     count: effective.images,
                     bytes: effective.imagesBytes,
@@ -1539,7 +1541,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   const SizedBox(width: 10),
                   categoryTile(
                     key: const ValueKey('category-videos'),
-                    glyph: pinnedCategoryGlyph(FileFilter.videos),
+                    icon: Icons.videocam_rounded,
+                    color: const Color(0xFF8B5CF6),
                     label: localizedFilterLabel(FileFilter.videos, l10n),
                     count: effective.videos,
                     bytes: effective.videosBytes,
@@ -1552,7 +1555,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 children: [
                   categoryTile(
                     key: const ValueKey('category-audio'),
-                    glyph: pinnedCategoryGlyph(FileFilter.audio),
+                    icon: Icons.headphones_rounded,
+                    color: const Color(0xFF0EA5E9),
                     label: localizedFilterLabel(FileFilter.audio, l10n),
                     count: effective.audio,
                     bytes: effective.audioBytes,
@@ -1561,7 +1565,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   const SizedBox(width: 10),
                   categoryTile(
                     key: const ValueKey('category-documents'),
-                    glyph: pinnedCategoryGlyph(FileFilter.documents),
+                    icon: Icons.description_rounded,
+                    color: const Color(0xFF10B981),
                     label: localizedFilterLabel(FileFilter.documents, l10n),
                     count: effective.documents,
                     bytes: effective.documentsBytes,
@@ -1574,7 +1579,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 children: [
                   categoryTile(
                     key: const ValueKey('category-apps'),
-                    glyph: CloudFilesGlyph.grid,
+                    icon: Icons.apps_rounded,
+                    color: const Color(0xFFF59E0B),
                     label: l10n.homeCategoryApps,
                     count: effective.apps,
                     bytes: effective.appsBytes,
@@ -1590,7 +1596,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   const SizedBox(width: 10),
                   categoryTile(
                     key: const ValueKey('category-other'),
-                    glyph: pinnedCategoryGlyph(FileFilter.other),
+                    icon: Icons.folder_copy_rounded,
+                    color: const Color(0xFF64748B),
                     label: localizedFilterLabel(FileFilter.other, l10n),
                     count: nonAppOtherCount,
                     bytes: nonAppOtherBytes,
@@ -1629,14 +1636,16 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             children: [
               collectionTile(
                 key: const ValueKey('collection-favorites'),
-                glyph: CloudFilesGlyph.star,
+                icon: Icons.star_rounded,
+                color: const Color(0xFFF59E0B),
                 label: l10n.favoritesTitle,
                 onTap: _openFavorites,
               ),
               const SizedBox(width: 10),
               collectionTile(
                 key: const ValueKey('collection-safe-folder'),
-                glyph: CloudFilesGlyph.lock,
+                icon: Icons.lock_rounded,
+                color: const Color(0xFFFF6A2B),
                 label: 'Safe Folder',
                 onTap: _openHiddenItems,
               ),

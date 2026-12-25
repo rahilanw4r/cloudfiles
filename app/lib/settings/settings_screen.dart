@@ -15,6 +15,7 @@ import '../onboarding/telegram_signin_screen.dart';
 import '../security/app_lock_store.dart';
 import '../security/storage_permissions.dart';
 import '../ui/components.dart';
+import '../ui/liquid_surface.dart';
 import '../ui/locale_store.dart';
 import '../ui/motion.dart';
 import '../ui/cloudfiles_feedback.dart';
@@ -81,7 +82,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: Text(l10n.tabSettings),
-        backgroundColor: CloudFilesColors.background,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -95,25 +96,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ? (constraints.maxWidth - 720) / 2
                 : 0.0;
             final versionLabel = update.currentVersion == null
-                ? 'v0.7.0'
+                ? 'v0.8.0'
                 : 'v${displayCloudFilesVersion(update.currentVersion!)}';
             return ListView(
               controller: _scrollController,
-              padding: EdgeInsets.fromLTRB(inset, 4, inset, 36),
+              padding: EdgeInsets.fromLTRB(inset, 4, inset, 116),
               children: [
-                // Top CloudFiles summary card (matching reference style)
+                // Top CloudFiles Liquid Glass summary card
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: CloudFilesSpacing.page,
                   ),
-                  child: Container(
+                  child: LiquidGlass(
+                    borderRadius: 22,
+                    blurSigma: 20,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      color: CloudFilesColors.surface,
-                      borderRadius: BorderRadius.circular(18),
                     ),
                     child: Row(
                       children: [
@@ -765,10 +764,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _SectionLabel(title),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.page),
-          child: Material(
-            color: CloudFilesColors.surface,
-            borderRadius: BorderRadius.circular(18),
-            clipBehavior: Clip.antiAlias,
+          child: LiquidGlass(
+            borderRadius: 22,
+            blurSigma: 18,
             child: Column(
               children: [
                 for (var i = 0; i < children.length; i++) ...[
@@ -963,10 +961,9 @@ class _SecuritySectionState extends ConsumerState<_SecuritySection> {
         _SectionLabel(l10n.settingsSecuritySection),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.page),
-          child: Material(
-            color: CloudFilesColors.surface,
-            borderRadius: BorderRadius.circular(18),
-            clipBehavior: Clip.antiAlias,
+          child: LiquidGlass(
+            borderRadius: 22,
+            blurSigma: 18,
             child: Column(
               children: [
                 _SettingsTile(
@@ -1312,10 +1309,9 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
         _SectionLabel('Backup & Sync'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: CloudFilesSpacing.page),
-          child: Material(
-            color: CloudFilesColors.surface,
-            borderRadius: BorderRadius.circular(18),
-            clipBehavior: Clip.antiAlias,
+          child: LiquidGlass(
+            borderRadius: 22,
+            blurSigma: 18,
             child: Column(
               children: [
                 if (!telegramConnected) ...[
@@ -1608,12 +1604,18 @@ class _SettingsCircleIcon extends StatelessWidget {
             ? Colors.white.withOpacity(0.06)
             : Colors.black.withOpacity(0.05);
     final fg = tinted ? tint : CloudFilesColors.textSecondary;
+    final borderColor = tinted
+        ? tint.withOpacity(CloudFilesColors.isDark ? 0.30 : 0.22)
+        : CloudFilesColors.isDark
+            ? Colors.white.withOpacity(0.10)
+            : Colors.black.withOpacity(0.08);
     return Container(
       width: 36,
       height: 36,
       decoration: BoxDecoration(
         color: bg,
         shape: BoxShape.circle,
+        border: Border.all(color: borderColor, width: 0.75),
       ),
       alignment: Alignment.center,
       child: CloudFilesIcon(glyph, size: 18, color: fg),

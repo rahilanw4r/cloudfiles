@@ -16,6 +16,7 @@ import 'settings/privacy_policy_screen.dart';
 import 'settings/settings_screen.dart';
 import 'transfers/transfer_ui.dart';
 import 'ui/components.dart';
+import 'ui/liquid_surface.dart';
 import 'ui/motion.dart';
 import 'ui/cloudfiles_icons.dart';
 import 'ui/theme.dart';
@@ -296,61 +297,133 @@ class _AppShellState extends ConsumerState<AppShell> {
             ],
           )
         : _TabTransition(index: index, child: screen);
-    final bottomBar = Container(
-      decoration: BoxDecoration(
-        color: CloudFilesColors.surface,
-        border: Border(top: BorderSide(color: CloudFilesColors.hairline)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 60,
-          child: Row(
-            children: [
-              for (var i = 0; i < navSegments.length; i++)
-                Expanded(
-                  child: Semantics(
-                    button: true,
-                    selected: i == index,
-                    label: navSegments[i].label,
-                    child: InkWell(
-                      key: ValueKey('tab-${navSegments[i].key}'),
-                      onTap: () => _select(i),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          CloudFilesIcon(
-                            navSegments[i].glyph,
-                            size: 22,
-                            filled: i == index,
-                            color: i == index
-                                ? CloudFilesColors.accent
-                                : CloudFilesColors.textSecondary,
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            navSegments[i].label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style:
-                                Theme.of(context).textTheme.labelSmall?.copyWith(
-                                      fontSize: 12,
-                                      letterSpacing: 0,
-                                      fontWeight: i == index
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
+    final icons = <IconData>[
+      Icons.folder_outlined,
+      Icons.schedule_rounded,
+      Icons.tune_rounded,
+    ];
+    final activeIcons = <IconData>[
+      Icons.folder_rounded,
+      Icons.schedule_rounded,
+      Icons.tune_rounded,
+    ];
+    final bottomBar = SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: LiquidGlass(
+                borderRadius: 34,
+                blurSigma: 24,
+                showShadow: true,
+                padding: const EdgeInsets.all(5),
+                child: SizedBox(
+                  height: 54,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < navSegments.length; i++)
+                        Expanded(
+                          child: Semantics(
+                            button: true,
+                            selected: i == index,
+                            label: navSegments[i].label,
+                            child: LiquidPress(
+                              key: ValueKey('tab-${navSegments[i].key}'),
+                              scaleDown: 0.94,
+                              onTap: () => _select(i),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 240),
+                                curve: Curves.easeOutCubic,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(28),
+                                  color: i == index
+                                      ? (CloudFilesColors.isDark
+                                          ? Colors.white.withOpacity(0.14)
+                                          : Colors.white.withOpacity(0.92))
+                                      : Colors.transparent,
+                                  border: i == index
+                                      ? Border.all(
+                                          color: CloudFilesColors.isDark
+                                              ? Colors.white.withOpacity(0.16)
+                                              : Colors.black.withOpacity(0.05),
+                                          width: 0.7,
+                                        )
+                                      : null,
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      i == index ? activeIcons[i] : icons[i],
+                                      size: 21,
                                       color: i == index
                                           ? CloudFilesColors.accent
                                           : CloudFilesColors.textSecondary,
                                     ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      navSegments[i].label,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall
+                                          ?.copyWith(
+                                            fontSize: 11,
+                                            letterSpacing: 0,
+                                            fontWeight: i == index
+                                                ? FontWeight.w700
+                                                : FontWeight.w500,
+                                            color: i == index
+                                                ? CloudFilesColors.accent
+                                                : CloudFilesColors.textSecondary,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
-                        ],
-                      ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            LiquidPress(
+              key: const ValueKey('nav-search'),
+              scaleDown: 0.90,
+              onTap: () async {
+                final folder = await Navigator.of(context).push<NodeRow>(
+                  MaterialPageRoute<NodeRow>(
+                    builder: (_) => const SearchScreen(),
+                  ),
+                );
+                if (folder == null || !context.mounted) return;
+                await revealFolder(ref, folder.id);
+                ref.read(selectedTabProvider.notifier).state = 0;
+              },
+              child: LiquidGlass(
+                borderRadius: 32,
+                blurSigma: 24,
+                showShadow: true,
+                child: SizedBox(
+                  width: 64,
+                  height: 64,
+                  child: Center(
+                    child: Icon(
+                      Icons.search_rounded,
+                      size: 24,
+                      color: CloudFilesColors.textPrimary,
                     ),
                   ),
                 ),
-            ],
-          ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -386,8 +459,9 @@ class _AppShellState extends ConsumerState<AppShell> {
             ],
           )
         : mainBody;
-    final scaffold = CloudFilesBackdrop(
+    final scaffold = LiquidAmbientCanvas(
       child: Scaffold(
+        extendBody: true,
         backgroundColor: Colors.transparent,
         body: scaffoldBody,
         bottomNavigationBar: wide
