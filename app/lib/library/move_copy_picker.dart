@@ -278,26 +278,61 @@ class _MoveCopyPickerState extends ConsumerState<MoveCopyPicker> {
                             ),
                           );
                         }
-                        return ListView.builder(
+                        return ListView.separated(
                           itemCount: folders.length,
+                          separatorBuilder: (_, __) => Divider(
+                            height: 1,
+                            indent: 68,
+                            endIndent: 16,
+                            color: CloudFilesColors.hairline,
+                          ),
                           itemBuilder: (context, index) {
                             final folder = folders[index];
-                            return ListTile(
-                              key: ValueKey('picker-folder-${folder.id}'),
-                              leading: TypeTile(
-                                name: folder.name,
-                                folder: true,
-                                size: 36,
+                            return Material(
+                              color: CloudFilesColors.background,
+                              child: InkWell(
+                                key: ValueKey('picker-folder-${folder.id}'),
+                                onTap: () => _openFolder(folder),
+                                child: SizedBox(
+                                  height: 58,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: CloudFilesSpacing.four,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        TypeTile(
+                                          name: folder.name,
+                                          folder: true,
+                                          size: 40,
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Text(
+                                            folder.name,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyLarge
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w500,
+                                                  color: CloudFilesColors
+                                                      .textPrimary,
+                                                ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Icon(
+                                          Icons.chevron_right_rounded,
+                                          size: 20,
+                                          color: CloudFilesColors.textSecondary,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                               ),
-                              title: Text(
-                                folder.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              trailing: const CloudFilesIcon(
-                                CloudFilesGlyph.chevronRight,
-                              ),
-                              onTap: () => _openFolder(folder),
                             );
                           },
                         );

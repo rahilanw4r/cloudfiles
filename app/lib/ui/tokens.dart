@@ -23,6 +23,7 @@ class _CloudFilesPalette {
     required this.toastBackground,
     required this.toastForeground,
     required this.toastAction,
+    required this.folder,
   });
 
   final Color background;
@@ -46,56 +47,59 @@ class _CloudFilesPalette {
   final Color toastBackground;
   final Color toastForeground;
   final Color toastAction;
+  final Color folder;
 }
 
-// Airy pearl-alabaster light canvas for Liquid Glass refraction.
+// Restrained, neutral light palette — Google Files-level clarity, zero neon.
 const _lightPalette = _CloudFilesPalette(
-  background: Color(0xFFF2F4F8),
+  background: Color(0xFFF6F7F9),
   surface: Color(0xFFFFFFFF),
-  surfaceRaised: Color(0xFFFFFFFF),
-  hairline: Color(0xFFDDE2EB),
-  textPrimary: Color(0xFF101318),
-  textSecondary: Color(0xFF5D6673),
-  accent: Color(0xFFD9480F),
+  surfaceRaised: Color(0xFFF0F2F5),
+  hairline: Color(0xFFDDE1E8),
+  textPrimary: Color(0xFF17191E),
+  textSecondary: Color(0xFF5B6270),
+  accent: Color(0xFF355C8A),
   onAccent: Color(0xFFFFFFFF),
-  accentSoft: Color(0xFFFCE8DF),
-  accentAlt: Color(0xFFFF6A2B),
-  accentEdge: Color(0xFFFF8C5A),
-  danger: Color(0xFFD93025),
-  success: Color(0xFF18804B),
-  warning: Color(0xFFB45309),
+  accentSoft: Color(0xFFE8EEF5),
+  accentAlt: Color(0xFF355C8A),
+  accentEdge: Color(0xFF4F76A3),
+  danger: Color(0xFFC53030),
+  success: Color(0xFF1F7A4D),
+  warning: Color(0xFF9A5B0F),
   heroStart: Color(0xFFFFFFFF),
-  heroMid: Color(0xFFF8F9FC),
-  heroEnd: Color(0xFFF2F4F8),
-  heroBorder: Color(0xFFDDE2EB),
-  toastBackground: Color(0xFF151820),
+  heroMid: Color(0xFFFFFFFF),
+  heroEnd: Color(0xFFFFFFFF),
+  heroBorder: Color(0xFFDDE1E8),
+  toastBackground: Color(0xFF1C1F26),
   toastForeground: Color(0xFFF5F6F8),
-  toastAction: Color(0xFFFF7A3D),
+  toastAction: Color(0xFF8BB0DC),
+  folder: Color(0xFF5A6577),
 );
 
-// Deep obsidian-midnight dark canvas tailored for Liquid Glass depth.
+// Restrained, neutral dark palette with subtle surface separation and zero neon.
 const _darkPalette = _CloudFilesPalette(
-  background: Color(0xFF0B0D12),
-  surface: Color(0xFF161922),
-  surfaceRaised: Color(0xFF1C202B),
-  hairline: Color(0xFF282D3A),
-  textPrimary: Color(0xFFF2F4F8),
-  textSecondary: Color(0xFF9AA3B2),
-  accent: Color(0xFFFF6A2B),
-  onAccent: Color(0xFF120C09),
-  accentSoft: Color(0xFF2C1B14),
-  accentAlt: Color(0xFFFF8854),
-  accentEdge: Color(0xFFFF9F76),
-  danger: Color(0xFFFF6B66),
-  success: Color(0xFF4AD295),
-  warning: Color(0xFFF5B841),
-  heroStart: Color(0xFF1E222E),
-  heroMid: Color(0xFF171B25),
-  heroEnd: Color(0xFF12151E),
-  heroBorder: Color(0xFF2A3040),
-  toastBackground: Color(0xFF202533),
-  toastForeground: Color(0xFFF2F4F8),
-  toastAction: Color(0xFFFF8854),
+  background: Color(0xFF121316),
+  surface: Color(0xFF1A1C21),
+  surfaceRaised: Color(0xFF22252C),
+  hairline: Color(0xFF2C3038),
+  textPrimary: Color(0xFFECEDF0),
+  textSecondary: Color(0xFF9297A3),
+  accent: Color(0xFF8BB0DC),
+  onAccent: Color(0xFF10151C),
+  accentSoft: Color(0xFF222A35),
+  accentAlt: Color(0xFF8BB0DC),
+  accentEdge: Color(0xFFA0C0E5),
+  danger: Color(0xFFE57373),
+  success: Color(0xFF66BB8A),
+  warning: Color(0xFFDCA956),
+  heroStart: Color(0xFF1A1C21),
+  heroMid: Color(0xFF1A1C21),
+  heroEnd: Color(0xFF1A1C21),
+  heroBorder: Color(0xFF2C3038),
+  toastBackground: Color(0xFF242830),
+  toastForeground: Color(0xFFECEDF0),
+  toastAction: Color(0xFF8BB0DC),
+  folder: Color(0xFF8E97A6),
 );
 
 bool _cloudfilesDark = false;
@@ -208,10 +212,11 @@ _CloudFilesPalette _derivePalette(Color seed, {required bool dark}) {
     toastBackground: base.toastBackground,
     toastForeground: base.toastForeground,
     toastAction: _ensureContrast(darkScheme.primary, [base.toastBackground]),
+    folder: base.folder,
   );
 }
 
-/// Semantic colors for CloudFiles Liquid Glass design system.
+/// Semantic colors for CloudFiles minimal design system.
 abstract final class CloudFilesColors {
   static bool get isDark => _cloudfilesDark;
   static _CloudFilesPalette get _p => _activePalette();
@@ -240,6 +245,7 @@ abstract final class CloudFilesColors {
   static Color get toastBackground => _p.toastBackground;
   static Color get toastForeground => _p.toastForeground;
   static Color get toastAction => _p.toastAction;
+  static Color get folder => _p.folder;
 
   static LinearGradient get accentGradient => LinearGradient(
         begin: Alignment.topLeft,

@@ -9,5 +9,5 @@ export '../ui/tokens.dart' show CloudFilesColors, CloudFilesRadii, CloudFilesSpa
 /// consistent with the rest of CloudFiles.
 ThemeData cloudfilesOnboardingTheme() => cloudfilesTheme(
       dark: CloudFilesColors.isDark,
-      dynamicSeed: cloudfilesDynamicSeed,
+      dynamicSeed: null,
     );

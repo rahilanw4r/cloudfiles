@@ -50,7 +50,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _scrollController = ScrollController();
   var _exporting = false;
   var _savingTheme = false;
-  var _savingDynamicColor = false;
   var _savingLocale = false;
   var _savingOcr = false;
   var _savingResilient = false;
@@ -66,8 +65,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     Theme.of(context);
     final l10n = context.l10n;
     final mode = ref.watch(themeModeProvider).valueOrNull ?? ThemeMode.system;
-    final dynamicColorEnabled =
-        ref.watch(dynamicColorEnabledProvider).valueOrNull ?? false;
     final localePreference =
         ref.watch(localeProvider).valueOrNull ?? localeSystem;
     final ocrEnabled = ref.watch(ocrEnabledProvider).valueOrNull ?? false;
@@ -78,11 +75,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ref.watch(telegramBackendProvider).valueOrNull == vaultBackendTelegram;
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: CloudFilesColors.background,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: Text(l10n.tabSettings),
-        backgroundColor: Colors.transparent,
+        backgroundColor: CloudFilesColors.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -96,11 +93,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ? (constraints.maxWidth - 720) / 2
                 : 0.0;
             final versionLabel = update.currentVersion == null
-                ? 'v0.8.0'
+                ? 'v0.9.0'
                 : 'v${displayCloudFilesVersion(update.currentVersion!)}';
             return ListView(
               controller: _scrollController,
-              padding: EdgeInsets.fromLTRB(inset, 4, inset, 116),
+              padding: EdgeInsets.fromLTRB(inset, 4, inset, 28),
               children: [
                 // Top CloudFiles Liquid Glass summary card
                 Padding(
@@ -256,7 +253,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ],
                 ),
 
-                _appearanceSection(mode, dynamicColorEnabled),
+                _appearanceSection(mode),
                 _languageSection(localePreference),
                 const _SecuritySection(),
 
@@ -570,7 +567,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _appearanceSection(ThemeMode mode, bool dynamicColorEnabled) {
+  Widget _appearanceSection(ThemeMode mode) {
     final l10n = context.l10n;
     return _section(
       l10n.settingsAppearanceSection,
@@ -623,17 +620,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ],
           ),
-        ),
-        _BackupSwitchTile(
-          switchKey: const ValueKey('settings-dynamic-color-toggle'),
-          glyph: CloudFilesGlyph.palette,
-          tint: CloudFilesColors.textSecondary,
-          title: l10n.settingsDynamicColorTitle,
-          subtitle: 'Match wallpaper colors on Android 12+',
-          semanticsLabel: l10n.settingsDynamicColorSemantics,
-          value: dynamicColorEnabled,
-          busy: _savingDynamicColor,
-          onChanged: _setDynamicColorEnabled,
         ),
       ],
     );
@@ -695,20 +681,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       CloudFilesToast.show(context, l10n.themeSaveFailed);
     } finally {
       if (mounted) setState(() => _savingTheme = false);
-    }
-  }
-
-  Future<void> _setDynamicColorEnabled(bool enabled) async {
-    if (_savingDynamicColor) return;
-    final l10n = context.l10n;
-    setState(() => _savingDynamicColor = true);
-    try {
-      await ref.read(dynamicColorStoreProvider).save(enabled);
-    } on Object {
-      if (!mounted) return;
-      CloudFilesToast.show(context, l10n.themeSaveFailed);
-    } finally {
-      if (mounted) setState(() => _savingDynamicColor = false);
     }
   }
 
@@ -1598,27 +1570,19 @@ class _SettingsCircleIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = tinted
-        ? tint.withOpacity(CloudFilesColors.isDark ? 0.18 : 0.12)
-        : CloudFilesColors.isDark
-            ? Colors.white.withOpacity(0.06)
-            : Colors.black.withOpacity(0.05);
-    final fg = tinted ? tint : CloudFilesColors.textSecondary;
-    final borderColor = tinted
-        ? tint.withOpacity(CloudFilesColors.isDark ? 0.30 : 0.22)
-        : CloudFilesColors.isDark
-            ? Colors.white.withOpacity(0.10)
-            : Colors.black.withOpacity(0.08);
     return Container(
-      width: 36,
-      height: 36,
+      width: 34,
+      height: 34,
       decoration: BoxDecoration(
-        color: bg,
+        color: CloudFilesColors.surfaceRaised,
         shape: BoxShape.circle,
-        border: Border.all(color: borderColor, width: 0.75),
       ),
       alignment: Alignment.center,
-      child: CloudFilesIcon(glyph, size: 18, color: fg),
+      child: CloudFilesIcon(
+        glyph,
+        size: 18,
+        color: CloudFilesColors.textSecondary,
+      ),
     );
   }
 }

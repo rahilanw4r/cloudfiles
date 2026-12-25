@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'db/database.dart';
 import 'l10n/l10n.dart';
+import 'library/add_files_helper.dart';
 import 'library/library_screen.dart';
 import 'library/recent_screen.dart';
 import 'library/search_screen.dart';
@@ -307,123 +308,133 @@ class _AppShellState extends ConsumerState<AppShell> {
       Icons.schedule_rounded,
       Icons.tune_rounded,
     ];
-    final bottomBar = SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: LiquidGlass(
-                borderRadius: 34,
-                blurSigma: 24,
-                showShadow: true,
-                padding: const EdgeInsets.all(5),
-                child: SizedBox(
-                  height: 54,
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < navSegments.length; i++)
-                        Expanded(
-                          child: Semantics(
-                            button: true,
-                            selected: i == index,
-                            label: navSegments[i].label,
-                            child: LiquidPress(
-                              key: ValueKey('tab-${navSegments[i].key}'),
-                              scaleDown: 0.94,
-                              onTap: () => _select(i),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 240),
-                                curve: Curves.easeOutCubic,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(28),
-                                  color: i == index
-                                      ? (CloudFilesColors.isDark
-                                          ? Colors.white.withOpacity(0.14)
-                                          : Colors.white.withOpacity(0.92))
-                                      : Colors.transparent,
-                                  border: i == index
-                                      ? Border.all(
-                                          color: CloudFilesColors.isDark
-                                              ? Colors.white.withOpacity(0.16)
-                                              : Colors.black.withOpacity(0.05),
-                                          width: 0.7,
-                                        )
-                                      : null,
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      i == index ? activeIcons[i] : icons[i],
-                                      size: 21,
-                                      color: i == index
-                                          ? CloudFilesColors.accent
-                                          : CloudFilesColors.textSecondary,
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      navSegments[i].label,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelSmall
-                                          ?.copyWith(
-                                            fontSize: 11,
-                                            letterSpacing: 0,
-                                            fontWeight: i == index
-                                                ? FontWeight.w700
-                                                : FontWeight.w500,
-                                            color: i == index
-                                                ? CloudFilesColors.accent
-                                                : CloudFilesColors.textSecondary,
-                                          ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
+    final bottomActionRow = (!transfersOpen && index != 2)
+        ? Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Semantics(
+                  button: true,
+                  label: l10n.librarySearchTooltip,
+                  child: Material(
+                    key: const ValueKey('nav-search'),
+                    color: CloudFilesColors.surfaceRaised,
+                    borderRadius: BorderRadius.circular(14),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () async {
+                        HapticFeedback.selectionClick();
+                        final folder = await Navigator.of(context).push<NodeRow>(
+                          MaterialPageRoute<NodeRow>(
+                            builder: (_) => const SearchScreen(),
                           ),
+                        );
+                        if (folder == null || !context.mounted) return;
+                        await revealFolder(ref, folder.id);
+                        ref.read(selectedTabProvider.notifier).state = 0;
+                      },
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: CloudFilesColors.hairline),
                         ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            LiquidPress(
-              key: const ValueKey('nav-search'),
-              scaleDown: 0.90,
-              onTap: () async {
-                final folder = await Navigator.of(context).push<NodeRow>(
-                  MaterialPageRoute<NodeRow>(
-                    builder: (_) => const SearchScreen(),
-                  ),
-                );
-                if (folder == null || !context.mounted) return;
-                await revealFolder(ref, folder.id);
-                ref.read(selectedTabProvider.notifier).state = 0;
-              },
-              child: LiquidGlass(
-                borderRadius: 32,
-                blurSigma: 24,
-                showShadow: true,
-                child: SizedBox(
-                  width: 64,
-                  height: 64,
-                  child: Center(
-                    child: Icon(
-                      Icons.search_rounded,
-                      size: 24,
-                      color: CloudFilesColors.textPrimary,
+                        alignment: Alignment.center,
+                        child: Icon(
+                          Icons.search_rounded,
+                          size: 22,
+                          color: CloudFilesColors.textPrimary,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
+                const SizedBox(width: 10),
+                CloudFilesAddButton(
+                  key: const ValueKey('import-fab'),
+                  onPressed: () {
+                    final currentPath = ref.read(libraryPathProvider);
+                    final parentId =
+                        currentPath.isEmpty ? null : currentPath.last.id;
+                    pickAndAddFiles(context, ref, parentId: parentId);
+                  },
+                ),
+              ],
             ),
-          ],
+          )
+        : const SizedBox.shrink();
+
+    final bottomBar = Container(
+      decoration: BoxDecoration(
+        color: CloudFilesColors.surface,
+        border: Border(
+          top: BorderSide(color: CloudFilesColors.hairline, width: 1),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 64,
+          child: Row(
+            children: [
+              for (var i = 0; i < navSegments.length; i++)
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: i == index,
+                    label: navSegments[i].label,
+                    child: InkWell(
+                      key: ValueKey('tab-${navSegments[i].key}'),
+                      onTap: () => _select(i),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 56,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(15),
+                              color: i == index
+                                  ? CloudFilesColors.accentSoft
+                                  : Colors.transparent,
+                            ),
+                            alignment: Alignment.center,
+                            child: Icon(
+                              i == index ? activeIcons[i] : icons[i],
+                              size: 21,
+                              color: i == index
+                                  ? CloudFilesColors.accent
+                                  : CloudFilesColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            navSegments[i].label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(
+                                  fontSize: 11.5,
+                                  letterSpacing: 0,
+                                  fontWeight: i == index
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                  color: i == index
+                                      ? CloudFilesColors.textPrimary
+                                      : CloudFilesColors.textSecondary,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -459,10 +470,11 @@ class _AppShellState extends ConsumerState<AppShell> {
             ],
           )
         : mainBody;
-    final scaffold = LiquidAmbientCanvas(
+    final scaffold = ColoredBox(
+      color: CloudFilesColors.background,
       child: Scaffold(
-        extendBody: true,
-        backgroundColor: Colors.transparent,
+        extendBody: false,
+        backgroundColor: CloudFilesColors.background,
         body: scaffoldBody,
         bottomNavigationBar: wide
             ? null
@@ -470,6 +482,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (!transfersOpen) const _TransferPill(),
+                  bottomActionRow,
                   bottomBar,
                 ],
               ),

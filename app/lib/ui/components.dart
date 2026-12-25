@@ -78,7 +78,7 @@ class TypeTile extends StatelessWidget {
     Theme.of(context);
     final visual = fileVisual(name, folder: folder);
     final tint = folder
-        ? CloudFilesColors.textPrimary
+        ? CloudFilesColors.folder
         : CloudFilesColors.textSecondary;
     return ExcludeSemantics(
       child: SizedBox(
@@ -87,8 +87,9 @@ class TypeTile extends StatelessWidget {
         child: Center(
           child: CloudFilesIcon(
             visual.glyph,
-            size: size * 0.5,
+            size: size * 0.56,
             color: tint,
+            filled: folder,
           ),
         ),
       ),
@@ -644,35 +645,25 @@ class CloudFilesPhotoTile extends StatelessWidget {
               onLongPress: onLongPress,
               child: CloudFilesPressable(
                 borderRadius: radius,
-                scale: 0.94,
+                scale: 1.0,
                 haptic: false,
                 semanticLabel: name,
                 onTap: onTap,
-                child: AnimatedPadding(
-                  duration: animDuration,
-                  curve: CloudFilesMotion.emphasizedDecelerate,
-                  padding: EdgeInsets.all(selected ? 4 : 0),
-                  child: AnimatedScale(
-                    scale: selected ? 0.92 : 1.0,
-                    duration: animDuration,
-                    curve: CloudFilesMotion.emphasizedDecelerate,
-                    child: ClipRRect(
-                      borderRadius: radius,
-                      child: SizedBox(
-                        width: size,
+                child: ClipRRect(
+                  borderRadius: radius,
+                  child: SizedBox(
+                    width: size,
+                    height: size / clamped,
+                    child: ExcludeSemantics(
+                      child: ThumbnailImage(
+                        nodeId: nodeId,
+                        name: name,
+                        size: size,
                         height: size / clamped,
-                        child: ExcludeSemantics(
-                          child: ThumbnailImage(
-                            nodeId: nodeId,
-                            name: name,
-                            size: size,
-                            height: size / clamped,
-                            borderRadius: CloudFilesRadii.gridTile,
-                            loadThumbnail: loadThumbnail,
-                            onAspectRatio: onAspectRatio,
-                            heroTag: heroTag,
-                          ),
-                        ),
+                        borderRadius: CloudFilesRadii.gridTile,
+                        loadThumbnail: loadThumbnail,
+                        onAspectRatio: onAspectRatio,
+                        heroTag: heroTag,
                       ),
                     ),
                   ),

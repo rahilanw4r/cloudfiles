@@ -751,11 +751,7 @@ class _CloudFilesAppState extends ConsumerState<CloudFilesApp>
             Brightness.dark;
     final dark =
         mode == ThemeMode.dark || (mode == ThemeMode.system && platformDark);
-    final dynamicEnabled =
-        ref.watch(dynamicColorEnabledProvider).valueOrNull ?? false;
-    final seed = ref.watch(platformDynamicSeedProvider).valueOrNull;
-    final dynamicSeed = dynamicEnabled ? seed : null;
-    final theme = cloudfilesTheme(dark: dark, dynamicSeed: dynamicSeed);
+    final theme = cloudfilesTheme(dark: dark, dynamicSeed: null);
     final overlayStyle = cloudfilesOverlayStyle(dark: dark);
     return MaterialApp(
       scaffoldMessengerKey: _shareScaffoldMessengerKey,

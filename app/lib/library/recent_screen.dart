@@ -1235,12 +1235,7 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: Colors.transparent,
-        floatingActionButton: selecting
-            ? null
-            : CloudFilesAddButton(
-                onPressed: () => pickAndAddFiles(context, ref),
-              ),
+        backgroundColor: CloudFilesColors.background,
         bottomNavigationBar: selecting
             ? CloudFilesScrollVisibility(
                 visible: !_isDragging,
