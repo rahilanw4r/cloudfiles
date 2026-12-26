@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -7,14 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
 import '../core_models/file_kinds.dart';
-import '../core_models/models.dart';
-import '../db/database.dart';
 import '../main.dart';
-import '../transfers/transfer_queue.dart';
 import '../ui/cloudfiles_feedback.dart';
 import '../ui/liquid_surface.dart';
 import '../ui/tokens.dart';
-import 'favorites_store.dart';
 
 const List<String> _documentExtensions = [
   'pdf',
@@ -88,9 +83,6 @@ Future<int> pickAndAddFiles(
   if (result == null || result.files.isEmpty) return 0;
 
   final queue = ref.read(transferQueueProvider);
-  final db = ref.read(databaseProvider);
-  final favorites = FavoritesStore(db);
-  final hidden = HiddenStore(db);
 
   var added = 0;
   for (final picked in result.files) {
@@ -99,25 +91,14 @@ Future<int> pickAndAddFiles(
     final file = File(path);
     final name = picked.name.isNotEmpty ? picked.name : p.basename(path);
     try {
-      final jobId = await queue.enqueueUpload(
+      await queue.enqueueUpload(
         parentId: parentId,
         name: name,
         source: file,
         stageInBackground: true,
+        addToFavorites: favorite,
+        hideInSafeFolder: safeFolder,
       );
-      if (favorite || safeFolder) {
-        final row = await (db.select(db.jobs)
-              ..where((t) => t.id.equals(jobId)))
-            .getSingleOrNull();
-        if (row != null) {
-          final decoded = jsonDecode(row.payload);
-          if (decoded is Map<String, dynamic>) {
-            final nodeId = UploadJob.fromJson(decoded).nodeId;
-            if (favorite) await favorites.addFavorite(nodeId);
-            if (safeFolder) await hidden.hide(nodeId);
-          }
-        }
-      }
       added++;
     } on Object {
       // Skip unreadable file and keep processing remaining picks.

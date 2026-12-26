@@ -446,4 +446,66 @@ void main() {
     await db.saveJob(row);
     expect(await db.jobById('job-1'), row);
   });
+
+  test(
+      'hidden files and folders are excluded from librarySummary, '
+      'storageSummary, and watchFavoriteNodes', () async {
+    Future<void> saveSized(
+      String id,
+      String name,
+      int size, {
+      String? parentId,
+      String dedup = 'dup',
+    }) async {
+      await db.saveNode(
+        _node(id, name, parentId: parentId, kind: NodeKind.fileNode),
+      );
+      await db.saveVersion(
+        FileVersion(
+          id: 'v-$id',
+          nodeId: id,
+          size: size,
+          blockSize: 16,
+          partBlockCount: 1,
+          totalBlocks: 1,
+          wrappedFileKey: Uint8List(56),
+          dedupHash: dedup,
+          createdClock: _clock(),
+        ),
+        const [],
+      );
+    }
+
+    await db.saveNode(_node('secret-folder', 'Secret'));
+    await saveSized('visible', 'visible.png', 100, dedup: 'same-hash');
+    await saveSized('hidden-png', 'hidden.png', 500, dedup: 'same-hash');
+    await saveSized(
+      'hidden-child',
+      'inside.jpg',
+      700,
+      parentId: 'secret-folder',
+      dedup: 'other-hash',
+    );
+    await db.addFavorite('visible', createdAt: 1);
+    await db.addFavorite('hidden-png', createdAt: 2);
+    await db.setHidden('hidden-png', true);
+    await db.setHidden('secret-folder', true);
+
+    final lib = await db.librarySummary();
+    expect(lib.files, 1);
+    expect(lib.folders, 0);
+    expect(lib.images, 1);
+    expect(lib.imagesBytes, 100);
+
+    final storage = await db.storageSummary();
+    expect(storage.liveBytes, 100);
+    expect(storage.categoryBytes['images'], 100);
+    expect(storage.rootBytes, 100);
+    expect(storage.topLevelFolders, isEmpty);
+    expect(storage.largestFiles.map((e) => e.id).toList(), ['visible']);
+    expect(storage.duplicateGroups, isEmpty);
+
+    final favs = await db.watchFavoriteNodes().first;
+    expect(favs.map((e) => e.id).toList(), ['visible']);
+  });
 }

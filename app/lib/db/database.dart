@@ -1203,6 +1203,8 @@ class CloudFilesDatabase extends _$CloudFilesDatabase {
     addRows(totalsRows, 1);
     final hiddenRows = await customSelect(
       'WITH RECURSIVE hidden(id) AS ('
+      'SELECT node_id FROM hidden_nodes '
+      'UNION '
       'SELECT n.id FROM nodes n JOIN nodes t ON n.parent_id = t.id '
       'WHERE t.deleted_physical IS NOT NULL '
       'UNION '
@@ -1213,7 +1215,7 @@ class CloudFilesDatabase extends _$CloudFilesDatabase {
       'WHERE n.id IN (SELECT id FROM hidden) '
       'AND n.deleted_physical IS NULL '
       'GROUP BY n.kind, n.ext',
-      readsFrom: {nodes, fileVersions},
+      readsFrom: {nodes, fileVersions, hiddenNodes},
     ).get();
     addRows(hiddenRows, -1);
     int live(int value) => value < 0 ? 0 : value;
@@ -1892,8 +1894,11 @@ class CloudFilesDatabase extends _$CloudFilesDatabase {
   Stream<List<NodeRow>> watchFavoriteNodes() {
     final query = select(favorites).join([
       innerJoin(nodes, nodes.id.equalsExp(favorites.nodeId)),
+      leftOuterJoin(hiddenNodes, hiddenNodes.nodeId.equalsExp(nodes.id)),
     ])
-      ..where(nodes.deletedPhysical.isNull());
+      ..where(
+        nodes.deletedPhysical.isNull() & hiddenNodes.nodeId.isNull(),
+      );
     return query.watch().map(
           (rows) => [
             for (final row in rows) row.readTable(nodes),
@@ -2216,13 +2221,13 @@ class CloudFilesDatabase extends _$CloudFilesDatabase {
         trashCiphertextBytes += cipherBytes;
         continue;
       }
+      if (isHidden(row)) {
+        continue;
+      }
       liveBytes += size;
       liveCiphertextBytes += cipherBytes;
-      final hidden = isHidden(row);
       final entry = StorageFileEntry(row: row, size: size);
-      if (!hidden) {
-        liveEntries.add(entry);
-      }
+      liveEntries.add(entry);
       final category = categoryForExtension(row.ext);
       categoryBytes[category.name] = categoryBytes[category.name]! + size;
 
@@ -2246,18 +2251,17 @@ class CloudFilesDatabase extends _$CloudFilesDatabase {
         folderBytes[top.id] = (folderBytes[top.id] ?? 0) + size;
       }
 
-      if (!hidden) {
-        final hash = version?.dedupHash;
-        if (hash != null && hash.isNotEmpty) {
-          duplicateBuckets.putIfAbsent(hash, () => []).add(entry);
-        }
+      final hash = version?.dedupHash;
+      if (hash != null && hash.isNotEmpty) {
+        duplicateBuckets.putIfAbsent(hash, () => []).add(entry);
       }
     }
 
     for (final row in nodeRows) {
       if (row.kind == NodeKind.folder.index &&
           row.parentId == null &&
-          row.deletedPhysical == null) {
+          row.deletedPhysical == null &&
+          !isHidden(row)) {
         rootFolders.add(
           FolderStorage(row: row, bytes: folderBytes[row.id] ?? 0),
         );

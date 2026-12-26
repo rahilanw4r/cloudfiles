@@ -157,6 +157,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         _hiddenIds = ids;
         _selected.removeWhere(ids.contains);
       });
+      if (_folderParentId == null) _loadSummary();
     });
     final path = ref.read(libraryPathProvider);
     _startFolder(path.isEmpty ? null : path.last.id, notify: false);

@@ -615,6 +615,8 @@ class TransferQueue {
     int partBlockCount = importPartBlockCount,
     bool stageInBackground = false,
     bool moveSource = false,
+    bool addToFavorites = false,
+    bool hideInSafeFolder = false,
   }) async {
     try {
       return await _enqueueUpload(
@@ -625,6 +627,8 @@ class TransferQueue {
         partBlockCount: partBlockCount,
         stageInBackground: stageInBackground,
         moveSource: moveSource,
+        addToFavorites: addToFavorites,
+        hideInSafeFolder: hideInSafeFolder,
       );
     } on Object {
       // moveSource marks an CloudFiles-owned cache copy, so a failed enqueue
@@ -642,6 +646,8 @@ class TransferQueue {
     required int partBlockCount,
     required bool stageInBackground,
     required bool moveSource,
+    required bool addToFavorites,
+    required bool hideInSafeFolder,
   }) async {
     _ensureUsable();
     final fileName = name.trim();
@@ -674,6 +680,12 @@ class TransferQueue {
     final jobId = _randomHex(16);
     final uploadId = _randomHex(16);
     final nodeId = _randomHex(16);
+    if (addToFavorites) {
+      await _db.addFavorite(nodeId);
+    }
+    if (hideInSafeFolder) {
+      await _db.setHidden(nodeId, true);
+    }
     final fileKey = Uint8List.fromList(
       [for (var i = 0; i < 32; i++) _random.nextInt(256)],
     );
