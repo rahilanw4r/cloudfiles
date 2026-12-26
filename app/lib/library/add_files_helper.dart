@@ -109,7 +109,11 @@ Future<int> pickAndAddFiles(
     if (added > 0) {
       CloudFilesToast.show(
         context,
-        added == 1 ? 'Added 1 file.' : 'Added $added files.',
+        safeFolder
+            ? (added == 1
+                ? 'Added 1 file to Safe folder.'
+                : 'Added $added files to Safe folder.')
+            : (added == 1 ? 'Added 1 file.' : 'Added $added files.'),
       );
     } else {
       CloudFilesToast.show(context, 'No files were added.');

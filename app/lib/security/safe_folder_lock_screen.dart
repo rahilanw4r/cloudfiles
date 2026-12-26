@@ -475,13 +475,32 @@ class _SafeFolderLockScreenState extends ConsumerState<SafeFolderLockScreen> {
           color: CloudFilesColors.surface,
           borderRadius: BorderRadius.circular(14),
           child: SwitchListTile(
+            key: const ValueKey('safe-folder-setup-biometric'),
             value: _useBiometrics,
-            onChanged: (v) => setState(() => _useBiometrics = v),
+            onChanged: (v) async {
+              setState(() => _useBiometrics = v);
+              if (widget.existingConfig != null) {
+                await ref
+                    .read(safeFolderLockStoreProvider)
+                    .updateBiometrics(v);
+                ref.invalidate(safeFolderLockConfigProvider);
+              }
+            },
             title: Text(
               'Allow fingerprint / biometrics',
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w500,
                 color: CloudFilesColors.textPrimary,
+              ),
+            ),
+            subtitle: Text(
+              widget.existingConfig != null
+                  ? (_useBiometrics
+                      ? 'Enabled for Safe Folder unlock'
+                      : 'Off — PIN or pattern only')
+                  : 'Applies after you save your PIN or pattern',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: CloudFilesColors.textSecondary,
               ),
             ),
             shape: RoundedRectangleBorder(

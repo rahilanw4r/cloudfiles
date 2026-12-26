@@ -1235,6 +1235,7 @@ class _RecentScreenState extends ConsumerState<RecentScreen> {
         }
       },
       child: Scaffold(
+        extendBody: true,
         backgroundColor: CloudFilesColors.background,
         bottomNavigationBar: selecting
             ? CloudFilesScrollVisibility(

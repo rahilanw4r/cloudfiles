@@ -1906,6 +1906,19 @@ class CloudFilesDatabase extends _$CloudFilesDatabase {
         );
   }
 
+  /// Live non-trashed nodes currently marked hidden (Safe folder).
+  Stream<List<NodeRow>> watchHiddenNodes() {
+    final query = select(hiddenNodes).join([
+      innerJoin(nodes, nodes.id.equalsExp(hiddenNodes.nodeId)),
+    ])
+      ..where(nodes.deletedPhysical.isNull());
+    return query.watch().map(
+          (rows) => [
+            for (final row in rows) row.readTable(nodes),
+          ],
+        );
+  }
+
   /// Live rows for a small set of node ids, used by sidebar lookups without
   /// subscribing to the whole nodes table.
   Stream<List<NodeRow>> watchNodesByIds(List<String> ids) {

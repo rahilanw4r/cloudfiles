@@ -227,9 +227,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       onTap: () => _openUrl('https://t.me/BootScreenlabs'),
                     ),
                     _SettingsRow(
+                      key: const ValueKey('settings-coffee'),
+                      title: 'Buy me a coffee',
+                      subtitle:
+                          'Built solo with no ads or subscriptions. If CloudFiles feels like home for your files, a coffee keeps it going · buymeacoffee.com/RahilAnwar',
+                      onTap: () =>
+                          _openUrl('https://buymeacoffee.com/RahilAnwar'),
+                    ),
+                    _SettingsRow(
                       key: const ValueKey('settings-developer'),
-                      title: 'Contact Developer',
-                      subtitle: 'Bugs & feature requests · t.me/RahilAnw4r',
+                      title: 'Developer contact',
+                      subtitle:
+                          'Features, suggestions, feedback or complaints · t.me/RahilAnw4r',
                       onTap: () => _openUrl('https://t.me/RahilAnw4r'),
                     ),
                     _SettingsRow(

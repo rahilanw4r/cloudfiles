@@ -341,6 +341,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         key: _messengerKey,
         child: Scaffold(
           key: _scaffoldKey,
+          extendBody: true,
           drawer: isRoot ? _homeDrawer(context) : null,
           backgroundColor: CloudFilesColors.background,
           bottomNavigationBar: AnimatedSwitcher(
@@ -812,27 +813,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 padding: EdgeInsets.zero,
                 children: [
                   row(
-                    key: const ValueKey('drawer-storage'),
-                    icon: Icons.storage_outlined,
-                    label: l10n.storageTitle,
-                    onTap: _openStorage,
-                  ),
-                  row(
                     key: const ValueKey('drawer-transfers'),
                     icon: Icons.swap_vert_rounded,
                     label: l10n.transfersTitle,
                     onTap: () =>
                         ref.read(transfersOpenProvider.notifier).state = true,
-                  ),
-                  row(
-                    key: const ValueKey('drawer-health'),
-                    icon: Icons.verified_user_outlined,
-                    label: 'Vault check',
-                    onTap: () => Navigator.of(context).push(
-                      CloudFilesPageRoute<void>(
-                        builder: (_) => const HealthScreen(),
-                      ),
-                    ),
                   ),
                   row(
                     key: const ValueKey('drawer-trash'),
@@ -851,26 +836,23 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     onTap: () =>
                         ref.read(selectedTabProvider.notifier).state = 2,
                   ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    child: Divider(height: 1),
+                  ),
                   row(
-                    key: const ValueKey('drawer-channel'),
-                    icon: Icons.campaign_outlined,
-                    label: 'Announcements',
+                    key: const ValueKey('drawer-coffee'),
+                    icon: Icons.local_cafe_outlined,
+                    label: 'Buy me a coffee',
                     onTap: () => _openExternalLink(
-                        context, 'https://t.me/BootScreenlabs'),
+                        context, 'https://buymeacoffee.com/RahilAnwar'),
                   ),
                   row(
                     key: const ValueKey('drawer-developer'),
-                    icon: Icons.help_outline_rounded,
-                    label: 'Developer & feedback',
+                    icon: Icons.chat_bubble_outline_rounded,
+                    label: 'Developer contact',
                     onTap: () =>
                         _openExternalLink(context, 'https://t.me/RahilAnw4r'),
-                  ),
-                  row(
-                    key: const ValueKey('drawer-github'),
-                    icon: Icons.code_rounded,
-                    label: 'GitHub',
-                    onTap: () => _openExternalLink(
-                        context, 'https://github.com/rahilanw4r/cloudfiles'),
                   ),
                 ],
               ),

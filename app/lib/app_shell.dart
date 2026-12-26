@@ -366,16 +366,25 @@ class _AppShellState extends ConsumerState<AppShell> {
     final scaffold = ColoredBox(
       color: CloudFilesColors.background,
       child: Scaffold(
-        extendBody: false,
+        extendBody: true,
         backgroundColor: CloudFilesColors.background,
-        body: scaffoldBody,
-        bottomNavigationBar: wide
-            ? null
-            : Column(
-                mainAxisSize: MainAxisSize.min,
+        body: wide
+            ? scaffoldBody
+            : Stack(
                 children: [
-                  if (!transfersOpen) const _TransferPill(),
-                  bottomActionRow,
+                  Positioned.fill(child: scaffoldBody),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (!transfersOpen) const _TransferPill(),
+                        bottomActionRow,
+                      ],
+                    ),
+                  ),
                 ],
               ),
       ),

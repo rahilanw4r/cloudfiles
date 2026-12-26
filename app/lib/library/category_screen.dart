@@ -230,6 +230,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
         child: CloudFilesBackdrop(
           child: Scaffold(
             key: const ValueKey('category-page'),
+            extendBody: true,
             backgroundColor: Colors.transparent,
             floatingActionButton: _selecting
                 ? null
